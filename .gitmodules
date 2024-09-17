@@ -1,0 +1,3 @@
+[submodule "libs/technical_analysis"]
+	path = libs/technical_analysis
+	url = git@github.com:MntAi/technical_analysis.git

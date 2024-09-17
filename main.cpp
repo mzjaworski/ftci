@@ -1,7 +1,33 @@
 #include "virtual_machine.hpp"
 #include <iostream>
+#include <torch/torch.h>
 
 int main() {
+    // Print LibTorch version
+    std::cout << "LibTorch Version: " << TORCH_VERSION << std::endl;
+
+    // Create a tensor (3x3) filled with random values
+    torch::Tensor tensor = torch::rand({3, 3});
+    std::cout << "Random Tensor (2x3):\n" << tensor << std::endl;
+
+    // Create a tensor of zeros (3x3)
+    torch::Tensor zeros = torch::zeros({3, 3});
+    std::cout << "Zeros Tensor (3x3):\n" << zeros << std::endl;
+
+    // Add two tensors
+    torch::Tensor sum = tensor + zeros;
+    std::cout << "Sum of Tensor and Zeros:\n" << sum << std::endl;
+
+    // Perform matrix multiplication
+    torch::Tensor mat1 = torch::rand({2, 3});
+    torch::Tensor mat2 = torch::rand({3, 2});
+    torch::Tensor result = torch::matmul(mat1, mat2);
+    std::cout << "Matrix Multiplication (2x3) * (3x2):\n" << result << std::endl;
+
+    // Perform element-wise multiplication
+    torch::Tensor mul_result = tensor * tensor;
+    std::cout << "Element-wise multiplication of Tensor:\n" << mul_result << std::endl;
+
     virtual_machine vm;
     std::vector<uint8_t> bytecode = {
         1, 0, 10,        // MOV R0, 10

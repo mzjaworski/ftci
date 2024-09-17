@@ -6,7 +6,6 @@
 #include <cstdint>
 #include <functional>
 
-
 // Abstract base class for all instructions
 class Instruction {
     public:
