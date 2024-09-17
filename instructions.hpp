@@ -5,35 +5,27 @@
 #include <vector>
 #include <cstdint>
 #include <functional>
+#include <torch/torch.h>
 
 // Abstract base class for all instructions
 class Instruction {
     public:
         virtual ~Instruction() = default;
-        virtual void execute(std::vector<int>& registers, size_t& pc, const std::vector<uint8_t>& bytecode, const std::vector<int>& constants) const = 0;
+        virtual void execute(std::vector<torch::Tensor>& registers, size_t& pc, const std::vector<uint8_t>& bytecode) const = 0;
 };
 
-class MovInstruction : public Instruction {
+class MOV : public Instruction {
     public:
-        void execute(std::vector<int>& registers, size_t& pc, const std::vector<uint8_t>& bytecode, const std::vector<int>&) const override {
+        void execute(std::vector<torch::Tensor>& registers, size_t& pc, const std::vector<uint8_t>& bytecode) const override {
             uint8_t reg = bytecode[pc++];    // Register index
             int value = bytecode[pc++];      // Immediate value (constant)
-            registers[reg] = value;          // Move the immediate value to the register
+            registers[reg] = torch::tensor(value);         // Move the immediate value to the register
         }
 };
 
-class LoadInstruction : public Instruction {
+class ADD : public Instruction {
     public:
-        void execute(std::vector<int>& registers, size_t& pc, const std::vector<uint8_t>& bytecode, const std::vector<int>& constants) const override {
-            uint8_t reg = bytecode[pc++];    // Register index
-            int value = bytecode[pc++];      // Value to load
-            registers[reg] = value;
-        }
-};
-
-class AddInstruction : public Instruction {
-    public:
-        void execute(std::vector<int>& registers, size_t& pc, const std::vector<uint8_t>& bytecode, const std::vector<int>& constants) const override {
+        void execute(std::vector<torch::Tensor>& registers, size_t& pc, const std::vector<uint8_t>& bytecode) const override {
             uint8_t regA = bytecode[pc++];   // Destination register
             uint8_t regB = bytecode[pc++];   // First source register
             uint8_t regC = bytecode[pc++];   // Second source register
@@ -41,9 +33,9 @@ class AddInstruction : public Instruction {
         }
 };
 
-class SubInstruction : public Instruction {
+class SUB : public Instruction {
     public:
-        void execute(std::vector<int>& registers, size_t& pc, const std::vector<uint8_t>& bytecode, const std::vector<int>& constants) const override {
+        void execute(std::vector<torch::Tensor>& registers, size_t& pc, const std::vector<uint8_t>& bytecode) const override {
             uint8_t regA = bytecode[pc++];   // Destination register
             uint8_t regB = bytecode[pc++];   // First source register
             uint8_t regC = bytecode[pc++];   // Second source register
@@ -51,9 +43,9 @@ class SubInstruction : public Instruction {
         }
 };
 
-class MulInstruction : public Instruction {
+class MUL : public Instruction {
     public:
-        void execute(std::vector<int>& registers, size_t& pc, const std::vector<uint8_t>& bytecode, const std::vector<int>& constants) const override {
+        void execute(std::vector<torch::Tensor>& registers, size_t& pc, const std::vector<uint8_t>& bytecode) const override {
             uint8_t regA = bytecode[pc++];   // Destination register
             uint8_t regB = bytecode[pc++];   // First source register
             uint8_t regC = bytecode[pc++];   // Second source register
@@ -61,11 +53,9 @@ class MulInstruction : public Instruction {
         }
 };
 
-class HaltInstruction : public Instruction {
+class NOOP : public Instruction {
     public:
-        void execute(std::vector<int>&, size_t&, const std::vector<uint8_t>&, const std::vector<int>&) const override {
-            throw std::runtime_error("HALT instruction encountered");
-        }
+        void execute(std::vector<torch::Tensor>& registers, size_t& pc, const std::vector<uint8_t>& bytecode) const override {}
 };
 
 #endif //INSTRUCTIONS_HPP

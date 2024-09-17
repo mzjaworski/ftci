@@ -29,4 +29,4 @@ add_subdirectory(libs/technical_analysis)
 add_executable(${PROJECT_NAME} main.cpp
         instructions.hpp
         virtual_machine.hpp)
-target_link_libraries(${PROJECT_NAME} PRIVATE ${TORCH_LIBRARIES} ${TORCH_PYTHON_LIBRARY} ${LINK_AGAINST_MODULES} Python::Python pqxx)
+target_link_libraries(${PROJECT_NAME} PRIVATE ${TORCH_LIBRARIES} ${TORCH_PYTHON_LIBRARY} ${LINK_AGAINST_MODULES} Python::Python)
