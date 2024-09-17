@@ -10,17 +10,17 @@
 #include <functional>
 #include <torch/torch.h>
 
-class virtual_machine {
+class context {
     public:
-        virtual_machine(const int32_t register_count): register_count(register_count) {}
+        context(const int32_t register_count): register_count(register_count) {}
 
-        virtual_machine& add_instruction(std::unique_ptr<Instruction>&& instruction) {
+        context& add_instruction(std::unique_ptr<Instruction>&& instruction) {
             instructions.push_back(std::move(instruction));
             return *this;
         }
 
         // Execute the bytecode
-        void execute(const std::vector<uint8_t>& bytecode) {
+        void interpret(const std::vector<uint8_t>& bytecode) {
 
             // initialize registers
             std::vector<torch::Tensor> registers;
