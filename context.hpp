@@ -46,6 +46,10 @@ class context {
         // Execute the bytecode
         void interpret(const std::vector<float>& opcodes, const torch::Tensor data) {
 
+            // verify input size
+            if (data.sizes().size() != 2)
+                throw std::invalid_argument("data must be a 2-dimensional tensor");
+
             // initialize registers
             input_registers _ir(ir_count, data);
             output_registers _or(or_count, data);
