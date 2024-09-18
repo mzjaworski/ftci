@@ -29,5 +29,6 @@ add_subdirectory(libs/technical_analysis)
 add_executable(${PROJECT_NAME} main.cpp
         instructions.hpp
         context.hpp
-        registers.hpp)
+        registers.hpp
+        exceptions.hpp)
 target_link_libraries(${PROJECT_NAME} PRIVATE ${TORCH_LIBRARIES} ${TORCH_PYTHON_LIBRARY} ${LINK_AGAINST_MODULES} Python::Python)

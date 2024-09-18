@@ -58,10 +58,12 @@ class context {
             // initialize program counter
             size_t pc = 0;
 
-            while (pc < opcodes.size()) {
-                const auto opcode = opcodes[pc++];
-                is[opcode]->execute(_ir, _or, _gpr, pc, opcodes);  // No constant pool needed
-            }
+            try {
+                while (pc < opcodes.size()) {
+                    const auto opcode = opcodes[pc++];
+                    is[opcode]->execute(_ir, _or, _gpr, pc, opcodes);  // No constant pool needed
+                }
+            } catch (const halt_called& e) {}
 
             _ir.dump();
             _gpr.dump();

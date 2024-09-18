@@ -2,12 +2,14 @@
 #define INSTRUCTIONS_HPP
 
 #include "registers.hpp"
+#include "exceptions.hpp"
 
 #include <stdexcept>
 #include <vector>
 #include <cstdint>
 #include <functional>
 #include <torch/torch.h>
+
 
 // Abstract base class for all instructions
 class Instruction {
@@ -24,11 +26,24 @@ class MOVIN : public Instruction {
 
             // fetch input matrix mapped to the specified index
             const torch::Tensor& input_matrix = _ir[source];
+            const auto input_shape = input_matrix.sizes();
 
-            // compute correct input line
-            const auto size = input_matrix.sizes()[0];
-            const long input_line = std::round(std::abs(opcodes[pc++]));
-            _gpr[destination] = input_matrix[input_line % size];
+            // handle various possible input shapes of the input register
+            switch(input_shape.size()) {
+                case 2: {
+                    // compute correct input line
+                    const auto size = input_shape[0];
+                    const long input_line = std::round(std::abs(opcodes[pc++]));
+                    _gpr[destination] = input_matrix[input_line % size];
+                    break;
+                }
+                case 1: {
+                    // just store input matrix in the register
+                    _gpr[destination] = input_matrix;
+                    break;
+                }
+                default: throw inconsistent_state("invalid shape of the IR");
+            }
         }
 };
 
@@ -92,6 +107,13 @@ class MUL : public Instruction {
 class NOOP : public Instruction {
     public:
         void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, size_t&, const std::vector<float>&) const override {}
+};
+
+class HALT : public Instruction {
+    public:
+        void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const override {
+            throw halt_called();
+        }
 };
 
 #endif //INSTRUCTIONS_HPP
