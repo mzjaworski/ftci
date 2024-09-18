@@ -44,18 +44,18 @@ class context {
         }
 
         // Execute the bytecode
-        void interpret(const std::vector<float>& opcodes) {
+        void interpret(const std::vector<float>& opcodes, const torch::Tensor data) {
 
             // initialize registers
-            input_output_registers ior(ior_count);
-            general_purpose_registers gpr(gpr_count);
+            input_output_registers ior(ior_count, data);
+            general_purpose_registers gpr(gpr_count, data);
 
             // initialize program counter
             size_t pc = 0;
 
             while (pc < opcodes.size()) {
                 const auto opcode = opcodes[pc++];
-                is[opcode]->execute(gpr, pc, opcodes);  // No constant pool needed
+                is[opcode]->execute(gpr, ior, pc, opcodes);  // No constant pool needed
             }
 
             gpr.dump();
