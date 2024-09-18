@@ -9,45 +9,63 @@
 #include <stdexcept>
 #include <functional>
 #include <torch/torch.h>
+#include <cmath>
+
+
+class instruction_set {
+    public:
+        instruction_set() = default;
+
+        void add_instruction(std::unique_ptr<Instruction>&& instruction) {
+            instructions.push_back(std::move(instruction));
+        }
+
+        std::unique_ptr<Instruction>& operator[](const size_t index) {
+            const size_t casted_index = index % instructions.size();
+            return instructions[casted_index];
+        }
+
+        std::unique_ptr<Instruction>& operator[](const std::floating_point auto index) {
+            const size_t casted_index = std::round(std::abs(index));
+            return (*this)[casted_index];
+        }
+
+    private:
+        std::vector<std::unique_ptr<Instruction>> instructions;
+};
 
 class context {
     public:
-        context(const int32_t register_count): register_count(register_count) {}
+        context(const int32_t ior_count, const int32_t gpr_count): ior_count(ior_count), gpr_count(gpr_count) {}
 
         context& add_instruction(std::unique_ptr<Instruction>&& instruction) {
-            instructions.push_back(std::move(instruction));
+            is.add_instruction(std::move(instruction));
             return *this;
         }
 
         // Execute the bytecode
-        void interpret(const std::vector<uint8_t>& bytecode) {
+        void interpret(const std::vector<float>& opcodes) {
 
             // initialize registers
-            std::vector<torch::Tensor> registers;
-            registers.resize(register_count);
-
-            for (int index = 0; index < register_count; index++) {
-                registers[index] = torch::zeros({1});
-            }
+            input_output_registers ior(ior_count);
+            general_purpose_registers gpr(gpr_count);
 
             // initialize program counter
             size_t pc = 0;
 
-            while (pc < bytecode.size()) {
-                uint8_t opcode = bytecode[pc++];
-                instructions[opcode]->execute(registers, pc, bytecode);  // No constant pool needed
+            while (pc < opcodes.size()) {
+                const auto opcode = opcodes[pc++];
+                is[opcode]->execute(gpr, pc, opcodes);  // No constant pool needed
             }
 
-            // Print the contents of all registers
-            for (size_t i = 0; i < registers.size(); ++i) {
-                std::cout << "R" << i << " = " << registers[i] << std::endl;
-            }
+            gpr.dump();
 
         }
 
     private:
-        int32_t register_count;
-        std::vector<std::unique_ptr<Instruction>> instructions;  // Instruction set
+        instruction_set is;
+        int32_t ior_count;
+        int32_t gpr_count;
 
 };
 
