@@ -53,14 +53,26 @@ class general_purpose_registers: public base_registers {
         }
 };
 
-class input_output_registers: public base_registers  {
+class input_registers: public base_registers  {
     public:
-        explicit input_output_registers(const int32_t count, const torch::Tensor data): base_registers("IOR") {
+        explicit input_registers(const int32_t count, const torch::Tensor data): base_registers("IR") {
             const auto input_size = data.sizes();
             registers.reserve(count);
 
             for (int index = 0; index < count; index++) {
-                registers.push_back(torch::zeros(input_size));
+                registers.push_back(data.clone());
+            }
+        }
+};
+
+class output_registers: public base_registers  {
+    public:
+        explicit output_registers(const int32_t count, const torch::Tensor data): base_registers("OR") {
+            const auto input_size = data.sizes();
+            registers.reserve(count);
+
+            for (int index = 0; index < count; index++) {
+                registers.push_back(torch::zeros(input_size[input_size.size()-1]));
             }
         }
 };

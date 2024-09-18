@@ -36,7 +36,7 @@ class instruction_set {
 
 class context {
     public:
-        context(const int32_t ior_count, const int32_t gpr_count): ior_count(ior_count), gpr_count(gpr_count) {}
+        context(const int32_t ir_count, const int32_t or_count, const int32_t gpr_count): ir_count(ir_count), or_count(or_count), gpr_count(gpr_count) {}
 
         context& add_instruction(std::unique_ptr<Instruction>&& instruction) {
             is.add_instruction(std::move(instruction));
@@ -47,24 +47,28 @@ class context {
         void interpret(const std::vector<float>& opcodes, const torch::Tensor data) {
 
             // initialize registers
-            input_output_registers ior(ior_count, data);
-            general_purpose_registers gpr(gpr_count, data);
+            input_registers _ir(ir_count, data);
+            output_registers _or(or_count, data);
+            general_purpose_registers _gpr(gpr_count, data);
 
             // initialize program counter
             size_t pc = 0;
 
             while (pc < opcodes.size()) {
                 const auto opcode = opcodes[pc++];
-                is[opcode]->execute(gpr, ior, pc, opcodes);  // No constant pool needed
+                is[opcode]->execute(_ir, _or, _gpr, pc, opcodes);  // No constant pool needed
             }
 
-            gpr.dump();
+            _ir.dump();
+            _gpr.dump();
+            _or.dump();
 
         }
 
     private:
         instruction_set is;
-        int32_t ior_count;
+        int32_t ir_count;
+        int32_t or_count;
         int32_t gpr_count;
 
 };

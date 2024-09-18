@@ -13,51 +13,51 @@
 class Instruction {
     public:
         virtual ~Instruction() = default;
-        virtual void execute(general_purpose_registers& gpr, input_output_registers& ior, size_t& pc, const std::vector<float>& opcodes) const = 0;
+        virtual void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const = 0;
 };
 
 class MOV : public Instruction {
     public:
-        void execute(general_purpose_registers& gpr, input_output_registers& ior, size_t& pc, const std::vector<float>& opcodes) const override {
-            const auto reg = opcodes[pc++];                 // Register index
-            const auto value = opcodes[pc++];               // Immediate value (constant)
-            gpr[reg] = torch::ones_like(gpr[reg]) * value;    // Move the immediate value to the register
+        void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const override {
+            const auto reg = opcodes[pc++];                   // Register index
+            const auto value = opcodes[pc++];                 // Immediate value (constant)
+            _gpr[reg] = torch::ones_like(_gpr[reg]) * value;    // Move the immediate value to the register
         }
 };
 
 class ADD : public Instruction {
     public:
-        void execute(general_purpose_registers& gpr, input_output_registers& ior, size_t& pc, const std::vector<float>& opcodes) const override {
+        void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const override {
             const auto regA = opcodes[pc++];   // Destination register
             const auto regB = opcodes[pc++];   // First source register
             const auto regC = opcodes[pc++];   // Second source register
-            gpr[regA] = gpr[regB] + gpr[regC];
+            _gpr[regA] = _gpr[regB] + _gpr[regC];
         }
 };
 
 class SUB : public Instruction {
     public:
-        void execute(general_purpose_registers& gpr, input_output_registers& ior, size_t& pc, const std::vector<float>& opcodes) const override {
+        void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const override {
             const auto regA = opcodes[pc++];   // Destination register
             const auto regB = opcodes[pc++];   // First source register
             const auto regC = opcodes[pc++];   // Second source register
-            gpr[regA] = gpr[regB] - gpr[regC];
+            _gpr[regA] = _gpr[regB] - _gpr[regC];
         }
 };
 
 class MUL : public Instruction {
     public:
-        void execute(general_purpose_registers& gpr, input_output_registers& ior, size_t& pc, const std::vector<float>& opcodes) const override {
+        void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const override {
             const auto regA = opcodes[pc++];   // Destination register
             const auto regB = opcodes[pc++];   // First source register
             const auto regC = opcodes[pc++];   // Second source register
-            gpr[regA] = gpr[regB] * gpr[regC];
+            _gpr[regA] = _gpr[regB] * _gpr[regC];
         }
 };
 
 class NOOP : public Instruction {
     public:
-        void execute(general_purpose_registers& gpr, input_output_registers& ior, size_t& pc, const std::vector<float>& opcodes) const override {}
+        void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, size_t&, const std::vector<float>&) const override {}
 };
 
 #endif //INSTRUCTIONS_HPP

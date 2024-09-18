@@ -3,7 +3,7 @@
 #include <torch/torch.h>
 
 int main() {
-    context ctx(1, 16);
+    context ctx(1, 1, 8);
 
     ctx.add_instruction(std::make_unique<NOOP>())
         .add_instruction(std::make_unique<MOV>())
@@ -13,8 +13,8 @@ int main() {
 
     // instructions
     std::vector<float> opcodes = {
-        5, 0, 10,         // NOOP, NOOP, NOOP
-        6, 0, 10,        // MOV R0, 10
+        0, 0, 0,         // NOOP, NOOP, NOOP
+        1, 0, 10,        // MOV R0, 10
         1, 1, 20,        // MOV R1, 20
         2, 2, 0, 1,      // ADD R2, R0, R1 (R2 = R0 + R1)
         1, 3, 2,         // MOV R3, 2
