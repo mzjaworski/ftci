@@ -50,10 +50,6 @@ class context {
         // Execute the bytecode
         void interpret(const std::vector<float>& opcodes, const torch::Tensor& data) {
 
-            // verify input size
-            if (data.sizes().size() != 2)
-                throw std::invalid_argument("data must be a 2-dimensional tensor");
-
             // find instruction consuming the most opcodes
             const auto& instructions = is.supported_instructions();
             const auto widest_instruction_iterator = std::ranges::max_element(instructions,

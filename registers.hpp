@@ -44,11 +44,19 @@ class base_registers {
 class general_purpose_registers: public base_registers {
     public:
         explicit general_purpose_registers(const int32_t count, const torch::Tensor& data): base_registers("GPR") {
+            // fetch shape of the input vector
             const auto input_size = data.sizes();
-            registers.reserve(count);
+            std::vector register_size(input_size.begin(), input_size.end());
 
+            // if it's not 1D drop first dimension
+            if (input_size.size() > 1) {
+                register_size.erase(register_size.begin());
+            }
+
+            // initialize registers
+            registers.reserve(count);
             for (int index = 0; index < count; index++) {
-                registers.push_back(torch::zeros(input_size[input_size.size()-1]));
+                registers.push_back(torch::zeros(register_size));
             }
         }
 };
@@ -67,11 +75,19 @@ class input_registers: public base_registers  {
 class output_registers: public base_registers  {
     public:
         explicit output_registers(const int32_t count, const torch::Tensor& data): base_registers("OR") {
+            // fetch shape of the input vector
             const auto input_size = data.sizes();
-            registers.reserve(count);
+            std::vector register_size(input_size.begin(), input_size.end());
 
+            // if it's not 1D drop first dimension
+            if (input_size.size() > 1) {
+                register_size.erase(register_size.begin());
+            }
+
+            // initialize registers
+            registers.reserve(count);
             for (int index = 0; index < count; index++) {
-                registers.push_back(torch::zeros(input_size[input_size.size()-1]));
+                registers.push_back(torch::zeros(register_size));
             }
         }
 };

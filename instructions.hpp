@@ -116,7 +116,7 @@ class MOVIN: public Instruction {
 
             // handle various possible input shapes of the input register
             switch(input_shape.size()) {
-                case 2: {
+                default: {
                     // compute correct input line
                     const auto size = input_shape[0];
                     const long input_line = std::round(std::abs(opcodes[pc++]));
@@ -128,7 +128,6 @@ class MOVIN: public Instruction {
                     _gpr[destination] = input_matrix;
                     break;
                 }
-                default: throw inconsistent_state("invalid shape of the IR");
             }
         }
 };
