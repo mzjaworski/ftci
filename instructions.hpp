@@ -25,6 +25,11 @@ class Instruction {
         void safe_execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const {
             // store expected program counter before and after execution
             const size_t expected_program_counter = pc + this->opcode_cost();
+
+            // verify that we have enough leftover opcodes to run this instruction
+            if (expected_program_counter > (opcodes.size() - 1))
+                throw program_halted(); // TODO do we really want to just halt?
+
             this->execute(_ir, _or, _gpr, pc, opcodes);
             const int actual_program_counter = pc;
 
@@ -33,8 +38,7 @@ class Instruction {
                 throw inconsistent_state("Instruction consumed more opcodes than the allocated budget allows!");
 
             // move program counter to the correct place
-            size_t remaining_budget = expected_program_counter - actual_program_counter;
-            pc += remaining_budget;
+            pc += expected_program_counter - actual_program_counter;
         }
 
         /**
@@ -83,7 +87,6 @@ class MOVIN : public Instruction {
 };
 
 class MOVOUT : public Instruction {
-
     void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const override {
         const auto destination = opcodes[pc++];
         const auto source = opcodes[pc++];

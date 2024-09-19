@@ -10,6 +10,7 @@
 #include <functional>
 #include <torch/torch.h>
 #include <cmath>
+#include <algorithm>
 
 
 class instruction_set {
@@ -20,12 +21,16 @@ class instruction_set {
             instructions.push_back(std::move(instruction));
         }
 
-        std::unique_ptr<Instruction>& operator[](const size_t index) {
+        const std::vector<std::unique_ptr<Instruction>>& supported_instructions() {
+            return instructions;
+        }
+
+        const std::unique_ptr<Instruction>& operator[](const size_t index) {
             const size_t casted_index = index % instructions.size();
             return instructions[casted_index];
         }
 
-        std::unique_ptr<Instruction>& operator[](const std::floating_point auto index) {
+        const std::unique_ptr<Instruction>& operator[](const std::floating_point auto index) {
             const size_t casted_index = std::round(std::abs(index));
             return (*this)[casted_index];
         }
@@ -50,7 +55,11 @@ class context {
             if (data.sizes().size() != 2)
                 throw std::invalid_argument("data must be a 2-dimensional tensor");
 
-            //
+            // find instruction consuming the most opcodes
+            const auto& instructions = is.supported_instructions();
+            const auto widest_instruction_iterator = std::ranges::max_element(instructions,
+                [](const auto& lhs, const auto& rhs) -> bool { return lhs->opcode_cost() < rhs->opcode_cost(); });
+            const size_t widest_instruction = (*widest_instruction_iterator)->opcode_cost();
 
             // initialize registers
             input_registers _ir(ir_count, data);
@@ -62,8 +71,17 @@ class context {
 
             try {
                 while (pc < opcodes.size()) {
+                    // get next instructions opcode
                     const auto opcode = opcodes[pc++];
+
+                    // compute maximum expected program counter
+                    const size_t expected_program_counter = pc + widest_instruction;
+
+                    // execute instruction
                     is[opcode]->safe_execute(_ir, _or, _gpr, pc, opcodes);  // No constant pool needed
+
+                    // as expected_program_counter >= pc we can just increment pc to their difference
+                    pc += expected_program_counter - pc;
                 }
             } catch (const program_halted& e) {}
 
