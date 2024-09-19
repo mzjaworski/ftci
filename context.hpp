@@ -50,6 +50,8 @@ class context {
             if (data.sizes().size() != 2)
                 throw std::invalid_argument("data must be a 2-dimensional tensor");
 
+            //
+
             // initialize registers
             input_registers _ir(ir_count, data);
             output_registers _or(or_count, data);
@@ -61,9 +63,9 @@ class context {
             try {
                 while (pc < opcodes.size()) {
                     const auto opcode = opcodes[pc++];
-                    is[opcode]->execute(_ir, _or, _gpr, pc, opcodes);  // No constant pool needed
+                    is[opcode]->safe_execute(_ir, _or, _gpr, pc, opcodes);  // No constant pool needed
                 }
-            } catch (const halt_called& e) {}
+            } catch (const program_halted& e) {}
 
             _ir.dump();
             _gpr.dump();

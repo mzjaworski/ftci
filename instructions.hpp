@@ -13,13 +13,48 @@
 
 // Abstract base class for all instructions
 class Instruction {
+    protected:
+        Instruction(const size_t opcode_budget = 3): _opcode_budget(opcode_budget) {}
+
     public:
         virtual ~Instruction() = default;
-        virtual void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const = 0;
+
+        /**
+        * Executes instruction safely meaning ensuring that externally it consumed exactly opcode_cost() opcodes
+        */
+        void safe_execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const {
+            // store expected program counter before and after execution
+            const size_t expected_program_counter = pc + this->opcode_cost();
+            this->execute(_ir, _or, _gpr, pc, opcodes);
+            const int actual_program_counter = pc;
+
+            // if actual program counter is greater than expected program counter we are in inconsistent state
+            if (actual_program_counter > expected_program_counter)
+                throw inconsistent_state("Instruction consumed more opcodes than the allocated budget allows!");
+
+            // move program counter to the correct place
+            size_t remaining_budget = expected_program_counter - actual_program_counter;
+            pc += remaining_budget;
+        }
+
+        /**
+        * Maximum opcode budget allocated for this instruction
+        */
+        size_t opcode_cost() const {
+            return _opcode_budget;
+        }
+
+    protected:
+        virtual void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const = 0; // instruction logic that has to be implemented
+        size_t _opcode_budget; // maximum allowed opcode count that can be consumed during execution of this instruction
+
 };
 
 class MOVIN : public Instruction {
-    public:
+    public: // number of consumed opcodes varies for this instruction, it all depends on the input size shape
+        MOVIN(const size_t opcode_cost = 3): Instruction(opcode_cost) {}
+
+    private:
         void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const override {
             const auto destination = opcodes[pc++];
             const auto source = opcodes[pc++];
@@ -48,72 +83,67 @@ class MOVIN : public Instruction {
 };
 
 class MOVOUT : public Instruction {
-    public:
-        void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const override {
-            const auto destination = opcodes[pc++];
-            const auto source = opcodes[pc++];
-            _or[destination] = _gpr[source];
-        }
+
+    void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const override {
+        const auto destination = opcodes[pc++];
+        const auto source = opcodes[pc++];
+        _or[destination] = _gpr[source];
+    }
 };
 
 class MOVGP : public Instruction {
-    public:
-        void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const override {
-            const auto destination = opcodes[pc++];
-            const auto source = opcodes[pc++];
-            _gpr[destination] = _gpr[source];
-        }
+    void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const override {
+        const auto destination = opcodes[pc++];
+        const auto source = opcodes[pc++];
+        _gpr[destination] = _gpr[source];
+    }
 };
 
 class MOVCNS : public Instruction {
-    public:
-        void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const override {
-            const auto reg = opcodes[pc++];                   // Register index
-            const auto value = opcodes[pc++];                 // Immediate value (constant)
-            _gpr[reg] = torch::ones_like(_gpr[reg]) * value;    // Move the immediate value to the register
-        }
+    void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const override {
+        const auto reg = opcodes[pc++];                   // Register index
+        const auto value = opcodes[pc++];                 // Immediate value (constant)
+        _gpr[reg] = torch::ones_like(_gpr[reg]) * value;    // Move the immediate value to the register
+    }
 };
 
 class ADD : public Instruction {
-    public:
-        void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const override {
-            const auto regA = opcodes[pc++];   // Destination register
-            const auto regB = opcodes[pc++];   // First source register
-            const auto regC = opcodes[pc++];   // Second source register
-            _gpr[regA] = _gpr[regB] + _gpr[regC];
-        }
+    void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const override {
+        const auto regA = opcodes[pc++];   // Destination register
+        const auto regB = opcodes[pc++];   // First source register
+        const auto regC = opcodes[pc++];   // Second source register
+        _gpr[regA] = _gpr[regB] + _gpr[regC];
+    }
 };
 
 class SUB : public Instruction {
-    public:
-        void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const override {
-            const auto regA = opcodes[pc++];   // Destination register
-            const auto regB = opcodes[pc++];   // First source register
-            const auto regC = opcodes[pc++];   // Second source register
-            _gpr[regA] = _gpr[regB] - _gpr[regC];
-        }
+    void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const override {
+        const auto regA = opcodes[pc++];   // Destination register
+        const auto regB = opcodes[pc++];   // First source register
+        const auto regC = opcodes[pc++];   // Second source register
+        _gpr[regA] = _gpr[regB] - _gpr[regC];
+    }
 };
 
 class MUL : public Instruction {
-    public:
-        void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const override {
-            const auto regA = opcodes[pc++];   // Destination register
-            const auto regB = opcodes[pc++];   // First source register
-            const auto regC = opcodes[pc++];   // Second source register
-            _gpr[regA] = _gpr[regB] * _gpr[regC];
-        }
+    void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const override {
+        const auto regA = opcodes[pc++];   // Destination register
+        const auto regB = opcodes[pc++];   // First source register
+        const auto regC = opcodes[pc++];   // Second source register
+        _gpr[regA] = _gpr[regB] * _gpr[regC];
+    }
 };
 
 class NOOP : public Instruction {
-    public:
-        void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, size_t&, const std::vector<float>&) const override {}
+    void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, size_t&, const std::vector<float>&) const override {
+        /* NOOP */
+    }
 };
 
 class HALT : public Instruction {
-    public:
-        void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const override {
-            throw halt_called();
-        }
+    void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, size_t& pc, const std::vector<float>& opcodes) const override {
+        throw program_halted();
+    }
 };
 
 #endif //INSTRUCTIONS_HPP

@@ -3,9 +3,9 @@
 
 #include <stdexcept>
 
-struct halt_called: public std::runtime_error {
-    explicit halt_called(): std::runtime_error("HALT") {}
-    ~halt_called() override = default;
+struct program_halted: public std::runtime_error {
+    explicit program_halted(): std::runtime_error("HALT") {}
+    ~program_halted() override = default;
 };
 
 struct inconsistent_state: public std::runtime_error {
