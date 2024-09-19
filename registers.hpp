@@ -43,7 +43,7 @@ class base_registers {
 
 class general_purpose_registers: public base_registers {
     public:
-        explicit general_purpose_registers(const int32_t count, const torch::Tensor data): base_registers("GPR") {
+        explicit general_purpose_registers(const int32_t count, const torch::Tensor& data): base_registers("GPR") {
             const auto input_size = data.sizes();
             registers.reserve(count);
 
@@ -55,8 +55,7 @@ class general_purpose_registers: public base_registers {
 
 class input_registers: public base_registers  {
     public:
-        explicit input_registers(const int32_t count, const torch::Tensor data): base_registers("IR") {
-            const auto input_size = data.sizes();
+        explicit input_registers(const int32_t count, const torch::Tensor& data): base_registers("IR") {
             registers.reserve(count);
 
             for (int index = 0; index < count; index++) {
@@ -67,7 +66,7 @@ class input_registers: public base_registers  {
 
 class output_registers: public base_registers  {
     public:
-        explicit output_registers(const int32_t count, const torch::Tensor data): base_registers("OR") {
+        explicit output_registers(const int32_t count, const torch::Tensor& data): base_registers("OR") {
             const auto input_size = data.sizes();
             registers.reserve(count);
 

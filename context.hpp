@@ -12,7 +12,6 @@
 #include <cmath>
 #include <algorithm>
 
-
 class instruction_set {
     public:
         instruction_set() = default;
@@ -49,7 +48,7 @@ class context {
         }
 
         // Execute the bytecode
-        void interpret(const std::vector<float>& opcodes, const torch::Tensor data) {
+        void interpret(const std::vector<float>& opcodes, const torch::Tensor& data) {
 
             // verify input size
             if (data.sizes().size() != 2)
@@ -66,8 +65,9 @@ class context {
             output_registers _or(or_count, data);
             general_purpose_registers _gpr(gpr_count, data);
 
-            // initialize program counter
-            size_t pc = 0;
+            // initialize program and instruction counters
+            counter pc = 0;
+            counter ic = 0;
 
             try {
                 while (pc < opcodes.size()) {
@@ -78,13 +78,15 @@ class context {
                     const size_t expected_program_counter = pc + widest_instruction;
 
                     // execute instruction
-                    is[opcode]->safe_execute(_ir, _or, _gpr, pc, opcodes);  // No constant pool needed
+                    is[opcode]->safe_execute(_ir, _or, _gpr, pc, ic, opcodes);  // No constant pool needed
 
                     // as expected_program_counter >= pc we can just increment pc to their difference
                     pc += expected_program_counter - pc;
                 }
-            } catch (const program_halted& e) {}
+            } catch (const program_halted&) {}
 
+            std::cout << "PC = " << pc << std::endl;
+            std::cout << "IC = " << ic << std::endl;
             _ir.dump();
             _gpr.dump();
             _or.dump();
