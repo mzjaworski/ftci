@@ -64,7 +64,8 @@ void test_2d() {
         5, 3, 3, 0,         // ADD GP[3] = GP[3] + GP[0]
         6, 3, 3, 6,         // SUB GP[3] = GP[3] - GP[6]
         2, 0, 3, 0,         // MOVOUT OR[0] = GP[3]
-        8, 0, 0, 0          // HALT
+        0, 0, 2, 0,         // NOOP
+        8, 0                // MALFORMED HALT -> SHOULD BE ABORTED AND IC = 12
     };
 
     // example input data

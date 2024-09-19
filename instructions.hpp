@@ -58,7 +58,7 @@ class counter {
 // Abstract base class for all instructions
 class Instruction {
     protected:
-        Instruction(const size_t opcode_budget = 3): _opcode_budget(opcode_budget) {}
+        explicit Instruction(const size_t opcode_budget = 3): _opcode_budget(opcode_budget) {}
 
     public:
         virtual ~Instruction() = default;
@@ -67,17 +67,17 @@ class Instruction {
         * Executes instruction safely meaning ensuring that externally it consumed exactly opcode_cost() opcodes
         */
         void safe_execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, counter& pc, counter& ic, const std::vector<float>& opcodes) const {
-            // increment instruction counter
-            ic += 1;
-
-            // store expected program counter before and after execution
+            // store expected program counter after execution
             const size_t expected_program_counter = pc + this->opcode_cost();
 
             // verify that we have enough leftover opcodes to run this instruction
-            if (expected_program_counter > (opcodes.size() - 1))
+            if (expected_program_counter > opcodes.size())
                 throw program_halted(); // TODO do we really want to just halt?
 
-            this->execute(_ir, _or, _gpr, pc, opcodes);
+            // increment instruction counter and run instruction
+            ic += 1; this->execute(_ir, _or, _gpr, pc, opcodes);
+
+            // store program counter after execution
             const size_t actual_program_counter = pc;
 
             // if actual program counter is greater than expected program counter we are in inconsistent state
