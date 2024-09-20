@@ -60,6 +60,7 @@ class context {
             input_registers _ir(ir_count, data);
             output_registers _or(or_count, data);
             general_purpose_registers _gpr(gpr_count, data);
+            status_registers sr;
 
             // initialize program and instruction counters
             counter pc = 0;
@@ -74,7 +75,7 @@ class context {
                     const size_t expected_program_counter = pc + widest_instruction;
 
                     // execute instruction
-                    is[opcode]->safe_execute(_ir, _or, _gpr, pc, ic, opcodes);  // No constant pool needed
+                    is[opcode]->safe_execute(_ir, _or, _gpr, sr, pc, ic, opcodes);  // No constant pool needed
 
                     // as expected_program_counter >= pc we can just increment pc to their difference
                     pc += expected_program_counter - pc;

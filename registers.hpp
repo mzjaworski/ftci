@@ -92,4 +92,8 @@ class output_registers: public base_registers  {
         }
 };
 
+struct status_registers {
+    bool zero_register = false;
+};
+
 #endif //REGISTERS_HPP

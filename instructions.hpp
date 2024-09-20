@@ -66,7 +66,7 @@ class Instruction {
         /**
         * Executes instruction safely meaning ensuring that externally it consumed exactly opcode_cost() opcodes
         */
-        void safe_execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, counter& pc, counter& ic, const std::vector<float>& opcodes) const {
+        void safe_execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, status_registers& sr, counter& pc, counter& ic, const std::vector<float>& opcodes) const {
             // store expected program counter after execution
             const size_t expected_program_counter = pc + this->opcode_cost();
 
@@ -75,7 +75,7 @@ class Instruction {
                 throw program_halted(); // TODO do we really want to just halt?
 
             // increment instruction counter and run instruction
-            ic += 1; this->execute(_ir, _or, _gpr, pc, opcodes);
+            ic += 1; this->execute(_ir, _or, _gpr, sr, pc, opcodes);
 
             // store program counter after execution
             const size_t actual_program_counter = pc;
@@ -96,17 +96,130 @@ class Instruction {
         }
 
     protected:
-        virtual void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, counter& pc, const std::vector<float>& opcodes) const = 0; // instruction logic that has to be implemented
+        virtual void execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, status_registers& sr, counter& pc, const std::vector<float>& opcodes) const = 0; // instruction logic that has to be implemented
         size_t _opcode_budget; // maximum allowed opcode count that can be consumed during execution of this instruction
 
 };
 
+class JNE: public Instruction { // use custom class derived from Instruction that shadows
+    void execute(input_registers& _ir, output_registers&, general_purpose_registers& _gpr, status_registers&, counter& pc, const std::vector<float>& opcodes) const override {
+
+    }
+};
+
+class JE: public Instruction { // use custom class derived from Instruction that shadows
+    void execute(input_registers& _ir, output_registers&, general_purpose_registers& _gpr, status_registers&, counter& pc, const std::vector<float>& opcodes) const override {
+
+    }
+};
+
+class AGE: public Instruction { // All Greater Equal
+    void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, status_registers& sr, counter& pc, const std::vector<float>& opcodes) const override {
+        const auto lhs = opcodes[pc++];
+        const auto rhs = opcodes[pc++];
+
+        const torch::Tensor comparison = torch::ge(_gpr[lhs], _gpr[rhs]);
+        sr.zero_register = torch::all(comparison).item<bool>();
+    }
+};
+
+class SGE: public Instruction { // Some Greater Equal
+    void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, status_registers& sr, counter& pc, const std::vector<float>& opcodes) const override {
+        const auto lhs = opcodes[pc++];
+        const auto rhs = opcodes[pc++];
+
+        const torch::Tensor comparison = torch::ge(_gpr[lhs], _gpr[rhs]);
+        sr.zero_register = torch::any(comparison).item<bool>();
+    }
+};
+
+class ALE: public Instruction { // All Greater Equal
+    void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, status_registers& sr, counter& pc, const std::vector<float>& opcodes) const override {
+        const auto lhs = opcodes[pc++];
+        const auto rhs = opcodes[pc++];
+
+        const torch::Tensor comparison = torch::le(_gpr[lhs], _gpr[rhs]);
+        sr.zero_register = torch::all(comparison).item<bool>();
+    }
+};
+
+class SLE: public Instruction { // Some Greater Equal
+    void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, status_registers& sr, counter& pc, const std::vector<float>& opcodes) const override {
+        const auto lhs = opcodes[pc++];
+        const auto rhs = opcodes[pc++];
+
+        const torch::Tensor comparison = torch::le(_gpr[lhs], _gpr[rhs]);
+        sr.zero_register = torch::any(comparison).item<bool>();
+    }
+};
+
+class AGT: public Instruction { // All Greater Equal
+    void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, status_registers& sr, counter& pc, const std::vector<float>& opcodes) const override {
+        const auto lhs = opcodes[pc++];
+        const auto rhs = opcodes[pc++];
+
+        const torch::Tensor comparison = torch::gt(_gpr[lhs], _gpr[rhs]);
+        sr.zero_register = torch::all(comparison).item<bool>();
+    }
+};
+
+class SGT: public Instruction { // Some Greater Equal
+    void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, status_registers& sr, counter& pc, const std::vector<float>& opcodes) const override {
+        const auto lhs = opcodes[pc++];
+        const auto rhs = opcodes[pc++];
+
+        const torch::Tensor comparison = torch::gt(_gpr[lhs], _gpr[rhs]);
+        sr.zero_register = torch::any(comparison).item<bool>();
+    }
+};
+
+class ALT: public Instruction { // All Greater Equal
+    void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, status_registers& sr, counter& pc, const std::vector<float>& opcodes) const override {
+        const auto lhs = opcodes[pc++];
+        const auto rhs = opcodes[pc++];
+
+        const torch::Tensor comparison = torch::lt(_gpr[lhs], _gpr[rhs]);
+        sr.zero_register = torch::all(comparison).item<bool>();
+    }
+};
+
+class SLT: public Instruction { // Some Greater Equal
+    void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, status_registers& sr, counter& pc, const std::vector<float>& opcodes) const override {
+        const auto lhs = opcodes[pc++];
+        const auto rhs = opcodes[pc++];
+
+        const torch::Tensor comparison = torch::lt(_gpr[lhs], _gpr[rhs]);
+        sr.zero_register = torch::any(comparison).item<bool>();
+    }
+};
+
+
+class AEQ: public Instruction { // All Greater Equal
+    void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, status_registers& sr, counter& pc, const std::vector<float>& opcodes) const override {
+        const auto lhs = opcodes[pc++];
+        const auto rhs = opcodes[pc++];
+
+        const torch::Tensor comparison = torch::eq(_gpr[lhs], _gpr[rhs]);
+        sr.zero_register = torch::all(comparison).item<bool>();
+    }
+};
+
+class SEQ: public Instruction { // Some Greater Equal
+    void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, status_registers& sr, counter& pc, const std::vector<float>& opcodes) const override {
+        const auto lhs = opcodes[pc++];
+        const auto rhs = opcodes[pc++];
+
+        const torch::Tensor comparison = torch::eq(_gpr[lhs], _gpr[rhs]);
+        sr.zero_register = torch::any(comparison).item<bool>();
+    }
+};
+
 class MOVIN: public Instruction {
     public: // number of consumed opcodes varies for this instruction, it all depends on the input size shape
-        MOVIN(const size_t opcode_cost = 3): Instruction(opcode_cost) {}
+        explicit MOVIN(const size_t opcode_cost = 3): Instruction(opcode_cost) {}
 
     private:
-        void execute(input_registers& _ir, output_registers&, general_purpose_registers& _gpr, counter& pc, const std::vector<float>& opcodes) const override {
+        void execute(input_registers& _ir, output_registers&, general_purpose_registers& _gpr, status_registers&, counter& pc, const std::vector<float>& opcodes) const override {
             const auto destination = opcodes[pc++];
             const auto source = opcodes[pc++];
 
@@ -133,7 +246,7 @@ class MOVIN: public Instruction {
 };
 
 class MOVOUT: public Instruction {
-    void execute(input_registers&, output_registers& _or, general_purpose_registers& _gpr, counter& pc, const std::vector<float>& opcodes) const override {
+    void execute(input_registers&, output_registers& _or, general_purpose_registers& _gpr, status_registers&, counter& pc, const std::vector<float>& opcodes) const override {
         const auto destination = opcodes[pc++];
         const auto source = opcodes[pc++];
         _or[destination] = _gpr[source];
@@ -141,7 +254,7 @@ class MOVOUT: public Instruction {
 };
 
 class MOVGP: public Instruction {
-    void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, counter& pc, const std::vector<float>& opcodes) const override {
+    void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, status_registers&, counter& pc, const std::vector<float>& opcodes) const override {
         const auto destination = opcodes[pc++];
         const auto source = opcodes[pc++];
         _gpr[destination] = _gpr[source];
@@ -149,7 +262,7 @@ class MOVGP: public Instruction {
 };
 
 class MOVCNS: public Instruction {
-    void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, counter& pc, const std::vector<float>& opcodes) const override {
+    void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, status_registers&, counter& pc, const std::vector<float>& opcodes) const override {
         const auto reg = opcodes[pc++];                   // Register index
         const auto value = opcodes[pc++];                 // Immediate value (constant)
         _gpr[reg] = torch::ones_like(_gpr[reg]) * value;    // Move the immediate value to the register
@@ -157,7 +270,7 @@ class MOVCNS: public Instruction {
 };
 
 class ADD: public Instruction {
-    void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, counter& pc, const std::vector<float>& opcodes) const override {
+    void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, status_registers&, counter& pc, const std::vector<float>& opcodes) const override {
         const auto regA = opcodes[pc++];   // Destination register
         const auto regB = opcodes[pc++];   // First source register
         const auto regC = opcodes[pc++];   // Second source register
@@ -166,7 +279,7 @@ class ADD: public Instruction {
 };
 
 class SUB: public Instruction {
-    void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, counter& pc, const std::vector<float>& opcodes) const override {
+    void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, status_registers&, counter& pc, const std::vector<float>& opcodes) const override {
         const auto regA = opcodes[pc++];   // Destination register
         const auto regB = opcodes[pc++];   // First source register
         const auto regC = opcodes[pc++];   // Second source register
@@ -175,7 +288,7 @@ class SUB: public Instruction {
 };
 
 class MUL: public Instruction {
-    void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, counter& pc, const std::vector<float>& opcodes) const override {
+    void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, status_registers&, counter& pc, const std::vector<float>& opcodes) const override {
         const auto regA = opcodes[pc++];   // Destination register
         const auto regB = opcodes[pc++];   // First source register
         const auto regC = opcodes[pc++];   // Second source register
@@ -184,13 +297,13 @@ class MUL: public Instruction {
 };
 
 class NOOP: public Instruction {
-    void execute(input_registers&, output_registers&, general_purpose_registers&, counter&, const std::vector<float>&) const override {
+    void execute(input_registers&, output_registers&, general_purpose_registers&, status_registers&, counter&, const std::vector<float>&) const override {
         /* NOOP */
     }
 };
 
 class HALT: public Instruction {
-    void execute(input_registers&, output_registers&, general_purpose_registers&, counter&, const std::vector<float>&) const override {
+    void execute(input_registers&, output_registers&, general_purpose_registers&, status_registers&, counter&, const std::vector<float>&) const override {
         throw program_halted();
     }
 };
