@@ -21,7 +21,7 @@ void test_1d() {
         9, 0, 0, 0,         // NOOP
         1, 0, 0, 0,         // MOVIN GP[0] = IR[0; :]
         1, 1, 0, 0,         // MOVIN GP[1] = IR[0; :]
-        1, 2, 10, 0,         // MOVIN GP[2] = IR[0; :]
+        1, 2, 10, 0,        // MOVIN GP[2] = IR[0; :]
         3, 5, 0, 0,         // MOVGP GP[5] = GP[0]
         4, 6, 3.233, 0,     // MOVCNS GP[6] = 3.233
         7, 3, 1, 2,         // MUL GP[3] = GP[1] * GP[2]
@@ -120,9 +120,50 @@ void test_3d() {
     ctx.interpret(opcodes, input);
 }
 
+void test_jumps() {
+    context ctx(1, 1, 8);
+
+    ctx.add_instruction(std::make_unique<NOOP>())          // 0
+        .add_instruction(std::make_unique<MOVIN>())        // 1
+        .add_instruction(std::make_unique<MOVOUT>())       // 2
+        .add_instruction(std::make_unique<MOVGP>())        // 3
+        .add_instruction(std::make_unique<MOVCNS>())       // 4
+        .add_instruction(std::make_unique<ADD>())          // 5
+        .add_instruction(std::make_unique<SUB>())          // 6
+        .add_instruction(std::make_unique<MUL>())          // 7
+        .add_instruction(std::make_unique<HALT>())         // 8
+        .add_instruction(std::make_unique<JNE>())          // 9
+        .add_instruction(std::make_unique<JE>())           // 10
+        .add_instruction(std::make_unique<AGE>())          // 11
+        .add_instruction(std::make_unique<SGE>());         // 12
+
+    // instructions
+    std::vector<float> opcodes = {
+        0, 0, 0, 0,         // NOOP
+        0, 0, 0, 0,         // NOOP
+        1, 0, 0, 0,         // MOVIN GP[0] = IR[0; :]
+        4, 1, 5, 0,         // MOVCNS GP[1] = 5
+        4, 2, 15, 0,        // MOVCNS GP[2] = 15
+        11, 0, 1, 0,        // GP[0] >= GP[1] -> CF = 1
+        10, 6, 0, 0,        // CF = 1 -> PC = PC + 6
+        11, 2, 0, 0,        // GP[2] >= GP[0] -> CF = 1
+        10, 6, 0, 0,        // CF = 1 -> PC = PC + 6
+        4, 2, 50, 0,        // MOVCNS GP[2] = 50
+        8, 0, 0, 0          // HALT
+    };
+
+    // example input data
+    torch::Tensor input = torch::arange(1, 11);
+
+    std::cout << "JUMP TEST" << std::endl;
+    ctx.interpret(opcodes, input);
+}
+
+
 int main() {
     test_1d();
     test_2d();
     test_3d();
+    test_jumps();
     return 0;
 }
