@@ -45,6 +45,7 @@ class general_purpose_registers: public base_registers {
     public:
         explicit general_purpose_registers(const int32_t count, const torch::Tensor& data): base_registers("GPR") {
             // fetch shape of the input vector
+            c10::Device device = data.device();
             const auto input_size = data.sizes();
             std::vector register_size(input_size.begin(), input_size.end());
 
@@ -56,7 +57,7 @@ class general_purpose_registers: public base_registers {
             // initialize registers
             registers.reserve(count);
             for (int index = 0; index < count; index++) {
-                registers.push_back(torch::zeros(register_size));
+                registers.push_back(torch::zeros(register_size).to(device));
             }
         }
 };
@@ -76,6 +77,7 @@ class output_registers: public base_registers  {
     public:
         explicit output_registers(const int32_t count, const torch::Tensor& data): base_registers("OR") {
             // fetch shape of the input vector
+            c10::Device device = data.device();
             const auto input_size = data.sizes();
             std::vector register_size(input_size.begin(), input_size.end());
 
@@ -87,7 +89,7 @@ class output_registers: public base_registers  {
             // initialize registers
             registers.reserve(count);
             for (int index = 0; index < count; index++) {
-                registers.push_back(torch::zeros(register_size));
+                registers.push_back(torch::zeros(register_size).to(device));
             }
         }
 };

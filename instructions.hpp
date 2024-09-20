@@ -162,7 +162,7 @@ class AGE: public Instruction { // All Greater Equal
         const auto rhs = opcodes[pc++];
 
         const torch::Tensor comparison = torch::ge(_gpr[lhs], _gpr[rhs]);
-        sr.condition_flag = torch::all(comparison).item<bool>();
+        sr.condition_flag = torch::all(comparison).to(torch::kCPU).item<bool>();
     }
 };
 
@@ -172,7 +172,7 @@ class SGE: public Instruction { // Some Greater Equal
         const auto rhs = opcodes[pc++];
 
         const torch::Tensor comparison = torch::ge(_gpr[lhs], _gpr[rhs]);
-        sr.condition_flag = torch::any(comparison).item<bool>();
+        sr.condition_flag = torch::any(comparison).to(torch::kCPU).item<bool>();
     }
 };
 
@@ -182,7 +182,7 @@ class ALE: public Instruction { // All Greater Equal
         const auto rhs = opcodes[pc++];
 
         const torch::Tensor comparison = torch::le(_gpr[lhs], _gpr[rhs]);
-        sr.condition_flag = torch::all(comparison).item<bool>();
+        sr.condition_flag = torch::all(comparison).to(torch::kCPU).item<bool>();
     }
 };
 
@@ -192,7 +192,7 @@ class SLE: public Instruction { // Some Greater Equal
         const auto rhs = opcodes[pc++];
 
         const torch::Tensor comparison = torch::le(_gpr[lhs], _gpr[rhs]);
-        sr.condition_flag = torch::any(comparison).item<bool>();
+        sr.condition_flag = torch::any(comparison).to(torch::kCPU).item<bool>();
     }
 };
 
@@ -202,7 +202,7 @@ class AGT: public Instruction { // All Greater Equal
         const auto rhs = opcodes[pc++];
 
         const torch::Tensor comparison = torch::gt(_gpr[lhs], _gpr[rhs]);
-        sr.condition_flag = torch::all(comparison).item<bool>();
+        sr.condition_flag = torch::all(comparison).to(torch::kCPU).item<bool>();
     }
 };
 
@@ -212,7 +212,7 @@ class SGT: public Instruction { // Some Greater Equal
         const auto rhs = opcodes[pc++];
 
         const torch::Tensor comparison = torch::gt(_gpr[lhs], _gpr[rhs]);
-        sr.condition_flag = torch::any(comparison).item<bool>();
+        sr.condition_flag = torch::any(comparison).to(torch::kCPU).item<bool>();
     }
 };
 
@@ -222,7 +222,7 @@ class ALT: public Instruction { // All Greater Equal
         const auto rhs = opcodes[pc++];
 
         const torch::Tensor comparison = torch::lt(_gpr[lhs], _gpr[rhs]);
-        sr.condition_flag = torch::all(comparison).item<bool>();
+        sr.condition_flag = torch::all(comparison).to(torch::kCPU).item<bool>();
     }
 };
 
@@ -232,7 +232,7 @@ class SLT: public Instruction { // Some Greater Equal
         const auto rhs = opcodes[pc++];
 
         const torch::Tensor comparison = torch::lt(_gpr[lhs], _gpr[rhs]);
-        sr.condition_flag = torch::any(comparison).item<bool>();
+        sr.condition_flag = torch::any(comparison).to(torch::kCPU).item<bool>();
     }
 };
 
@@ -243,7 +243,7 @@ class AEQ: public Instruction { // All Greater Equal
         const auto rhs = opcodes[pc++];
 
         const torch::Tensor comparison = torch::isclose(_gpr[lhs], _gpr[rhs]);
-        sr.condition_flag = torch::all(comparison).item<bool>();
+        sr.condition_flag = torch::all(comparison).to(torch::kCPU).item<bool>();
     }
 };
 
@@ -253,7 +253,7 @@ class SEQ: public Instruction { // Some Greater Equal
         const auto rhs = opcodes[pc++];
 
         const torch::Tensor comparison = torch::isclose(_gpr[lhs], _gpr[rhs]);
-        sr.condition_flag = torch::any(comparison).item<bool>();
+        sr.condition_flag = torch::any(comparison).to(torch::kCPU).item<bool>();
     }
 };
 
