@@ -77,8 +77,10 @@ class context {
                     // execute instruction
                     is[opcode]->safe_execute(_ir, _or, _gpr, sr, pc, ic, opcodes);  // No constant pool needed
 
-                    // as expected_program_counter >= pc we can just increment pc to their difference
-                    pc += expected_program_counter - pc;
+                    // check if pc after executing instruction is within its expected boundaries
+                    // if it isn't jump was performed, as a result we can't ensure proper alignment
+                    if (expected_program_counter >= pc)
+                        pc += expected_program_counter - pc;
                 }
             } catch (const program_halted&) {}
 

@@ -66,7 +66,7 @@ class Instruction {
         /**
         * Executes instruction safely meaning ensuring that externally it consumed exactly opcode_cost() opcodes
         */
-        void safe_execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, status_registers& sr, counter& pc, counter& ic, const std::vector<float>& opcodes) const {
+        virtual void safe_execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, status_registers& sr, counter& pc, counter& ic, const std::vector<float>& opcodes) const {
             // store expected program counter after execution
             const size_t expected_program_counter = pc + this->opcode_cost();
 
@@ -101,15 +101,58 @@ class Instruction {
 
 };
 
-class JNE: public Instruction { // use custom class derived from Instruction that shadows
-    void execute(input_registers& _ir, output_registers&, general_purpose_registers& _gpr, status_registers&, counter& pc, const std::vector<float>& opcodes) const override {
+class ControlFlowInstruction: public Instruction {
+    protected:
+        explicit ControlFlowInstruction(const size_t opcode_budget = 3): Instruction(opcode_budget) {}
 
+    public:
+        ~ControlFlowInstruction() override = default;
+
+        /**
+        * safe_execute override for ControlFlowInstruction derived classes, it gets rid of program counter check to allow for arbitrary program jumps
+        */
+        void safe_execute(input_registers& _ir, output_registers& _or, general_purpose_registers& _gpr, status_registers& sr, counter& pc, counter& ic, const std::vector<float>& opcodes) const override {
+            // store expected program counter after execution
+            const size_t expected_program_counter = pc + this->opcode_cost();
+
+            // verify that we have enough leftover opcodes to run this instruction
+            if (expected_program_counter > opcodes.size())
+                throw program_halted(); // TODO do we really want to just halt?
+
+            // increment instruction counter and run instruction
+            ic += 1; this->execute(_ir, _or, _gpr, sr, pc, opcodes);
+
+            // store program counter after execution
+            const size_t actual_program_counter = pc;
+
+            // check if pc points to a valid address after control flow adjustment
+            if (actual_program_counter > opcodes.size())
+                throw program_halted(); // TODO do we really want to just halt?
+
+            // if no jump was performed we have to align instruction to its boundaries
+            if (actual_program_counter < expected_program_counter)
+                pc += expected_program_counter - actual_program_counter;
+        }
+
+};
+
+class JNE: public ControlFlowInstruction {
+    void execute(input_registers&, output_registers&, general_purpose_registers&, status_registers& sr, counter& pc, const std::vector<float>& opcodes) const override {
+        const size_t offset = std::round(std::abs(opcodes[pc++])); // allow only forward jumps as jumping backward requires enforcing instruction execution limits
+
+        if (!sr.condition_flag) {
+            pc += offset;
+        }
     }
 };
 
-class JE: public Instruction { // use custom class derived from Instruction that shadows
-    void execute(input_registers& _ir, output_registers&, general_purpose_registers& _gpr, status_registers&, counter& pc, const std::vector<float>& opcodes) const override {
+class JE: public ControlFlowInstruction {
+    void execute(input_registers&, output_registers&, general_purpose_registers&, status_registers& sr, counter& pc, const std::vector<float>& opcodes) const override {
+        const size_t offset = std::round(std::abs(opcodes[pc++])); // allow only forward jumps as jumping backward requires enforcing instruction execution limits
 
+        if (sr.condition_flag) {
+            pc += offset;
+        }
     }
 };
 
@@ -119,7 +162,7 @@ class AGE: public Instruction { // All Greater Equal
         const auto rhs = opcodes[pc++];
 
         const torch::Tensor comparison = torch::ge(_gpr[lhs], _gpr[rhs]);
-        sr.zero_register = torch::all(comparison).item<bool>();
+        sr.condition_flag = torch::all(comparison).item<bool>();
     }
 };
 
@@ -129,7 +172,7 @@ class SGE: public Instruction { // Some Greater Equal
         const auto rhs = opcodes[pc++];
 
         const torch::Tensor comparison = torch::ge(_gpr[lhs], _gpr[rhs]);
-        sr.zero_register = torch::any(comparison).item<bool>();
+        sr.condition_flag = torch::any(comparison).item<bool>();
     }
 };
 
@@ -139,7 +182,7 @@ class ALE: public Instruction { // All Greater Equal
         const auto rhs = opcodes[pc++];
 
         const torch::Tensor comparison = torch::le(_gpr[lhs], _gpr[rhs]);
-        sr.zero_register = torch::all(comparison).item<bool>();
+        sr.condition_flag = torch::all(comparison).item<bool>();
     }
 };
 
@@ -149,7 +192,7 @@ class SLE: public Instruction { // Some Greater Equal
         const auto rhs = opcodes[pc++];
 
         const torch::Tensor comparison = torch::le(_gpr[lhs], _gpr[rhs]);
-        sr.zero_register = torch::any(comparison).item<bool>();
+        sr.condition_flag = torch::any(comparison).item<bool>();
     }
 };
 
@@ -159,7 +202,7 @@ class AGT: public Instruction { // All Greater Equal
         const auto rhs = opcodes[pc++];
 
         const torch::Tensor comparison = torch::gt(_gpr[lhs], _gpr[rhs]);
-        sr.zero_register = torch::all(comparison).item<bool>();
+        sr.condition_flag = torch::all(comparison).item<bool>();
     }
 };
 
@@ -169,7 +212,7 @@ class SGT: public Instruction { // Some Greater Equal
         const auto rhs = opcodes[pc++];
 
         const torch::Tensor comparison = torch::gt(_gpr[lhs], _gpr[rhs]);
-        sr.zero_register = torch::any(comparison).item<bool>();
+        sr.condition_flag = torch::any(comparison).item<bool>();
     }
 };
 
@@ -179,7 +222,7 @@ class ALT: public Instruction { // All Greater Equal
         const auto rhs = opcodes[pc++];
 
         const torch::Tensor comparison = torch::lt(_gpr[lhs], _gpr[rhs]);
-        sr.zero_register = torch::all(comparison).item<bool>();
+        sr.condition_flag = torch::all(comparison).item<bool>();
     }
 };
 
@@ -189,7 +232,7 @@ class SLT: public Instruction { // Some Greater Equal
         const auto rhs = opcodes[pc++];
 
         const torch::Tensor comparison = torch::lt(_gpr[lhs], _gpr[rhs]);
-        sr.zero_register = torch::any(comparison).item<bool>();
+        sr.condition_flag = torch::any(comparison).item<bool>();
     }
 };
 
@@ -199,8 +242,8 @@ class AEQ: public Instruction { // All Greater Equal
         const auto lhs = opcodes[pc++];
         const auto rhs = opcodes[pc++];
 
-        const torch::Tensor comparison = torch::eq(_gpr[lhs], _gpr[rhs]);
-        sr.zero_register = torch::all(comparison).item<bool>();
+        const torch::Tensor comparison = torch::isclose(_gpr[lhs], _gpr[rhs]);
+        sr.condition_flag = torch::all(comparison).item<bool>();
     }
 };
 
@@ -209,8 +252,8 @@ class SEQ: public Instruction { // Some Greater Equal
         const auto lhs = opcodes[pc++];
         const auto rhs = opcodes[pc++];
 
-        const torch::Tensor comparison = torch::eq(_gpr[lhs], _gpr[rhs]);
-        sr.zero_register = torch::any(comparison).item<bool>();
+        const torch::Tensor comparison = torch::isclose(_gpr[lhs], _gpr[rhs]);
+        sr.condition_flag = torch::any(comparison).item<bool>();
     }
 };
 
@@ -293,6 +336,24 @@ class MUL: public Instruction {
         const auto regB = opcodes[pc++];   // First source register
         const auto regC = opcodes[pc++];   // Second source register
         _gpr[regA] = _gpr[regB] * _gpr[regC];
+    }
+};
+
+class LXOR: public Instruction {
+    void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, status_registers&, counter& pc, const std::vector<float>& opcodes) const override {
+        const auto regA = opcodes[pc++];   // Destination register
+        const auto regB = opcodes[pc++];   // First source register
+        const auto regC = opcodes[pc++];   // Second source register
+        _gpr[regA] = torch::logical_xor(_gpr[regB], _gpr[regC]);
+    }
+};
+
+class BXOR: public Instruction {
+    void execute(input_registers&, output_registers&, general_purpose_registers& _gpr, status_registers&, counter& pc, const std::vector<float>& opcodes) const override {
+        const auto regA = opcodes[pc++];   // Destination register
+        const auto regB = opcodes[pc++];   // First source register
+        const auto regC = opcodes[pc++];   // Second source register
+        _gpr[regA] = torch::bitwise_xor(_gpr[regB], _gpr[regC]);
     }
 };
 
