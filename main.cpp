@@ -1,19 +1,21 @@
-#include "context.hpp"
+#include "include/interpreter/interpreter.hpp"
 #include <iostream>
 #include <torch/torch.h>
 
-void test_1d() {
-    context ctx(1, 1, 8);
+#include "src/instruction/miscellaneous.hpp"
 
-    ctx.add_instruction(std::make_unique<NOOP>())
-        .add_instruction(std::make_unique<MOVIN>())
-        .add_instruction(std::make_unique<MOVOUT>())
-        .add_instruction(std::make_unique<MOVGP>())
-        .add_instruction(std::make_unique<MOVCNS>())
-        .add_instruction(std::make_unique<ADD>())
-        .add_instruction(std::make_unique<SUB>())
-        .add_instruction(std::make_unique<MUL>())
-        .add_instruction(std::make_unique<HALT>());
+void test_1d() {
+    mz::ftci::context ctx(1, 1, 8);
+
+    ctx.add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::NOOP>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVIN>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVOUT>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVGP>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVCNS>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::ADD>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::SUB>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::MUL>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::HALT>());
 
     // instructions
     std::vector<float> opcodes = {
@@ -39,17 +41,17 @@ void test_1d() {
 }
 
 void test_2d() {
-    context ctx(1, 1, 8);
+    mz::ftci::context ctx(1, 1, 8);
 
-    ctx.add_instruction(std::make_unique<NOOP>())
-        .add_instruction(std::make_unique<MOVIN>())
-        .add_instruction(std::make_unique<MOVOUT>())
-        .add_instruction(std::make_unique<MOVGP>())
-        .add_instruction(std::make_unique<MOVCNS>())
-        .add_instruction(std::make_unique<ADD>())
-        .add_instruction(std::make_unique<SUB>())
-        .add_instruction(std::make_unique<MUL>())
-        .add_instruction(std::make_unique<HALT>());
+    ctx.add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::NOOP>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVIN>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVOUT>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVGP>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVCNS>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::ADD>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::SUB>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::MUL>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::HALT>());
 
     // instructions
     std::vector<float> opcodes = {
@@ -79,17 +81,17 @@ void test_2d() {
 }
 
 void test_3d() {
-    context ctx(1, 1, 8);
+    mz::ftci::context ctx(1, 1, 8);
 
-    ctx.add_instruction(std::make_unique<NOOP>())
-        .add_instruction(std::make_unique<MOVIN>())
-        .add_instruction(std::make_unique<MOVOUT>())
-        .add_instruction(std::make_unique<MOVGP>())
-        .add_instruction(std::make_unique<MOVCNS>())
-        .add_instruction(std::make_unique<ADD>())
-        .add_instruction(std::make_unique<SUB>())
-        .add_instruction(std::make_unique<MUL>())
-        .add_instruction(std::make_unique<HALT>());
+    ctx.add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::NOOP>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVIN>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVOUT>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVGP>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVCNS>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::ADD>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::SUB>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::MUL>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::HALT>());
 
     // instructions
     std::vector<float> opcodes = {
@@ -121,21 +123,21 @@ void test_3d() {
 }
 
 void test_jumps() {
-    context ctx(1, 1, 8);
+    mz::ftci::context ctx(1, 1, 8);
 
-    ctx.add_instruction(std::make_unique<NOOP>())          // 0
-        .add_instruction(std::make_unique<MOVIN>())        // 1
-        .add_instruction(std::make_unique<MOVOUT>())       // 2
-        .add_instruction(std::make_unique<MOVGP>())        // 3
-        .add_instruction(std::make_unique<MOVCNS>())       // 4
-        .add_instruction(std::make_unique<ADD>())          // 5
-        .add_instruction(std::make_unique<SUB>())          // 6
-        .add_instruction(std::make_unique<MUL>())          // 7
-        .add_instruction(std::make_unique<HALT>())         // 8
-        .add_instruction(std::make_unique<JNE>())          // 9
-        .add_instruction(std::make_unique<JE>())           // 10
-        .add_instruction(std::make_unique<AGE>())          // 11
-        .add_instruction(std::make_unique<SGE>());         // 12
+    ctx.add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::NOOP>())      // 0
+        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVIN>())           // 1
+        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVOUT>())          // 2
+        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVGP>())           // 3
+        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVCNS>())          // 4
+        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::ADD>())         // 5
+        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::SUB>())         // 6
+        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::MUL>())         // 7
+        .add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::HALT>())     // 8
+        .add_instruction(std::make_unique<mz::ftci::instruction::branching::JNE>())          // 9
+        .add_instruction(std::make_unique<mz::ftci::instruction::branching::JE>())           // 10
+        .add_instruction(std::make_unique<mz::ftci::instruction::conditional::AGE>())        // 11
+        .add_instruction(std::make_unique<mz::ftci::instruction::conditional::SGE>());       // 12
 
     // instructions
     std::vector<float> opcodes = {
@@ -160,17 +162,17 @@ void test_jumps() {
 }
 
 void test_2d_cuda() {
-    context ctx(1, 1, 8);
+    mz::ftci::context ctx(1, 1, 8);
 
-    ctx.add_instruction(std::make_unique<NOOP>())
-        .add_instruction(std::make_unique<MOVIN>())
-        .add_instruction(std::make_unique<MOVOUT>())
-        .add_instruction(std::make_unique<MOVGP>())
-        .add_instruction(std::make_unique<MOVCNS>())
-        .add_instruction(std::make_unique<ADD>())
-        .add_instruction(std::make_unique<SUB>())
-        .add_instruction(std::make_unique<MUL>())
-        .add_instruction(std::make_unique<HALT>());
+    ctx.add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::NOOP>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVIN>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVOUT>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVGP>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVCNS>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::ADD>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::SUB>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::MUL>())
+        .add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::HALT>());
 
     // instructions
     std::vector<float> opcodes = {
@@ -200,21 +202,21 @@ void test_2d_cuda() {
 }
 
 void test_jumps_cuda() {
-    context ctx(1, 1, 8);
+    mz::ftci::context ctx(1, 1, 8);
 
-    ctx.add_instruction(std::make_unique<NOOP>())          // 0
-        .add_instruction(std::make_unique<MOVIN>())        // 1
-        .add_instruction(std::make_unique<MOVOUT>())       // 2
-        .add_instruction(std::make_unique<MOVGP>())        // 3
-        .add_instruction(std::make_unique<MOVCNS>())       // 4
-        .add_instruction(std::make_unique<ADD>())          // 5
-        .add_instruction(std::make_unique<SUB>())          // 6
-        .add_instruction(std::make_unique<MUL>())          // 7
-        .add_instruction(std::make_unique<HALT>())         // 8
-        .add_instruction(std::make_unique<JNE>())          // 9
-        .add_instruction(std::make_unique<JE>())           // 10
-        .add_instruction(std::make_unique<AGE>())          // 11
-        .add_instruction(std::make_unique<SGE>());         // 12
+    ctx.add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::NOOP>())      // 0
+        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVIN>())           // 1
+        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVOUT>())          // 2
+        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVGP>())           // 3
+        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVCNS>())          // 4
+        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::ADD>())         // 5
+        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::SUB>())         // 6
+        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::MUL>())         // 7
+        .add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::HALT>())     // 8
+        .add_instruction(std::make_unique<mz::ftci::instruction::branching::JNE>())          // 9
+        .add_instruction(std::make_unique<mz::ftci::instruction::branching::JE>())           // 10
+        .add_instruction(std::make_unique<mz::ftci::instruction::conditional::AGE>())        // 11
+        .add_instruction(std::make_unique<mz::ftci::instruction::conditional::SGE>());       // 12
 
     // instructions
     std::vector<float> opcodes = {
