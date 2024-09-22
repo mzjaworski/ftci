@@ -17,18 +17,20 @@ option(BUILD_EXAMPLES "Specify whenever to build examples" ON)
 option(BUILD_TESTS "Specify whenever to build tests" OFF)
 option(BUILD_PYBIND11 "Specify whenever to build PYBIND11 version of the binaries" OFF)
 
-# disable tests and examples if ftci is included in some other project
+# disable tests/examples and python bridge if ftci is included in some other project
 if (NOT PROJECT_IS_TOP_LEVEL)
     set(BUILD_TESTS OFF)
     set(BUILD_EXAMPLES OFF)
+    set(BUILD_PYBIND11 OFF)
 endif()
 
 # force pybind to find python if we build python bindings
 if (BUILD_PYBIND11)
     set(PYBIND11_FINDPYTHON ON)
+    add_subdirectory(libs/pybind11)
 endif()
 
-# configure python/pytorch/pybind11
+# configure PyTorch
 cmake_language(CALL configure_pytorch)
 
 # print build options
