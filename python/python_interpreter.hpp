@@ -9,7 +9,11 @@
 
 namespace mz::ftci::python {
 
-    void init_interpreter(pybind11::module &m) { /* TODO */ }
+    void init_interpreter(pybind11::module& m) {
+        auto m_interpreter = m.def_submodule("interpreter");
+
+        // TODO
+    }
 
 }
 

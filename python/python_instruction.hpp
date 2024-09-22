@@ -9,7 +9,11 @@
 
 namespace mz::ftci::python {
 
-    void init_instruction(pybind11::module &m) { /* TODO */ }
+    void init_instruction(pybind11::module& m) {
+        auto m_instruction = m.def_submodule("instruction");
+
+        // TODO
+    }
 
 }
 

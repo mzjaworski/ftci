@@ -1,15 +1,20 @@
 #ifndef PYTHON_EXCEPTION_HPP
 #define PYTHON_EXCEPTION_HPP
 
+#include "../include/ftci/exception/inconsistent_state.hpp"
+#include "../include/ftci/exception/program_halted.hpp"
+
 #include <pybind11/pybind11.h>
-#include <pybind11/operators.h>
-#include <pybind11/functional.h>
-#include <pybind11/stl.h>
 #include <torch/extension.h>
 
 namespace mz::ftci::python {
 
-    void init_exception(pybind11::module &m) { /* TODO */ }
+    void init_exception(pybind11::module& m) {
+        auto m_exception = m.def_submodule("exception");
+
+        py::register_exception<mz::ftci::exception::inconsistent_state>(m_exception, "inconsistent_state");
+        py::register_exception<mz::ftci::exception::program_halted>(m_exception, "program_halted");
+    }
 
 }
 
