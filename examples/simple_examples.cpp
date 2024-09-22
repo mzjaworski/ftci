@@ -1,6 +1,6 @@
-#include "include/interpreter/interpreter.hpp"
-#include <iostream>
+#include "../include/interpreter/interpreter.hpp"
 #include <torch/torch.h>
+#include <iostream>
 
 void print_state(const std::shared_ptr<mz::ftci::program_state>& ps) {
     std::cout << "PC = " << ps->pc << std::endl;

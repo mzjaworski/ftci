@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.27)
 cmake_minimum_required(VERSION 3.29)
-project(bytecode_interpreter)
+project(ftci)
 
 set(CMAKE_CXX_STANDARD 20)
 
@@ -14,9 +14,9 @@ include(libs/technical_analysis/libs/cmake_utilities/scan_for_files.cmake)
 include(libs/technical_analysis/libs/cmake_utilities/configure_pytorch.cmake)
 
 set(PYBIND11_FINDPYTHON ON)
-
 cmake_language(CALL configure_pytorch)
 
+option(BUILD_EXAMPLES "Specify whenever to build examples" ON)
 option(BUILD_TESTS "Specify whenever to build tests" OFF)
 option(BUILD_PYBIND11 "Specify whenever to build PYBIND11 version of the binaries" OFF)
 
@@ -26,8 +26,60 @@ endif()
 
 add_subdirectory(libs/technical_analysis)
 
+# Set libraries to link against
+set(LINK_AGAINST_LIBRARIES ${TORCH_LIBRARIES} ${TORCH_PYTHON_LIBRARY} Python::Python)
 
+# build base ftci library
 cmake_language(CALL scan_for_files FTCI_SOURCES src/*.cpp src/exceptions/*.cpp src/instructions/*.cpp src/msc/*.cpp src/registers/*.cpp)
+set(COMPONENT_NAME ${PROJECT_NAME})
+add_library(${COMPONENT_NAME} SHARED ${FTCI_SOURCES})
+set_property(TARGET ${COMPONENT_NAME} PROPERTY POSITION_INDEPENDENT_CODE ON)
+target_compile_features(${COMPONENT_NAME} PRIVATE cxx_std_20)
+target_link_libraries(${COMPONENT_NAME} ${LINK_AGAINST_LIBRARIES} ${LINK_AGAINST_MODULES})
+target_include_directories(${COMPONENT_NAME} PRIVATE ${TORCH_INCLUDE_DIRS})
+set(LINK_AGAINST_MODULES ${LINK_AGAINST_MODULES} ${COMPONENT_NAME})
 
-add_executable(${PROJECT_NAME} main.cpp ${FTCI_SOURCES})
-target_link_libraries(${PROJECT_NAME} PRIVATE ${TORCH_LIBRARIES} ${TORCH_PYTHON_LIBRARY} ${LINK_AGAINST_MODULES} Python::Python)
+if (BUILD_PYBIND11)
+    cmake_language(CALL scan_for_files FTCI_PYBIND python/*.cpp)
+    # TODO
+endif()
+
+# build examples
+if (BUILD_EXAMPLES)
+    cmake_language(CALL scan_for_files FTCI_EXAMPLES examples/*.cpp)
+    foreach(SOURCE_PATH ${FTCI_EXAMPLES})
+
+        get_filename_component(EXECUTABLE_NAME ${SOURCE_PATH} NAME_WE)
+
+        add_executable(${EXECUTABLE_NAME} ${SOURCE_PATH})
+        target_compile_features(${EXECUTABLE_NAME} PRIVATE cxx_std_20)
+        target_link_libraries(${EXECUTABLE_NAME} ${LINK_AGAINST_LIBRARIES} ${LINK_AGAINST_MODULES})
+
+        set_target_properties(${EXECUTABLE_NAME}
+                PROPERTIES
+                ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/${PROJECT_NAME}/lib
+                LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/${PROJECT_NAME}/lib
+                RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/${PROJECT_NAME}/bin
+        )
+
+        # aggregate compiler options and flags in order to print them
+        get_target_property(UNIT_OPTIONS ${EXECUTABLE_NAME} COMPILE_OPTIONS)
+        get_source_file_property(SOURCE_FLAGS ${SOURCE_PATH} COMPILE_FLAGS)
+
+        # if UNIT_OPTIONS are defined concat them to compile flags
+        if(NOT UNIT_OPTIONS STREQUAL UNIT_OPTIONS-NOTFOUND)
+            list(APPEND SOURCE_FLAGS ${UNIT_OPTIONS} ${SOURCE_FLAGS})
+        endif()
+
+        # display compilation flags
+        message("-- Target: ${EXECUTABLE_NAME}, compiler flags are: ${SOURCE_FLAGS}")
+        set(SOURCE_FLAGS "")
+
+    endforeach(SOURCE_PATH ${FTCI_EXAMPLES})
+endif()
+
+# build tests
+if (BUILD_TESTS)
+    cmake_language(CALL scan_for_files FTCI_TESTS tests/*.cpp)
+    # TODO
+endif()
