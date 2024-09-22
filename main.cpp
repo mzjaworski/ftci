@@ -2,7 +2,13 @@
 #include <iostream>
 #include <torch/torch.h>
 
-#include "src/instruction/miscellaneous.hpp"
+void print_state(const std::shared_ptr<mz::ftci::program_state>& ps) {
+    std::cout << "PC = " << ps->pc << std::endl;
+    std::cout << "IC = " << ps->ic << std::endl;
+    ps->_ir.dump();
+    ps->_gpr.dump();
+    ps->_or.dump();
+}
 
 void test_1d() {
     mz::ftci::context ctx(1, 1, 8);
@@ -35,9 +41,10 @@ void test_1d() {
 
     // example input data
     torch::Tensor input = torch::arange(1, 11);
+    auto state = ctx.interpret(opcodes, input);
 
     std::cout << "1D CASE" << std::endl;
-    ctx.interpret(opcodes, input);
+    print_state(state);
 }
 
 void test_2d() {
@@ -75,9 +82,10 @@ void test_2d() {
     input[0] = torch::full({10}, 5);
     input[1] = torch::arange(1, 11);
     input[2] = torch::arange(10, 0, -1);
+    auto state = ctx.interpret(opcodes, input);
 
     std::cout << "2D CASE" << std::endl;
-    ctx.interpret(opcodes, input);
+    print_state(state);
 }
 
 void test_3d() {
@@ -117,9 +125,10 @@ void test_3d() {
     input[1][0] = torch::full({10}, 10);
     input[1][1] = torch::arange(11, 21);
     input[1][2] = torch::arange(20, 10, -1);
+    auto state = ctx.interpret(opcodes, input);
 
     std::cout << "3D CASE" << std::endl;
-    ctx.interpret(opcodes, input);
+    print_state(state);
 }
 
 void test_jumps() {
@@ -156,9 +165,10 @@ void test_jumps() {
 
     // example input data
     torch::Tensor input = torch::arange(1, 11);
+    auto state = ctx.interpret(opcodes, input);
 
     std::cout << "JUMP TEST" << std::endl;
-    ctx.interpret(opcodes, input);
+    print_state(state);
 }
 
 void test_2d_cuda() {
@@ -196,9 +206,10 @@ void test_2d_cuda() {
     input[0] = torch::full({10}, 5);
     input[1] = torch::arange(1, 11);
     input[2] = torch::arange(10, 0, -1);
+    auto state = ctx.interpret(opcodes, input);
 
-    std::cout << "2D CASE" << std::endl;
-    ctx.interpret(opcodes, input);
+    std::cout << "2D CASE CUDA" << std::endl;
+    print_state(state);
 }
 
 void test_jumps_cuda() {
@@ -235,9 +246,10 @@ void test_jumps_cuda() {
 
     // example input data
     torch::Tensor input = torch::arange(1, 11).to(torch::device(torch::kCUDA));
+    auto state = ctx.interpret(opcodes, input);
 
-    std::cout << "JUMP TEST" << std::endl;
-    ctx.interpret(opcodes, input);
+    std::cout << "JUMP TEST CUDA" << std::endl;
+    print_state(state);
 }
 
 int main() {
