@@ -10,19 +10,26 @@ set(CMAKE_CXX_FLAGS_RELEASE "-O3")
 
 include(FetchContent)
 
-include(libs/technical_analysis/libs/cmake_utilities/scan_for_files.cmake)
-include(libs/technical_analysis/libs/cmake_utilities/configure_pytorch.cmake)
-
-set(PYBIND11_FINDPYTHON ON)
-cmake_language(CALL configure_pytorch)
+include(libs/cmake_utilities/scan_for_files.cmake)
+include(libs/cmake_utilities/configure_pytorch.cmake)
 
 option(BUILD_EXAMPLES "Specify whenever to build examples" ON)
 option(BUILD_TESTS "Specify whenever to build tests" OFF)
 option(BUILD_PYBIND11 "Specify whenever to build PYBIND11 version of the binaries" OFF)
 
+# disable tests and examples if ftci is included in some other project
 if (NOT PROJECT_IS_TOP_LEVEL)
     set(BUILD_TESTS OFF)
+    set(BUILD_EXAMPLES OFF)
 endif()
+
+# force pybind to find python if we build python bindings
+if (BUILD_PYBIND11)
+    set(PYBIND11_FINDPYTHON ON)
+endif()
+
+# configure python/pytorch/pybind11
+cmake_language(CALL configure_pytorch)
 
 # print build options
 message("# ------------------- ${PROJECT_NAME} build options ------------------- #")
@@ -30,12 +37,10 @@ message("-- BUILD_EXAMPLES: ${BUILD_EXAMPLES}")
 message("-- BUILD_TESTS: ${BUILD_TESTS}")
 message("-- BUILD_PYBIND11: ${BUILD_PYBIND11}")
 
-add_subdirectory(libs/technical_analysis)
-
 # Set libraries to link against
 set(LINK_AGAINST_LIBRARIES ${TORCH_LIBRARIES} ${TORCH_PYTHON_LIBRARY} Python::Python)
 
-# build base ftci library
+# build base library
 cmake_language(CALL scan_for_files FTCI_SOURCES src/*.cpp src/exception/*.cpp src/msc/*.cpp src/instruction/*.cpp  src/storage/*.cpp src/interpreter/*.cpp)
 set(COMPONENT_NAME ${PROJECT_NAME})
 add_library(${COMPONENT_NAME} SHARED ${FTCI_SOURCES})
@@ -45,9 +50,15 @@ target_link_libraries(${COMPONENT_NAME} ${LINK_AGAINST_LIBRARIES} ${LINK_AGAINST
 target_include_directories(${COMPONENT_NAME} PRIVATE ${TORCH_INCLUDE_DIRS})
 set(LINK_AGAINST_MODULES ${LINK_AGAINST_MODULES} ${COMPONENT_NAME})
 
+# build python bindings
 if (BUILD_PYBIND11)
     cmake_language(CALL scan_for_files FTCI_PYBIND python/*.cpp)
-    # TODO
+    set(COMPONENT_NAME "py_${PROJECT_NAME}${PYBIND11_PYTHON_VERSION}")
+    pybind11_add_module(${COMPONENT_NAME} ${FTCI_PYBIND})
+    set_property(TARGET ${COMPONENT_NAME} PROPERTY POSITION_INDEPENDENT_CODE ON)
+    target_compile_features(${COMPONENT_NAME} PRIVATE cxx_std_20)
+    target_link_libraries(${COMPONENT_NAME} PRIVATE ${LINK_AGAINST_LIBRARIES} ${LINK_AGAINST_MODULES})
+    target_include_directories(${COMPONENT_NAME} PRIVATE ${TORCH_INCLUDE_DIRS})
 endif()
 
 # build examples

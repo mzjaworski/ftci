@@ -1,3 +1,6 @@
-[submodule "libs/technical_analysis"]
-	path = libs/technical_analysis
-	url = git@github.com:MntAi/technical_analysis.git
+[submodule "libs/cmake_utilities"]
+	path = libs/cmake_utilities
+	url = git@github.com:MntAi/cmake_utilities.git
+[submodule "libs/pytorch_bindings"]
+	path = libs/pytorch_bindings
+	url = git@github.com:MntAi/pytorch_bindings.git
