@@ -1,13 +1,13 @@
 #ifndef PROGRAM_STATE_HPP
 #define PROGRAM_STATE_HPP
 
-#include "storage/input_registers.hpp"
-#include "storage/output_registers.hpp"
-#include "storage/general_purpose_registers.hpp"
-#include "storage/status_registers.hpp"
-#include "msc/counter.hpp"
+#include "../storage/input_registers.hpp"
+#include "../storage/output_registers.hpp"
+#include "../storage/general_purpose_registers.hpp"
+#include "../storage/status_registers.hpp"
+#include "../msc/counter.hpp"
 
-namespace mz::ftci {
+namespace mz::ftci::interpreter {
 
     struct program_state {
         mz::ftci::storage::input_registers _ir;

@@ -4,7 +4,7 @@
 #include "instruction_set.hpp"
 #include "program_state.hpp"
 
-namespace mz::ftci {
+namespace mz::ftci::interpreter {
 
     class context {
         public:
@@ -18,7 +18,7 @@ namespace mz::ftci {
             /**
             * Interprets passed vector of opcodes as a program operating on supplied input tensor
             */
-            std::shared_ptr<program_state> interpret(const std::vector<float>& opcodes, const torch::Tensor& data);
+            std::shared_ptr<mz::ftci::interpreter::program_state> interpret(const std::vector<float>& opcodes, const torch::Tensor& data);
 
         private:
             instruction_set is;

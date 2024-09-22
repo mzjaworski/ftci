@@ -1,14 +1,14 @@
-#include "context.hpp"
-#include "exception/program_halted.hpp"
+#include "../../include/ftci/interpreter/context.hpp"
+#include "../../include/ftci/exception/program_halted.hpp"
 
-mz::ftci::context::context(const int32_t ir_count, const int32_t or_count, const int32_t gpr_count): ir_count(ir_count), or_count(or_count), gpr_count(gpr_count) {}
+mz::ftci::interpreter::context::context(const int32_t ir_count, const int32_t or_count, const int32_t gpr_count): ir_count(ir_count), or_count(or_count), gpr_count(gpr_count) {}
 
-mz::ftci::context& mz::ftci::context::add_instruction(std::unique_ptr<mz::ftci::instruction::instruction>&& instruction) {
+mz::ftci::interpreter::context& mz::ftci::interpreter::context::add_instruction(std::unique_ptr<mz::ftci::instruction::instruction>&& instruction) {
     is.add_instruction(std::move(instruction));
     return *this;
 }
 
-std::shared_ptr<mz::ftci::program_state> mz::ftci::context::interpret(const std::vector<float>& opcodes, const torch::Tensor& data) {
+std::shared_ptr<mz::ftci::interpreter::program_state> mz::ftci::interpreter::context::interpret(const std::vector<float>& opcodes, const torch::Tensor& data) {
     // fetch all registered instructions
     const auto& instructions = is.supported_instructions();
 

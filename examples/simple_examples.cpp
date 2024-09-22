@@ -1,8 +1,8 @@
-#include "../include/interpreter/interpreter.hpp"
+#include "../include/ftci/ftci.hpp"
 #include <torch/torch.h>
 #include <iostream>
 
-void print_state(const std::shared_ptr<mz::ftci::program_state>& ps) {
+void print_state(const std::shared_ptr<mz::ftci::interpreter::program_state>& ps) {
     std::cout << "PC = " << ps->pc << std::endl;
     std::cout << "IC = " << ps->ic << std::endl;
     ps->_ir.dump();
@@ -11,7 +11,7 @@ void print_state(const std::shared_ptr<mz::ftci::program_state>& ps) {
 }
 
 void test_1d() {
-    mz::ftci::context ctx(1, 1, 8);
+    mz::ftci::interpreter::context ctx(1, 1, 8);
 
     ctx.add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::NOOP>())
         .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVIN>())
@@ -48,7 +48,7 @@ void test_1d() {
 }
 
 void test_2d() {
-    mz::ftci::context ctx(1, 1, 8);
+    mz::ftci::interpreter::context ctx(1, 1, 8);
 
     ctx.add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::NOOP>())
         .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVIN>())
@@ -89,7 +89,7 @@ void test_2d() {
 }
 
 void test_3d() {
-    mz::ftci::context ctx(1, 1, 8);
+    mz::ftci::interpreter::context ctx(1, 1, 8);
 
     ctx.add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::NOOP>())
         .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVIN>())
@@ -132,7 +132,7 @@ void test_3d() {
 }
 
 void test_jumps() {
-    mz::ftci::context ctx(1, 1, 8);
+    mz::ftci::interpreter::context ctx(1, 1, 8);
 
     ctx.add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::NOOP>())      // 0
         .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVIN>())           // 1
@@ -172,7 +172,7 @@ void test_jumps() {
 }
 
 void test_2d_cuda() {
-    mz::ftci::context ctx(1, 1, 8);
+    mz::ftci::interpreter::context ctx(1, 1, 8);
 
     ctx.add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::NOOP>())
         .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVIN>())
@@ -213,7 +213,7 @@ void test_2d_cuda() {
 }
 
 void test_jumps_cuda() {
-    mz::ftci::context ctx(1, 1, 8);
+    mz::ftci::interpreter::context ctx(1, 1, 8);
 
     ctx.add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::NOOP>())      // 0
         .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVIN>())           // 1

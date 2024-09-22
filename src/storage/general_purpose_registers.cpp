@@ -1,0 +1,19 @@
+#include "../../include/ftci/storage/general_purpose_registers.hpp"
+
+mz::ftci::storage::general_purpose_registers::general_purpose_registers(const int32_t count, const torch::Tensor& data): base_registers("GPR") {
+    // fetch shape of the input vector
+    c10::Device device = data.device();
+    const auto input_size = data.sizes();
+    std::vector register_size(input_size.begin(), input_size.end());
+
+    // if it's not 1D drop first dimension
+    if (input_size.size() > 1) {
+        register_size.erase(register_size.begin());
+    }
+
+    // initialize registers
+    registers.reserve(count);
+    for (int index = 0; index < count; index++) {
+        registers.push_back(torch::zeros(register_size).to(device));
+    }
+}

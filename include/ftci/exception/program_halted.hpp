@@ -6,7 +6,7 @@
 namespace mz::ftci::exception {
 
     struct program_halted: public std::runtime_error {
-        explicit program_halted(): std::runtime_error("HALT") {}
+        explicit program_halted();
         ~program_halted() override = default;
     };
 

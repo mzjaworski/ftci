@@ -10,7 +10,7 @@ namespace mz::ftci::msc {
             size_t value;
 
         public:
-            counter(size_t value = 0) : value(value) {}
+            counter(size_t value = 0);
 
             // Disable copy and move constructors
             counter(const counter&) = delete;
@@ -21,20 +21,9 @@ namespace mz::ftci::msc {
             counter& operator=(counter&&) = delete;
 
             // allow incrementing
-            counter& operator++() {
-                ++value;
-                return *this;
-            }
-
-            counter operator++(int) {
-                return value++;
-            }
-
-            counter& operator+=(const size_t increment) {
-                value += increment;
-                return *this;
-            }
-
+            counter& operator++();
+            counter operator++(int);
+            counter& operator+=(const size_t increment);
             friend counter operator+(const counter& lhs, const size_t rhs) {
                 return lhs.value + rhs;
             }
@@ -45,9 +34,7 @@ namespace mz::ftci::msc {
             counter& operator-=(const size_t) = delete;
             friend counter operator-(const counter&, const size_t) = delete;
 
-            operator size_t() const {
-                return value;
-            }
+            operator size_t() const;
     };
 
 }

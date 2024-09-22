@@ -24,13 +24,19 @@ if (NOT PROJECT_IS_TOP_LEVEL)
     set(BUILD_TESTS OFF)
 endif()
 
+# print build options
+message("# ------------------- ${PROJECT_NAME} build options ------------------- #")
+message("-- BUILD_EXAMPLES: ${BUILD_EXAMPLES}")
+message("-- BUILD_TESTS: ${BUILD_TESTS}")
+message("-- BUILD_PYBIND11: ${BUILD_PYBIND11}")
+
 add_subdirectory(libs/technical_analysis)
 
 # Set libraries to link against
 set(LINK_AGAINST_LIBRARIES ${TORCH_LIBRARIES} ${TORCH_PYTHON_LIBRARY} Python::Python)
 
 # build base ftci library
-cmake_language(CALL scan_for_files FTCI_SOURCES src/*.cpp src/exceptions/*.cpp src/instructions/*.cpp src/msc/*.cpp src/registers/*.cpp)
+cmake_language(CALL scan_for_files FTCI_SOURCES src/*.cpp src/exception/*.cpp src/msc/*.cpp src/instruction/*.cpp  src/storage/*.cpp src/interpreter/*.cpp)
 set(COMPONENT_NAME ${PROJECT_NAME})
 add_library(${COMPONENT_NAME} SHARED ${FTCI_SOURCES})
 set_property(TARGET ${COMPONENT_NAME} PROPERTY POSITION_INDEPENDENT_CODE ON)
