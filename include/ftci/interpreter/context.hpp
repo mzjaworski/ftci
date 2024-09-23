@@ -13,7 +13,7 @@ namespace mz::ftci::interpreter {
             /**
             * Registers new instruction valid within this context
             */
-            context& add_instruction(std::unique_ptr<mz::ftci::instruction::instruction>&& instruction);
+            context& add_instruction(const std::shared_ptr<mz::ftci::instruction::instruction>& instruction);
 
             /**
             * Interprets passed vector of opcodes as a program operating on supplied input tensor

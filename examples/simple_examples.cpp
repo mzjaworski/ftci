@@ -13,15 +13,15 @@ void print_state(const std::shared_ptr<mz::ftci::interpreter::program_state>& ps
 void test_1d() {
     mz::ftci::interpreter::context ctx(1, 1, 8);
 
-    ctx.add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::NOOP>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVIN>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVOUT>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVGP>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVCNS>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::ADD>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::SUB>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::MUL>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::HALT>());
+    ctx.add_instruction(std::make_shared<mz::ftci::instruction::miscellaneous::NOOP>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::memory::MOVIN>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::memory::MOVOUT>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::memory::MOVGP>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::memory::MOVCNS>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::arithmetic::ADD>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::arithmetic::SUB>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::arithmetic::MUL>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::miscellaneous::HALT>());
 
     // instructions
     std::vector<float> opcodes = {
@@ -50,15 +50,15 @@ void test_1d() {
 void test_2d() {
     mz::ftci::interpreter::context ctx(1, 1, 8);
 
-    ctx.add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::NOOP>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVIN>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVOUT>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVGP>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVCNS>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::ADD>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::SUB>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::MUL>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::HALT>());
+    ctx.add_instruction(std::make_shared<mz::ftci::instruction::miscellaneous::NOOP>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::memory::MOVIN>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::memory::MOVOUT>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::memory::MOVGP>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::memory::MOVCNS>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::arithmetic::ADD>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::arithmetic::SUB>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::arithmetic::MUL>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::miscellaneous::HALT>());
 
     // instructions
     std::vector<float> opcodes = {
@@ -91,15 +91,15 @@ void test_2d() {
 void test_3d() {
     mz::ftci::interpreter::context ctx(1, 1, 8);
 
-    ctx.add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::NOOP>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVIN>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVOUT>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVGP>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVCNS>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::ADD>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::SUB>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::MUL>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::HALT>());
+    ctx.add_instruction(std::make_shared<mz::ftci::instruction::miscellaneous::NOOP>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::memory::MOVIN>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::memory::MOVOUT>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::memory::MOVGP>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::memory::MOVCNS>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::arithmetic::ADD>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::arithmetic::SUB>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::arithmetic::MUL>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::miscellaneous::HALT>());
 
     // instructions
     std::vector<float> opcodes = {
@@ -134,19 +134,19 @@ void test_3d() {
 void test_jumps() {
     mz::ftci::interpreter::context ctx(1, 1, 8);
 
-    ctx.add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::NOOP>())      // 0
-        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVIN>())           // 1
-        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVOUT>())          // 2
-        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVGP>())           // 3
-        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVCNS>())          // 4
-        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::ADD>())         // 5
-        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::SUB>())         // 6
-        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::MUL>())         // 7
-        .add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::HALT>())     // 8
-        .add_instruction(std::make_unique<mz::ftci::instruction::branching::JNE>())          // 9
-        .add_instruction(std::make_unique<mz::ftci::instruction::branching::JE>())           // 10
-        .add_instruction(std::make_unique<mz::ftci::instruction::conditional::AGE>())        // 11
-        .add_instruction(std::make_unique<mz::ftci::instruction::conditional::SGE>());       // 12
+    ctx.add_instruction(std::make_shared<mz::ftci::instruction::miscellaneous::NOOP>())      // 0
+        .add_instruction(std::make_shared<mz::ftci::instruction::memory::MOVIN>())           // 1
+        .add_instruction(std::make_shared<mz::ftci::instruction::memory::MOVOUT>())          // 2
+        .add_instruction(std::make_shared<mz::ftci::instruction::memory::MOVGP>())           // 3
+        .add_instruction(std::make_shared<mz::ftci::instruction::memory::MOVCNS>())          // 4
+        .add_instruction(std::make_shared<mz::ftci::instruction::arithmetic::ADD>())         // 5
+        .add_instruction(std::make_shared<mz::ftci::instruction::arithmetic::SUB>())         // 6
+        .add_instruction(std::make_shared<mz::ftci::instruction::arithmetic::MUL>())         // 7
+        .add_instruction(std::make_shared<mz::ftci::instruction::miscellaneous::HALT>())     // 8
+        .add_instruction(std::make_shared<mz::ftci::instruction::branching::JNE>())          // 9
+        .add_instruction(std::make_shared<mz::ftci::instruction::branching::JE>())           // 10
+        .add_instruction(std::make_shared<mz::ftci::instruction::conditional::AGE>())        // 11
+        .add_instruction(std::make_shared<mz::ftci::instruction::conditional::SGE>());       // 12
 
     // instructions
     std::vector<float> opcodes = {
@@ -174,15 +174,15 @@ void test_jumps() {
 void test_2d_cuda() {
     mz::ftci::interpreter::context ctx(1, 1, 8);
 
-    ctx.add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::NOOP>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVIN>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVOUT>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVGP>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVCNS>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::ADD>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::SUB>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::MUL>())
-        .add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::HALT>());
+    ctx.add_instruction(std::make_shared<mz::ftci::instruction::miscellaneous::NOOP>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::memory::MOVIN>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::memory::MOVOUT>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::memory::MOVGP>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::memory::MOVCNS>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::arithmetic::ADD>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::arithmetic::SUB>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::arithmetic::MUL>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::miscellaneous::HALT>());
 
     // instructions
     std::vector<float> opcodes = {
@@ -215,19 +215,19 @@ void test_2d_cuda() {
 void test_jumps_cuda() {
     mz::ftci::interpreter::context ctx(1, 1, 8);
 
-    ctx.add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::NOOP>())      // 0
-        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVIN>())           // 1
-        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVOUT>())          // 2
-        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVGP>())           // 3
-        .add_instruction(std::make_unique<mz::ftci::instruction::memory::MOVCNS>())          // 4
-        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::ADD>())         // 5
-        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::SUB>())         // 6
-        .add_instruction(std::make_unique<mz::ftci::instruction::arithmetic::MUL>())         // 7
-        .add_instruction(std::make_unique<mz::ftci::instruction::miscellaneous::HALT>())     // 8
-        .add_instruction(std::make_unique<mz::ftci::instruction::branching::JNE>())          // 9
-        .add_instruction(std::make_unique<mz::ftci::instruction::branching::JE>())           // 10
-        .add_instruction(std::make_unique<mz::ftci::instruction::conditional::AGE>())        // 11
-        .add_instruction(std::make_unique<mz::ftci::instruction::conditional::SGE>());       // 12
+    ctx.add_instruction(std::make_shared<mz::ftci::instruction::miscellaneous::NOOP>())      // 0
+        .add_instruction(std::make_shared<mz::ftci::instruction::memory::MOVIN>())           // 1
+        .add_instruction(std::make_shared<mz::ftci::instruction::memory::MOVOUT>())          // 2
+        .add_instruction(std::make_shared<mz::ftci::instruction::memory::MOVGP>())           // 3
+        .add_instruction(std::make_shared<mz::ftci::instruction::memory::MOVCNS>())          // 4
+        .add_instruction(std::make_shared<mz::ftci::instruction::arithmetic::ADD>())         // 5
+        .add_instruction(std::make_shared<mz::ftci::instruction::arithmetic::SUB>())         // 6
+        .add_instruction(std::make_shared<mz::ftci::instruction::arithmetic::MUL>())         // 7
+        .add_instruction(std::make_shared<mz::ftci::instruction::miscellaneous::HALT>())     // 8
+        .add_instruction(std::make_shared<mz::ftci::instruction::branching::JNE>())          // 9
+        .add_instruction(std::make_shared<mz::ftci::instruction::branching::JE>())           // 10
+        .add_instruction(std::make_shared<mz::ftci::instruction::conditional::AGE>())        // 11
+        .add_instruction(std::make_shared<mz::ftci::instruction::conditional::SGE>());       // 12
 
     // instructions
     std::vector<float> opcodes = {

@@ -3,8 +3,8 @@
 
 mz::ftci::interpreter::context::context(const int32_t ir_count, const int32_t or_count, const int32_t gpr_count): ir_count(ir_count), or_count(or_count), gpr_count(gpr_count) {}
 
-mz::ftci::interpreter::context& mz::ftci::interpreter::context::add_instruction(std::unique_ptr<mz::ftci::instruction::instruction>&& instruction) {
-    is.add_instruction(std::move(instruction));
+mz::ftci::interpreter::context& mz::ftci::interpreter::context::add_instruction(const std::shared_ptr<mz::ftci::instruction::instruction>& instruction) {
+    is.add_instruction(instruction);
     return *this;
 }
 

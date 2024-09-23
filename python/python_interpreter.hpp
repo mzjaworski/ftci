@@ -1,6 +1,10 @@
 #ifndef PYTHON_INTERPRETER_HPP
 #define PYTHON_INTERPRETER_HPP
 
+#include "../include/ftci/interpreter/context.hpp"
+#include "../include/ftci/interpreter/instruction_set.hpp"
+#include "../include/ftci/interpreter/program_state.hpp"
+
 #include <pybind11/pybind11.h>
 #include <pybind11/operators.h>
 #include <pybind11/functional.h>
@@ -12,9 +16,19 @@ namespace mz::ftci::python {
     void init_interpreter(pybind11::module& m_ftci) {
         auto m_interpreter = m_ftci.def_submodule("interpreter");
 
-        // TODO
-
-
+        py::class_<mz::ftci::interpreter::instruction_set, std::shared_ptr<mz::ftci::interpreter::instruction_set>>(m_interpreter, "instruction_set")
+            .def(py::init<>())
+            .def("add_instruction", &mz::ftci::interpreter::instruction_set::add_instruction)
+            .def("supported_instructions", &mz::ftci::interpreter::instruction_set::supported_instructions)
+            .def("__getitem__", [](const mz::ftci::interpreter::instruction_set& self, const size_t index) {
+                return self[index];
+            })
+            .def("__getitem__", [](const mz::ftci::interpreter::instruction_set& self, const float index) {
+                return self[index];
+            })
+            .def("__getitem__", [](const mz::ftci::interpreter::instruction_set& self, const double index) {
+                return self[index];
+            });
 
         py::class_<mz::ftci::interpreter::program_state>(m_ftci, "program_state")
             .def_readwrite("_ir", &mz::ftci::interpreter::program_state::_ir)
@@ -23,6 +37,12 @@ namespace mz::ftci::python {
             .def_readwrite("sr", &mz::ftci::interpreter::program_state::sr)
             .def_readwrite("pc", &mz::ftci::interpreter::program_state::pc)
             .def_readwrite("ic", &mz::ftci::interpreter::program_state::ic);
+
+        py::class_<mz::ftci::interpreter::context, std::shared_ptr<mz::ftci::interpreter::context>>(m_interpreter, "context")
+            .def(py::init<const int32_t, const int32_t, const int32_t>(), py::arg("ir_count") = 1, py::arg("or_count") = 1, py::arg("gpr_count") = 8)
+            .def("add_instruction", &mz::ftci::interpreter::context::add_instruction)
+            .def("interpret", &mz::ftci::interpreter::context::interpret);
+
     }
 
 }

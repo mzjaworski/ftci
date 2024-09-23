@@ -12,17 +12,17 @@ namespace mz::ftci::interpreter {
         public:
             instruction_set() = default;
 
-            void add_instruction(std::unique_ptr<mz::ftci::instruction::instruction>&& instruction);
-            const std::vector<std::unique_ptr<mz::ftci::instruction::instruction>>& supported_instructions();
+            void add_instruction(const std::shared_ptr<mz::ftci::instruction::instruction>& instruction);
+            const std::vector<std::shared_ptr<mz::ftci::instruction::instruction>>& supported_instructions() const;
 
-            const std::unique_ptr<mz::ftci::instruction::instruction>& operator[](const size_t index);
-            const std::unique_ptr<mz::ftci::instruction::instruction>& operator[](const std::floating_point auto index) {
+            const std::shared_ptr<mz::ftci::instruction::instruction>& operator[](const size_t index) const;
+            const std::shared_ptr<mz::ftci::instruction::instruction>& operator[](const std::floating_point auto index) const {
                 const size_t casted_index = std::round(std::abs(index));
                 return (*this)[casted_index];
             }
 
         private:
-            std::vector<std::unique_ptr<mz::ftci::instruction::instruction>> instructions;
+            std::vector<std::shared_ptr<mz::ftci::instruction::instruction>> instructions;
     };
 
 }
