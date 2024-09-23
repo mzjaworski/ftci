@@ -42,37 +42,14 @@ namespace mz::ftci::instruction {
             }
     };
 
-    class py_control_flow_instruction: public control_flow_instruction {
-        using control_flow_instruction::control_flow_instruction;
-
-        void safe_execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::vector<float>& opcodes) override {
-            PYBIND11_OVERRIDE(
-                void,
-                mz::ftci::instruction::control_flow_instruction,
-                safe_execute,
-                ps, opcodes
-            );
-        }
-
-        void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::vector<float>& opcodes) override {
-            PYBIND11_OVERRIDE(
-                void,
-                mz::ftci::instruction::control_flow_instruction,
-                execute,
-                ps, opcodes
-            );
-        }
-    };
-
 }
 
 FIX_SHARED_POINTER_REFCOUNTER(mz::ftci::instruction::instruction)
-FIX_SHARED_POINTER_REFCOUNTER(mz::ftci::instruction::control_flow_instruction)
 
 namespace mz::ftci::python {
 
-    void init_instruction(pybind11::module& m_ftci) {
-        auto m_instruction = m_ftci.def_submodule("instruction");
+    void init_instruction(pybind11::module& m) {
+        auto m_instruction = m.def_submodule("instruction");
 
         // base classes
         py::class_<mz::ftci::instruction::instruction, mz::ftci::instruction::py_instruction, std::shared_ptr<mz::ftci::instruction::instruction>>(m_instruction, "instruction")
@@ -81,7 +58,7 @@ namespace mz::ftci::python {
             .def("opcode_cost", &mz::ftci::instruction::instruction::opcode_cost)
             .def("execute", &mz::ftci::instruction::instruction::execute);
 
-        py::class_<mz::ftci::instruction::control_flow_instruction, mz::ftci::instruction::py_control_flow_instruction, std::shared_ptr<mz::ftci::instruction::control_flow_instruction>>(m_instruction, "control_flow_instruction")
+        py::class_<mz::ftci::instruction::control_flow_instruction, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::control_flow_instruction>>(m_instruction, "control_flow_instruction")
             .def(py::init<const size_t>(), py::arg("opcode_budget") = 3)
             .def("safe_execute", &mz::ftci::instruction::control_flow_instruction::safe_execute)
             .def("opcode_cost", &mz::ftci::instruction::control_flow_instruction::opcode_cost)
@@ -119,10 +96,6 @@ namespace mz::ftci::python {
         py::class_<mz::ftci::instruction::conditional::AGE, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::conditional::AGE>>(m_conditional, "AGE")
             .def(py::init<>())
             .def("execute", &mz::ftci::instruction::conditional::AGE::execute);
-
-        py::class_<mz::ftci::instruction::conditional::SGE, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::conditional::SGE>>(m_conditional, "SGE")
-            .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::conditional::SGE::execute);
 
         py::class_<mz::ftci::instruction::conditional::SGE, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::conditional::SGE>>(m_conditional, "SGE")
             .def(py::init<>())
@@ -179,12 +152,15 @@ namespace mz::ftci::python {
             .def("execute", &mz::ftci::instruction::memory::MOVIN::execute);
 
         py::class_<mz::ftci::instruction::memory::MOVOUT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::memory::MOVOUT>>(m_memory, "MOVOUT")
+            .def(py::init<>())
             .def("execute", &mz::ftci::instruction::memory::MOVOUT::execute);
 
         py::class_<mz::ftci::instruction::memory::MOVGP, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::memory::MOVGP>>(m_memory, "MOVGP")
+            .def(py::init<>())
             .def("execute", &mz::ftci::instruction::memory::MOVGP::execute);
 
         py::class_<mz::ftci::instruction::memory::MOVCNS, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::memory::MOVCNS>>(m_memory, "MOVCNS")
+            .def(py::init<>())
             .def("execute", &mz::ftci::instruction::memory::MOVCNS::execute);
 
         // miscellaneous

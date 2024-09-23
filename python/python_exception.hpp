@@ -9,8 +9,8 @@
 
 namespace mz::ftci::python {
 
-    void init_exception(pybind11::module& m_ftci) {
-        auto m_exception = m_ftci.def_submodule("exception");
+    void init_exception(pybind11::module& m) {
+        auto m_exception = m.def_submodule("exception");
 
         py::register_exception<mz::ftci::exception::inconsistent_state>(m_exception, "inconsistent_state");
         py::register_exception<mz::ftci::exception::program_halted>(m_exception, "program_halted");

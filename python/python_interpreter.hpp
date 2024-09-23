@@ -13,8 +13,8 @@
 
 namespace mz::ftci::python {
 
-    void init_interpreter(pybind11::module& m_ftci) {
-        auto m_interpreter = m_ftci.def_submodule("interpreter");
+    void init_interpreter(pybind11::module& m) {
+        auto m_interpreter = m.def_submodule("interpreter");
 
         py::class_<mz::ftci::interpreter::instruction_set, std::shared_ptr<mz::ftci::interpreter::instruction_set>>(m_interpreter, "instruction_set")
             .def(py::init<>())
@@ -30,7 +30,7 @@ namespace mz::ftci::python {
                 return self[index];
             });
 
-        py::class_<mz::ftci::interpreter::program_state>(m_ftci, "program_state")
+        py::class_<mz::ftci::interpreter::program_state, std::shared_ptr<mz::ftci::interpreter::program_state>>(m_interpreter, "program_state")
             .def_readwrite("_ir", &mz::ftci::interpreter::program_state::_ir)
             .def_readwrite("_or", &mz::ftci::interpreter::program_state::_or)
             .def_readwrite("_gpr", &mz::ftci::interpreter::program_state::_gpr)
