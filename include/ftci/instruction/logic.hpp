@@ -5,11 +5,11 @@
 
 namespace mz::ftci::instruction::logic {
 
-    class LXOR: public instruction {
+    struct LXOR: public instruction {
         void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::vector<float>& opcodes) override;
     };
 
-    class BXOR: public instruction {
+    struct BXOR: public instruction {
         void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::vector<float>& opcodes) override;
     };
 

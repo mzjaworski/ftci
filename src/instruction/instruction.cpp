@@ -2,6 +2,10 @@
 
 mz::ftci::instruction::instruction::instruction(const size_t opcode_budget): _opcode_budget(opcode_budget) {}
 
+void mz::ftci::instruction::instruction::execute(std::shared_ptr<mz::ftci::interpreter::program_state>, const std::vector<float>&) {
+    throw std::logic_error("not implemented");
+}
+
 void mz::ftci::instruction::instruction::safe_execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::vector<float>& opcodes) {
     // store expected program counter after execution
     const size_t expected_program_counter = ps->pc + this->opcode_cost();

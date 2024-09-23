@@ -12,14 +12,6 @@ namespace mz::ftci::msc {
         public:
             counter(size_t value = 0);
 
-            // Disable copy and move constructors
-            counter(const counter&) = delete;
-            counter(counter&&) = delete;
-
-            // Disable copy and move assignment operators
-            counter& operator=(const counter&) = delete;
-            counter& operator=(counter&&) = delete;
-
             // allow incrementing
             counter& operator++();
             counter operator++(int);

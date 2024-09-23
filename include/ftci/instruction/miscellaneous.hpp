@@ -5,11 +5,11 @@
 
 namespace mz::ftci::instruction::miscellaneous {
 
-    class NOOP: public instruction {
+    struct NOOP: public instruction {
         void execute(std::shared_ptr<mz::ftci::interpreter::program_state>, const std::vector<float>&) override;
     };
 
-    class HALT: public instruction {
+    struct HALT: public instruction {
         void execute(std::shared_ptr<mz::ftci::interpreter::program_state>, const std::vector<float>&) override;
     };
 

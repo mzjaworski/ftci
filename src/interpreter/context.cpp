@@ -14,12 +14,15 @@ std::shared_ptr<mz::ftci::interpreter::program_state> mz::ftci::interpreter::con
 
     // verify that instruction set has at least one instruction
     if (instructions.empty())
-        throw std::runtime_error("instruction set is empty!");
+        throw std::invalid_argument("instruction set is empty!");
 
     // find instruction consuming the most opcodes
     const auto widest_instruction_iterator = std::ranges::max_element(instructions,
         [](const auto& lhs, const auto& rhs) -> bool { return lhs->opcode_cost() < rhs->opcode_cost(); });
     const size_t widest_instruction = (*widest_instruction_iterator)->opcode_cost();
+
+    if (widest_instruction == 0)
+        throw std::invalid_argument("widest instruction has invalid size of 0");
 
     // initialize program state
     auto ps = std::make_shared<program_state>(

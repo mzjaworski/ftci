@@ -8,9 +8,10 @@
 namespace mz::ftci::instruction {
 
     // Abstract base class for all instructions
-    class instruction {
-        protected:
-            explicit instruction(const size_t opcode_budget = 3); // maximum allowed opcode count that can be consumed during execution of this instruction
+    struct instruction {
+        // protected:
+        public: // this cannot be protected as pybind11 apparently does not like protected constructors with arguments
+            instruction(const size_t opcode_budget = 3); // maximum allowed opcode count that can be consumed during execution of this instruction
 
         public:
             virtual ~instruction() = default;
@@ -25,8 +26,11 @@ namespace mz::ftci::instruction {
             */
             size_t opcode_cost() const;
 
+        // protected:
+        public: // this cannot be protected for now as pybind11 publicist pattern somehow fails on this
+            virtual void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::vector<float>& opcodes); // instruction logic that has to be implemented
+
         protected:
-            virtual void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::vector<float>& opcodes) = 0; // instruction logic that has to be implemented
             size_t _opcode_budget; // maximum allowed opcode count that can be consumed during execution of this instruction
 
     };

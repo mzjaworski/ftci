@@ -5,11 +5,11 @@
 
 namespace mz::ftci::instruction::branching {
 
-    class JNE: public control_flow_instruction {
+    struct JNE: public control_flow_instruction {
         void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::vector<float>& opcodes) override;
     };
 
-    class JE: public control_flow_instruction {
+    struct JE: public control_flow_instruction {
         void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::vector<float>& opcodes) override;
     };
 

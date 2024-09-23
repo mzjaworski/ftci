@@ -8,10 +8,10 @@
 
 namespace mz::ftci::python {
 
-    void init_msc(pybind11::module& m) {
-        auto m_msc = m.def_submodule("msc");
+    void init_msc(pybind11::module& m_ftci) {
+        auto m_msc = m_ftci.def_submodule("msc");
 
-        py::class_<mz::ftci::msc::counter>(m_msc, "counter")
+        py::class_<mz::ftci::msc::counter, std::shared_ptr<mz::ftci::msc::counter>>(m_msc, "counter")
             .def(py::init<size_t>(), py::arg("value") = 0)
             .def("__iadd__", &mz::ftci::msc::counter::operator+=, py::return_value_policy::reference)
             .def("__add__", [](const mz::ftci::msc::counter& lhs, const size_t rhs) { return lhs + rhs; })

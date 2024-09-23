@@ -5,8 +5,9 @@
 
 namespace mz::ftci::instruction {
 
-    class control_flow_instruction: public instruction {
-        protected:
+    struct control_flow_instruction: public instruction {
+        // protected:
+        public: // this cannot be protected as pybind11 apparently does not like protected constructors with arguments
             explicit control_flow_instruction(const size_t opcode_budget = 3);
 
         public:

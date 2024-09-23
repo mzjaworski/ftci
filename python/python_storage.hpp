@@ -8,17 +8,42 @@
 #include "../include/ftci/storage/status_registers.hpp"
 
 #include <pybind11/pybind11.h>
-#include <pybind11/operators.h>
-#include <pybind11/functional.h>
-#include <pybind11/stl.h>
 #include <torch/extension.h>
 
 namespace mz::ftci::python {
 
-    void init_storage(pybind11::module& m) {
-        auto m_storage = m.def_submodule("storage");
+    void init_storage(pybind11::module& m_ftci) {
+        auto m_storage = m_ftci.def_submodule("storage");
 
-        // TODO
+        // base register
+        py::class_<mz::ftci::storage::base_registers, std::shared_ptr<mz::ftci::storage::base_registers>>(m_storage, "base_registers")
+            .def("__getitem__", [](mz::ftci::storage::base_registers& self, const size_t index) -> torch::Tensor {
+                return self[index];
+            }, py::return_value_policy::reference_internal)
+            .def("__getitem__", [](mz::ftci::storage::base_registers& self, const double index) -> torch::Tensor {
+                return self[index];
+            }, py::return_value_policy::reference_internal)
+            .def("__getitem__", [](mz::ftci::storage::base_registers& self, const float index) -> torch::Tensor {
+                return self[index];
+            }, py::return_value_policy::reference_internal)
+            .def("get_all", &mz::ftci::storage::base_registers::get_all, py::return_value_policy::reference_internal)
+            .def("dump", &mz::ftci::storage::base_registers::dump);
+
+        // derived registers
+        py::class_<mz::ftci::storage::general_purpose_registers, mz::ftci::storage::base_registers, std::shared_ptr<mz::ftci::storage::general_purpose_registers>>(m_storage, "general_purpose_registers")
+            .def(py::init<const int32_t, const torch::Tensor&>(), py::arg("count"), py::arg("data"));
+
+        py::class_<mz::ftci::storage::input_registers, mz::ftci::storage::base_registers, std::shared_ptr<mz::ftci::storage::input_registers>>(m_storage, "general_purpose_registers")
+            .def(py::init<const int32_t, const torch::Tensor&>(), py::arg("count"), py::arg("data"));
+
+        py::class_<mz::ftci::storage::output_registers, mz::ftci::storage::base_registers, std::shared_ptr<mz::ftci::storage::output_registers>>(m_storage, "general_purpose_registers")
+            .def(py::init<const int32_t, const torch::Tensor&>(), py::arg("count"), py::arg("data"));
+
+        // flags
+        py::class_<mz::ftci::storage::status_registers, std::shared_ptr<mz::ftci::storage::status_registers>>(m_storage, "status_registers")
+            .def(py::init<>())
+            .def_readwrite("condition_flag", &mz::ftci::storage::status_registers::condition_flag);
+
     }
 
 }
