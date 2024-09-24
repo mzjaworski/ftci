@@ -1,14 +1,7 @@
 #ifndef PYTHON_INSTRUCTION_HPP
 #define PYTHON_INSTRUCTION_HPP
 
-#include "../include/ftci/instruction/instruction.hpp"
-#include "../include/ftci/instruction/control_flow_instruction.hpp"
-#include "../include/ftci/instruction/arithmetic.hpp"
-#include "../include/ftci/instruction/branching.hpp"
-#include "../include/ftci/instruction/conditional.hpp"
-#include "../include/ftci/instruction/logic.hpp"
-#include "../include/ftci/instruction/memory.hpp"
-#include "../include/ftci/instruction/miscellaneous.hpp"
+#include "../include/ftci/instructions.hpp"
 
 #include <pybind11/pybind11.h>
 #include <pybind11/operators.h>
@@ -64,115 +57,101 @@ namespace mz::ftci::python {
             .def("opcode_cost", &mz::ftci::instruction::control_flow_instruction::opcode_cost)
             .def("execute", &mz::ftci::instruction::control_flow_instruction::execute);
 
-        // arithmetic
-        auto m_arithmetic = m_instruction.def_submodule("arithmetic");
-
-        py::class_<mz::ftci::instruction::arithmetic::ADD, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::arithmetic::ADD>>(m_arithmetic, "ADD")
+        // branch
+        py::class_<mz::ftci::instruction::JNE, mz::ftci::instruction::control_flow_instruction, std::shared_ptr<mz::ftci::instruction::JNE>>(m_instruction, "JNE")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::arithmetic::ADD::execute);
+            .def("execute", &mz::ftci::instruction::JNE::execute);
 
-        py::class_<mz::ftci::instruction::arithmetic::SUB, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::arithmetic::SUB>>(m_arithmetic, "SUB")
+        py::class_<mz::ftci::instruction::JE, mz::ftci::instruction::control_flow_instruction, std::shared_ptr<mz::ftci::instruction::JE>>(m_instruction, "JE")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::arithmetic::SUB::execute);
+            .def("execute", &mz::ftci::instruction::JE::execute);
 
-        py::class_<mz::ftci::instruction::arithmetic::MUL, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::arithmetic::MUL>>(m_arithmetic, "MUL")
+        // condition
+        py::class_<mz::ftci::instruction::AGE, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::AGE>>(m_instruction, "AGE")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::arithmetic::MUL::execute);
+            .def("execute", &mz::ftci::instruction::AGE::execute);
 
-        // branching
-        auto m_branching = m_instruction.def_submodule("branching");
-
-        py::class_<mz::ftci::instruction::branching::JNE, mz::ftci::instruction::control_flow_instruction, std::shared_ptr<mz::ftci::instruction::branching::JNE>>(m_branching, "JNE")
+        py::class_<mz::ftci::instruction::SGE, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::SGE>>(m_instruction, "SGE")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::branching::JNE::execute);
+            .def("execute", &mz::ftci::instruction::SGE::execute);
 
-        py::class_<mz::ftci::instruction::branching::JE, mz::ftci::instruction::control_flow_instruction, std::shared_ptr<mz::ftci::instruction::branching::JE>>(m_branching, "JE")
+        py::class_<mz::ftci::instruction::ALE, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::ALE>>(m_instruction, "ALE")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::branching::JE::execute);
+            .def("execute", &mz::ftci::instruction::ALE::execute);
 
-        // conditional
-        auto m_conditional = m_instruction.def_submodule("conditional");
-
-        py::class_<mz::ftci::instruction::conditional::AGE, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::conditional::AGE>>(m_conditional, "AGE")
+        py::class_<mz::ftci::instruction::SLE, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::SLE>>(m_instruction, "SLE")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::conditional::AGE::execute);
+            .def("execute", &mz::ftci::instruction::SLE::execute);
 
-        py::class_<mz::ftci::instruction::conditional::SGE, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::conditional::SGE>>(m_conditional, "SGE")
+        py::class_<mz::ftci::instruction::AGT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::AGT>>(m_instruction, "AGT")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::conditional::SGE::execute);
+            .def("execute", &mz::ftci::instruction::AGT::execute);
 
-        py::class_<mz::ftci::instruction::conditional::ALE, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::conditional::ALE>>(m_conditional, "ALE")
+        py::class_<mz::ftci::instruction::SGT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::SGT>>(m_instruction, "SGT")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::conditional::ALE::execute);
+            .def("execute", &mz::ftci::instruction::SGT::execute);
 
-        py::class_<mz::ftci::instruction::conditional::SLE, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::conditional::SLE>>(m_conditional, "SLE")
+        py::class_<mz::ftci::instruction::ALT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::ALT>>(m_instruction, "ALT")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::conditional::SLE::execute);
+            .def("execute", &mz::ftci::instruction::ALT::execute);
 
-        py::class_<mz::ftci::instruction::conditional::AGT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::conditional::AGT>>(m_conditional, "AGT")
+        py::class_<mz::ftci::instruction::SLT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::SLT>>(m_instruction, "SLT")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::conditional::AGT::execute);
+            .def("execute", &mz::ftci::instruction::SLT::execute);
 
-        py::class_<mz::ftci::instruction::conditional::SGT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::conditional::SGT>>(m_conditional, "SGT")
+        py::class_<mz::ftci::instruction::AEQ, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::AEQ>>(m_instruction, "AEQ")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::conditional::SGT::execute);
+            .def("execute", &mz::ftci::instruction::AEQ::execute);
 
-        py::class_<mz::ftci::instruction::conditional::ALT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::conditional::ALT>>(m_conditional, "ALT")
+        py::class_<mz::ftci::instruction::SEQ, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::SEQ>>(m_instruction, "SEQ")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::conditional::ALT::execute);
+            .def("execute", &mz::ftci::instruction::SEQ::execute);
 
-        py::class_<mz::ftci::instruction::conditional::SLT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::conditional::SLT>>(m_conditional, "SLT")
-            .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::conditional::SLT::execute);
-
-        py::class_<mz::ftci::instruction::conditional::AEQ, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::conditional::AEQ>>(m_conditional, "AEQ")
-            .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::conditional::AEQ::execute);
-
-        py::class_<mz::ftci::instruction::conditional::SEQ, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::conditional::SEQ>>(m_conditional, "SEQ")
-            .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::conditional::SEQ::execute);
-
-        // logic
-        auto m_logic = m_instruction.def_submodule("logic");
-
-        py::class_<mz::ftci::instruction::logic::LXOR, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::logic::LXOR>>(m_logic, "LXOR")
-            .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::logic::LXOR::execute);
-
-        py::class_<mz::ftci::instruction::logic::BXOR, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::logic::BXOR>>(m_logic, "BXOR")
-            .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::logic::BXOR::execute);
-
-        // memory
-        auto m_memory = m_instruction.def_submodule("memory");
-
-        py::class_<mz::ftci::instruction::memory::MOVIN, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::memory::MOVIN>>(m_memory, "MOVIN")
+        // core
+        py::class_<mz::ftci::instruction::MOVIN, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::MOVIN>>(m_instruction, "MOVIN")
             .def(py::init<const size_t>(), py::arg("opcode_budget") = 3)
-            .def("execute", &mz::ftci::instruction::memory::MOVIN::execute);
+            .def("execute", &mz::ftci::instruction::MOVIN::execute);
 
-        py::class_<mz::ftci::instruction::memory::MOVOUT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::memory::MOVOUT>>(m_memory, "MOVOUT")
+        py::class_<mz::ftci::instruction::MOVOUT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::MOVOUT>>(m_instruction, "MOVOUT")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::memory::MOVOUT::execute);
+            .def("execute", &mz::ftci::instruction::MOVOUT::execute);
 
-        py::class_<mz::ftci::instruction::memory::MOVGP, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::memory::MOVGP>>(m_memory, "MOVGP")
+        py::class_<mz::ftci::instruction::MOVGP, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::MOVGP>>(m_instruction, "MOVGP")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::memory::MOVGP::execute);
+            .def("execute", &mz::ftci::instruction::MOVGP::execute);
 
-        py::class_<mz::ftci::instruction::memory::MOVCNS, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::memory::MOVCNS>>(m_memory, "MOVCNS")
+        py::class_<mz::ftci::instruction::MOVCNS, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::MOVCNS>>(m_instruction, "MOVCNS")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::memory::MOVCNS::execute);
+            .def("execute", &mz::ftci::instruction::MOVCNS::execute);
 
-        // miscellaneous
-        auto m_miscellaneous = m_instruction.def_submodule("miscellaneous");
-
-        py::class_<mz::ftci::instruction::miscellaneous::NOOP, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::miscellaneous::NOOP>>(m_miscellaneous, "NOOP")
+        py::class_<mz::ftci::instruction::NOOP, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::NOOP>>(m_instruction, "NOOP")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::miscellaneous::NOOP::execute);
+            .def("execute", &mz::ftci::instruction::NOOP::execute);
 
-        py::class_<mz::ftci::instruction::miscellaneous::HALT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::miscellaneous::HALT>>(m_miscellaneous, "HALT")
+        py::class_<mz::ftci::instruction::HALT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::HALT>>(m_instruction, "HALT")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::miscellaneous::HALT::execute);
+            .def("execute", &mz::ftci::instruction::HALT::execute);
+
+        // remaining
+        py::class_<mz::ftci::instruction::ADD, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::ADD>>(m_instruction, "ADD")
+            .def(py::init<>())
+            .def("execute", &mz::ftci::instruction::ADD::execute);
+
+        py::class_<mz::ftci::instruction::SUB, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::SUB>>(m_instruction, "SUB")
+            .def(py::init<>())
+            .def("execute", &mz::ftci::instruction::SUB::execute);
+
+        py::class_<mz::ftci::instruction::MUL, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::MUL>>(m_instruction, "MUL")
+            .def(py::init<>())
+            .def("execute", &mz::ftci::instruction::MUL::execute);
+
+        py::class_<mz::ftci::instruction::LXOR, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::LXOR>>(m_instruction, "LXOR")
+            .def(py::init<>())
+            .def("execute", &mz::ftci::instruction::LXOR::execute);
+
+        py::class_<mz::ftci::instruction::BXOR, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::BXOR>>(m_instruction, "BXOR")
+            .def(py::init<>())
+            .def("execute", &mz::ftci::instruction::BXOR::execute);
 
     }
 

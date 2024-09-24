@@ -1,0 +1,14 @@
+#ifndef ADD_HPP
+#define ADD_HPP
+
+#include "../instruction.hpp"
+
+namespace mz::ftci::instruction {
+
+    struct ADD: public instruction {
+        void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::vector<float>& opcodes) override;
+    };
+
+}
+
+#endif

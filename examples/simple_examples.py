@@ -10,15 +10,15 @@ def print_state(ps):
 
 def test_1d():
     ctx = py_ftci.interpreter.context(1, 1, 8)
-    ctx.add_instruction(py_ftci.instruction.miscellaneous.NOOP())   \
-        .add_instruction(py_ftci.instruction.memory.MOVIN())        \
-        .add_instruction(py_ftci.instruction.memory.MOVOUT())       \
-        .add_instruction(py_ftci.instruction.memory.MOVGP())        \
-        .add_instruction(py_ftci.instruction.memory.MOVCNS())       \
-        .add_instruction(py_ftci.instruction.arithmetic.ADD())      \
-        .add_instruction(py_ftci.instruction.arithmetic.SUB())      \
-        .add_instruction(py_ftci.instruction.arithmetic.MUL())      \
-        .add_instruction(py_ftci.instruction.miscellaneous.HALT())
+    ctx.add_instruction(py_ftci.instruction.NOOP())          \
+        .add_instruction(py_ftci.instruction.MOVIN())        \
+        .add_instruction(py_ftci.instruction.MOVOUT())       \
+        .add_instruction(py_ftci.instruction.MOVGP())        \
+        .add_instruction(py_ftci.instruction.MOVCNS())       \
+        .add_instruction(py_ftci.instruction.ADD())          \
+        .add_instruction(py_ftci.instruction.SUB())          \
+        .add_instruction(py_ftci.instruction.MUL())          \
+        .add_instruction(py_ftci.instruction.HALT())
 
     opcodes = [
         0, 0, 0, 0,         # NOOP
@@ -43,19 +43,19 @@ def test_1d():
 
 def test_jumps():
     ctx = py_ftci.interpreter.context(1, 1, 8)
-    ctx.add_instruction(py_ftci.instruction.miscellaneous.NOOP()) \
-        .add_instruction(py_ftci.instruction.memory.MOVIN())      \
-        .add_instruction(py_ftci.instruction.memory.MOVOUT())     \
-        .add_instruction(py_ftci.instruction.memory.MOVGP())      \
-        .add_instruction(py_ftci.instruction.memory.MOVCNS())     \
-        .add_instruction(py_ftci.instruction.arithmetic.ADD())    \
-        .add_instruction(py_ftci.instruction.arithmetic.SUB())    \
-        .add_instruction(py_ftci.instruction.arithmetic.MUL())    \
-        .add_instruction(py_ftci.instruction.miscellaneous.HALT())\
-        .add_instruction(py_ftci.instruction.branching.JNE())     \
-        .add_instruction(py_ftci.instruction.branching.JE())      \
-        .add_instruction(py_ftci.instruction.conditional.AGE())   \
-        .add_instruction(py_ftci.instruction.conditional.SGE())
+    ctx.add_instruction(py_ftci.instruction.NOOP())        \
+        .add_instruction(py_ftci.instruction.MOVIN())      \
+        .add_instruction(py_ftci.instruction.MOVOUT())     \
+        .add_instruction(py_ftci.instruction.MOVGP())      \
+        .add_instruction(py_ftci.instruction.MOVCNS())     \
+        .add_instruction(py_ftci.instruction.ADD())        \
+        .add_instruction(py_ftci.instruction.SUB())        \
+        .add_instruction(py_ftci.instruction.MUL())        \
+        .add_instruction(py_ftci.instruction.HALT())       \
+        .add_instruction(py_ftci.instruction.JNE())        \
+        .add_instruction(py_ftci.instruction.JE())         \
+        .add_instruction(py_ftci.instruction.AGE())        \
+        .add_instruction(py_ftci.instruction.SGE())
 
     opcodes = [
         0, 0, 0, 0,         # NOOP
@@ -95,15 +95,15 @@ def test_custom_instruction():
             ps._gpr[destination] = 1.0 / ps._gpr[source]
 
     ctx = py_ftci.interpreter.context(1, 1, 8)
-    ctx.add_instruction(py_ftci.instruction.miscellaneous.NOOP()) \
-        .add_instruction(py_ftci.instruction.memory.MOVIN())      \
-        .add_instruction(py_ftci.instruction.memory.MOVOUT())     \
-        .add_instruction(py_ftci.instruction.memory.MOVGP())      \
-        .add_instruction(py_ftci.instruction.memory.MOVCNS())     \
-        .add_instruction(py_ftci.instruction.arithmetic.ADD())    \
-        .add_instruction(py_ftci.instruction.arithmetic.SUB())    \
-        .add_instruction(py_ftci.instruction.arithmetic.MUL())    \
-        .add_instruction(py_ftci.instruction.miscellaneous.HALT())\
+    ctx.add_instruction(py_ftci.instruction.NOOP())        \
+        .add_instruction(py_ftci.instruction.MOVIN())      \
+        .add_instruction(py_ftci.instruction.MOVOUT())     \
+        .add_instruction(py_ftci.instruction.MOVGP())      \
+        .add_instruction(py_ftci.instruction.MOVCNS())     \
+        .add_instruction(py_ftci.instruction.ADD())        \
+        .add_instruction(py_ftci.instruction.SUB())        \
+        .add_instruction(py_ftci.instruction.MUL())        \
+        .add_instruction(py_ftci.instruction.HALT())       \
         .add_instruction(INV())
 
     opcodes = [

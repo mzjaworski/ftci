@@ -43,7 +43,7 @@ message("-- BUILD_PYBIND11: ${BUILD_PYBIND11}")
 set(LINK_AGAINST_LIBRARIES ${TORCH_LIBRARIES} ${TORCH_PYTHON_LIBRARY} Python::Python)
 
 # build base library
-cmake_language(CALL scan_for_files FTCI_SOURCES src/*.cpp src/exception/*.cpp src/msc/*.cpp src/instruction/*.cpp  src/storage/*.cpp src/interpreter/*.cpp)
+cmake_language(CALL scan_for_files FTCI_SOURCES src/*.cpp src/exception/*.cpp src/msc/*.cpp src/storage/*.cpp src/instruction/*.cpp src/instruction/derived/*.cpp src/instruction/derived/branch/*.cpp src/instruction/derived/condition/*.cpp src/instruction/derived/core/*.cpp src/interpreter/*.cpp)
 set(COMPONENT_NAME ${PROJECT_NAME})
 add_library(${COMPONENT_NAME} SHARED ${FTCI_SOURCES})
 set_property(TARGET ${COMPONENT_NAME} PROPERTY POSITION_INDEPENDENT_CODE ON)
