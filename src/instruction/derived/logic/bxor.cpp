@@ -1,4 +1,4 @@
-#include "../../../include/ftci/instruction/derived/bxor.hpp"
+#include "../../../../include/ftci/instruction/derived/logic/bxor.hpp"
 
 void mz::ftci::instruction::BXOR::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::vector<float>& opcodes) {
     const auto regA = opcodes[ps->pc++];

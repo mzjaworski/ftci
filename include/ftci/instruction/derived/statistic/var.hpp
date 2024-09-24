@@ -1,11 +1,11 @@
-#ifndef SUB_HPP
-#define SUB_HPP
+#ifndef VAR_HPP
+#define VAR_HPP
 
-#include "../instruction.hpp"
+#include "../../instruction.hpp"
 
 namespace mz::ftci::instruction {
 
-    struct SUB: public instruction {
+    struct VAR: public instruction {
         void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::vector<float>& opcodes) override;
     };
 

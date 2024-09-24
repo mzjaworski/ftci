@@ -1,11 +1,11 @@
-#ifndef BXOR_HPP
-#define BXOR_HPP
+#ifndef MAX_HPP
+#define MAX_HPP
 
 #include "../instruction.hpp"
 
 namespace mz::ftci::instruction {
 
-    struct BXOR: public instruction { // binary xor
+    struct MAX: public instruction {
         void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::vector<float>& opcodes) override;
     };
 

@@ -1,11 +1,11 @@
-#ifndef MUL_HPP
-#define MUL_HPP
+#ifndef SINH_HPP
+#define SINH_HPP
 
-#include "../instruction.hpp"
+#include "../../instruction.hpp"
 
 namespace mz::ftci::instruction {
 
-    struct MUL: public instruction {
+    struct SINH: public instruction {
         void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::vector<float>& opcodes) override;
     };
 

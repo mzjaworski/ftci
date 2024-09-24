@@ -1,4 +1,4 @@
-#include "../../../include/ftci/instruction/derived/sub.hpp"
+#include "../../../../include/ftci/instruction/derived/arithmetic/sub.hpp"
 
 void mz::ftci::instruction::SUB::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::vector<float>& opcodes) {
     const auto regA = opcodes[ps->pc++];

@@ -1,13 +1,26 @@
 #ifndef INSTRUCTIONS_HPP
 #define INSTRUCTIONS_HPP
 
-// core instructions required by the system to operate
-#include "instruction/derived/core/noop.hpp"
-#include "instruction/derived/core/halt.hpp"
-#include "instruction/derived/core/movcns.hpp"
-#include "instruction/derived/core/movgp.hpp"
-#include "instruction/derived/core/movin.hpp"
-#include "instruction/derived/core/movout.hpp"
+// arithmetic instruction
+#include "instruction/derived/arithmetic/abs.hpp"
+#include "instruction/derived/arithmetic/add.hpp"
+#include "instruction/derived/arithmetic/div.hpp"
+#include "instruction/derived/arithmetic/exp.hpp"
+#include "instruction/derived/arithmetic/log.hpp"
+#include "instruction/derived/arithmetic/log1p.hpp"
+#include "instruction/derived/arithmetic/log2.hpp"
+#include "instruction/derived/arithmetic/log10.hpp"
+#include "instruction/derived/arithmetic/mod.hpp"
+#include "instruction/derived/arithmetic/mul.hpp"
+#include "instruction/derived/arithmetic/mulinv.hpp"
+#include "instruction/derived/arithmetic/neg.hpp"
+#include "instruction/derived/arithmetic/pow.hpp"
+#include "instruction/derived/arithmetic/sqrt.hpp"
+#include "instruction/derived/arithmetic/sub.hpp"
+
+// branching instructions
+#include "instruction/derived/branch/je.hpp"
+#include "instruction/derived/branch/jne.hpp"
 
 // conditional instructions
 #include "instruction/derived/condition/aeq.hpp"
@@ -21,15 +34,36 @@
 #include "instruction/derived/condition/sle.hpp"
 #include "instruction/derived/condition/slt.hpp"
 
-// branching
-#include "instruction/derived/branch/je.hpp"
-#include "instruction/derived/branch/jne.hpp"
+// core instructions required by the system to operate
+#include "instruction/derived/core/noop.hpp"
+#include "instruction/derived/core/halt.hpp"
+#include "instruction/derived/core/movcns.hpp"
+#include "instruction/derived/core/movgp.hpp"
+#include "instruction/derived/core/movin.hpp"
+#include "instruction/derived/core/movout.hpp"
 
-// remaining
-#include "instruction/derived/add.hpp"
-#include "instruction/derived/bxor.hpp"
-#include "instruction/derived/lxor.hpp"
-#include "instruction/derived/mul.hpp"
-#include "instruction/derived/sub.hpp"
+// logic instructions
+#include "instruction/derived/logic/bxor.hpp"
+#include "instruction/derived/logic/lxor.hpp"
+
+// statistic instructions
+#include "instruction/derived/statistic/mean.hpp"
+#include "instruction/derived/statistic/median.hpp"
+#include "instruction/derived/statistic/std.hpp"
+#include "instruction/derived/statistic/var.hpp"
+
+// trigonometric instructions
+#include "instruction/derived/trigonometric/cos.hpp"
+#include "instruction/derived/trigonometric/cosh.hpp"
+#include "instruction/derived/trigonometric/sin.hpp"
+#include "instruction/derived/trigonometric/sinh.hpp"
+#include "instruction/derived/trigonometric/tan.hpp"
+#include "instruction/derived/trigonometric/tanh.hpp"
+
+// remaining instructions
+#include "instruction/derived/argmax.hpp"
+#include "instruction/derived/argmin.hpp"
+#include "instruction/derived/max.hpp"
+#include "instruction/derived/min.hpp"
 
 #endif

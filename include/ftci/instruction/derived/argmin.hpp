@@ -1,11 +1,11 @@
-#ifndef ADD_HPP
-#define ADD_HPP
+#ifndef ARGMIN_HPP
+#define ARGMIN_HPP
 
 #include "../instruction.hpp"
 
 namespace mz::ftci::instruction {
 
-    struct ADD: public instruction {
+    struct ARGMIN: public instruction {
         void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::vector<float>& opcodes) override;
     };
 

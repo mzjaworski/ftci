@@ -1,0 +1,14 @@
+#ifndef POW_HPP
+#define POW_HPP
+
+#include "../../instruction.hpp"
+
+namespace mz::ftci::instruction {
+
+    struct POW: public instruction {
+        void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::vector<float>& opcodes) override;
+    };
+
+}
+
+#endif
