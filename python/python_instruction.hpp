@@ -74,6 +74,10 @@ namespace mz::ftci::python {
             .def(py::init<>())
             .def("execute", &mz::ftci::instruction::EXP::execute);
 
+        py::class_<mz::ftci::instruction::EXP2, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::EXP2>>(m_instruction, "EXP2")
+            .def(py::init<>())
+            .def("execute", &mz::ftci::instruction::EXP2::execute);
+
         py::class_<mz::ftci::instruction::LOG, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::LOG>>(m_instruction, "LOG")
             .def(py::init<>())
             .def("execute", &mz::ftci::instruction::LOG::execute);

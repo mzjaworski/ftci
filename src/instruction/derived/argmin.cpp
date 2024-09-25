@@ -1,6 +1,8 @@
 #include "../../../include/ftci/instruction/derived/argmin.hpp"
 
 void mz::ftci::instruction::ARGMIN::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::vector<float>& opcodes) {
-    // TODO IMPLEMENT
+    const auto destination = opcodes[ps->pc++];
+    const auto source = opcodes[ps->pc++];
+    ps->_gpr[destination] = torch::ones_like(ps->_gpr[source]) * torch::argmin(ps->_gpr[source]);
 }
 
