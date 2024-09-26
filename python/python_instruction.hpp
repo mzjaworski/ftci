@@ -66,6 +66,14 @@ namespace mz::ftci::python {
             .def(py::init<>())
             .def("execute", &mz::ftci::instruction::ADD::execute);
 
+        py::class_<mz::ftci::instruction::BISYMINV, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::BISYMINV>>(m_instruction, "BISYMINV")
+            .def(py::init<>())
+            .def("execute", &mz::ftci::instruction::BISYMINV::execute);
+
+        py::class_<mz::ftci::instruction::BISYMLOG, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::BISYMLOG>>(m_instruction, "BISYMLOG")
+            .def(py::init<>())
+            .def("execute", &mz::ftci::instruction::BISYMLOG::execute);
+
         py::class_<mz::ftci::instruction::DIV, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DIV>>(m_instruction, "DIV")
             .def(py::init<>())
             .def("execute", &mz::ftci::instruction::DIV::execute);

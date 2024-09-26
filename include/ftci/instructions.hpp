@@ -4,6 +4,8 @@
 // arithmetic instruction
 #include "instruction/derived/arithmetic/abs.hpp"
 #include "instruction/derived/arithmetic/add.hpp"
+#include "instruction/derived/arithmetic/bisyminv.hpp"
+#include "instruction/derived/arithmetic/bisymlog.hpp"
 #include "instruction/derived/arithmetic/div.hpp"
 #include "instruction/derived/arithmetic/exp.hpp"
 #include "instruction/derived/arithmetic/exp2.hpp"

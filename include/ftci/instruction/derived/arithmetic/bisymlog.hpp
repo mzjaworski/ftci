@@ -1,0 +1,14 @@
+#ifndef BISYMLOG_HPP
+#define BISYMLOG_HPP
+
+#include "../../instruction.hpp"
+
+namespace mz::ftci::instruction {
+
+    struct BISYMLOG: public instruction { // bi-symmetric logarithm, for more information see: "A bi-symmetric log transformation for wide-range data" by John Beausire Wyatt Webber
+        void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::vector<float>& opcodes) override;
+    };
+
+}
+
+#endif
