@@ -9,8 +9,6 @@ set(CMAKE_CXX_FLAGS_DEBUG "-g")
 set(CMAKE_CXX_FLAGS_RELEASE "-O3")
 
 include(FetchContent)
-
-include(libs/cmake_utilities/scan_for_files.cmake)
 include(libs/cmake_utilities/configure_pytorch.cmake)
 
 option(BUILD_EXAMPLES "Specify whenever to build examples" ON)
@@ -43,14 +41,10 @@ message("-- BUILD_PYBIND11: ${BUILD_PYBIND11}")
 set(LINK_AGAINST_LIBRARIES ${TORCH_LIBRARIES} ${TORCH_PYTHON_LIBRARY} Python::Python)
 
 # build base library
-cmake_language(CALL scan_for_files FTCI_INSTRUCTIONS
-    src/instruction/*.cpp src/instruction/derived/*.cpp src/instruction/derived/arithmetic/*.cpp
-    src/instruction/derived/branch/*.cpp src/instruction/derived/condition/*.cpp src/instruction/derived/core/*.cpp
-    src/instruction/derived/logic/*.cpp src/instruction/derived/statistic/*.cpp src/instruction/derived/trigonometric/*.cpp)
-cmake_language(CALL scan_for_files FTCI_SOURCES src/*.cpp src/exception/*.cpp src/msc/*.cpp src/storage/*.cpp src/interpreter/*.cpp)
+file(GLOB_RECURSE FTCI_SOURCES src/*.cpp)
 
 set(COMPONENT_NAME ${PROJECT_NAME})
-add_library(${COMPONENT_NAME} SHARED ${FTCI_INSTRUCTIONS} ${FTCI_SOURCES})
+add_library(${COMPONENT_NAME} SHARED ${FTCI_SOURCES})
 set_property(TARGET ${COMPONENT_NAME} PROPERTY POSITION_INDEPENDENT_CODE ON)
 target_compile_features(${COMPONENT_NAME} PRIVATE cxx_std_20)
 target_link_libraries(${COMPONENT_NAME} ${LINK_AGAINST_LIBRARIES} ${LINK_AGAINST_MODULES})
@@ -59,7 +53,7 @@ set(LINK_AGAINST_MODULES ${LINK_AGAINST_MODULES} ${COMPONENT_NAME})
 
 # build python bindings
 if (BUILD_PYBIND11)
-    cmake_language(CALL scan_for_files FTCI_PYBIND python/*.cpp)
+    file(GLOB FTCI_PYBIND python/*.cpp)
     set(COMPONENT_NAME "py_${PROJECT_NAME}${PYBIND11_PYTHON_VERSION}")
     pybind11_add_module(${COMPONENT_NAME} ${FTCI_PYBIND})
     set_property(TARGET ${COMPONENT_NAME} PROPERTY POSITION_INDEPENDENT_CODE ON)
@@ -70,7 +64,7 @@ endif()
 
 # build examples
 if (BUILD_EXAMPLES)
-    cmake_language(CALL scan_for_files FTCI_EXAMPLES examples/*.cpp)
+    file(GLOB FTCI_EXAMPLES examples/*.cpp)
     foreach(SOURCE_PATH ${FTCI_EXAMPLES})
 
         get_filename_component(EXECUTABLE_NAME ${SOURCE_PATH} NAME_WE)
@@ -104,6 +98,6 @@ endif()
 
 # build tests
 if (BUILD_TESTS)
-    cmake_language(CALL scan_for_files FTCI_TESTS tests/*.cpp)
+    file(GLOB FTCI_TESTS tests/*.cpp)
     # TODO
 endif()
