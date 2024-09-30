@@ -13,7 +13,7 @@ namespace mz::ftci::instruction {
             explicit MOVIN(const size_t opcode_cost = 3);
 
         public:
-            void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::vector<float>& opcodes) override;
+            void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override;
     };
 
 }
