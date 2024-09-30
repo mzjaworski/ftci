@@ -8,7 +8,7 @@ mz::ftci::interpreter::context& mz::ftci::interpreter::context::add_instruction(
     return *this;
 }
 
-std::shared_ptr<mz::ftci::interpreter::program_state> mz::ftci::interpreter::context::interpret(const std::vector<float>& opcodes, const torch::Tensor& data) {
+std::shared_ptr<mz::ftci::interpreter::program_state> mz::ftci::interpreter::context::interpret(const std::vector<float>& opcodes, const torch::Tensor& data) const {
     // fetch all registered instructions
     const auto& instructions = is.supported_instructions();
 
@@ -18,8 +18,8 @@ std::shared_ptr<mz::ftci::interpreter::program_state> mz::ftci::interpreter::con
 
     // find instruction consuming the most opcodes
     const auto widest_instruction_iterator = std::ranges::max_element(instructions,
-        [](const auto& lhs, const auto& rhs) -> bool { return lhs->opcode_cost() < rhs->opcode_cost(); });
-    const size_t widest_instruction = (*widest_instruction_iterator)->opcode_cost();
+        [](const auto& lhs, const auto& rhs) -> bool { return lhs->opcode_budget() < rhs->opcode_budget(); });
+    const size_t widest_instruction = (*widest_instruction_iterator)->opcode_budget();
 
     if (widest_instruction == 0)
         throw std::invalid_argument("widest instruction has invalid size of 0");
@@ -43,17 +43,35 @@ std::shared_ptr<mz::ftci::interpreter::program_state> mz::ftci::interpreter::con
             const auto opcode = opcodes[ps->pc++];
             const auto& instruction = is[opcode];
 
+            // store current program counter and instruction budget
+            const size_t current_program_counter = ps->pc;
+            const size_t instruction_budget = instruction->opcode_budget();
+
             // compute maximum expected program counter
-            const size_t expected_program_counter = ps->pc + instruction->opcode_cost();
-            const size_t alignment_boundary = ps->pc + widest_instruction;
+            const size_t expected_program_counter = current_program_counter + instruction_budget;
+            const size_t alignment_boundary = current_program_counter + widest_instruction;
+
+            // verify that we have enough leftover opcodes to run this instruction
+            if (expected_program_counter > opcodes.size())
+                throw mz::ftci::exception::program_halted();
+
+            // create constant span of instruction_budget width
+            const std::span<const float>& opcode_range = {std::next(opcodes.cbegin(), static_cast<long>(current_program_counter)), instruction_budget};
 
             // execute instruction
-            is[opcode]->safe_execute(ps, opcodes);
+            is[opcode]->safe_execute(ps, opcode_range);
+
+            // store program counter after execution
+            const size_t final_program_counter = ps->pc;
+
+            // check if pc points to a valid address
+            if (final_program_counter > opcodes.size())
+                throw mz::ftci::exception::program_halted();
 
             // check if pc after executing instruction is within its expected boundaries
             // if it isn't jump was performed, as a result we can't/shouldn't ensure proper alignment
-            if (expected_program_counter >= ps->pc)
-                ps->pc += alignment_boundary - ps->pc;
+            if (expected_program_counter >= final_program_counter)
+                ps->pc += alignment_boundary - final_program_counter;
         }
     } catch (const mz::ftci::exception::program_halted&) {}
 

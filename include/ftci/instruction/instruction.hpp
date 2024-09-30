@@ -16,14 +16,14 @@ namespace mz::ftci::instruction {
             virtual ~instruction() = default;
 
             /**
-            * Executes instruction safely meaning ensuring that externally it consumed exactly opcode_cost() opcodes
+            * Executes instruction ensuring consistent state, adjusted input ranges and codomains
             */
-            virtual void safe_execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::vector<float>& opcodes);
+            virtual void safe_execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes);
 
             /**
-            * Maximum opcode budget allocated for this instruction
+            * Opcode budget that should be allocated for this instruction
             */
-            size_t opcode_cost() const;
+            size_t opcode_budget() const;
 
         // protected:
         public: // this cannot be protected for now as pybind11 publicist pattern somehow fails on this
