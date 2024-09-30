@@ -4,5 +4,5 @@ void mz::ftci::instruction::MUL::execute(std::shared_ptr<mz::ftci::interpreter::
     const auto destination = opcodes[0];
     const auto lhs = opcodes[1];
     const auto rhs = opcodes[2];
-    ps->_gpr[destination] = ps->_gpr[lhs] * ps->_gpr[rhs];
+    ps->_gpr[destination] = torch::mul(ps->_gpr[lhs], ps->_gpr[rhs]);
 }

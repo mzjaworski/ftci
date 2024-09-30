@@ -17,6 +17,8 @@ namespace mz::ftci::instruction {
 
             /**
             * Executes instruction ensuring consistent state, adjusted input ranges and codomains
+            * @param ps
+            * @param opcodes
             */
             virtual void safe_execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes);
 

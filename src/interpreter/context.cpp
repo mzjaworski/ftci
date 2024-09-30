@@ -21,20 +21,43 @@ std::shared_ptr<mz::ftci::interpreter::program_state> mz::ftci::interpreter::con
         [](const auto& lhs, const auto& rhs) -> bool { return lhs->opcode_budget() < rhs->opcode_budget(); });
     const size_t widest_instruction = (*widest_instruction_iterator)->opcode_budget();
 
+    // verify size of the widest instruction
     if (widest_instruction == 0)
         throw std::invalid_argument("widest instruction has invalid size of 0");
 
+    // define factory functions
+    const auto& clone_factory = [data, counter = 0]() mutable -> mz::ftci::storage::memory_register {
+        return {data.clone(), std::format("IR[{}]", counter++)};
+    };
+
+    const auto& n_minus_1_dim_factory = [&data](const std::string& name) -> auto {
+        const c10::Device device = data.device();
+        const auto input_size = data.sizes();
+
+        // input must be at least 1D
+        if (input_size == 0)
+            throw std::invalid_argument("input tensor must be at least 1D");
+
+        std::vector register_size(input_size.begin(), input_size.end());
+
+        // if it's more than 1D, drop first dimension
+        if (input_size.size() > 1) {
+            register_size.erase(register_size.begin());
+        }
+
+        return [=, counter = 0]() mutable -> mz::ftci::storage::memory_register {
+            return {torch::zeros(register_size).to(device), std::format("{}[{}]", name, counter++)};
+        };
+    };
+
     // initialize program state
     auto ps = std::make_shared<program_state>(
-        mz::ftci::storage::input_registers(ir_count, data),
-        mz::ftci::storage::output_registers(or_count, data),
-        mz::ftci::storage::general_purpose_registers(gpr_count, data),
+        mz::ftci::storage::register_group(ir_count, clone_factory),
+        mz::ftci::storage::register_group(or_count, n_minus_1_dim_factory("OR")),
+        mz::ftci::storage::register_group(gpr_count, n_minus_1_dim_factory("GPR")),
         mz::ftci::storage::status_registers(),
         0, 0
     );
-
-    // map program to instructions and remove dead code
-    // TODO
 
     // execute program
     try {
@@ -58,7 +81,7 @@ std::shared_ptr<mz::ftci::interpreter::program_state> mz::ftci::interpreter::con
             // create constant span of instruction_budget width
             const std::span<const float>& opcode_range = {std::next(opcodes.cbegin(), static_cast<long>(current_program_counter)), instruction_budget};
 
-            // execute instruction
+            // execute instruction, adjust valid boundaries and compute function codomain
             is[opcode]->safe_execute(ps, opcode_range);
 
             // store program counter after execution
