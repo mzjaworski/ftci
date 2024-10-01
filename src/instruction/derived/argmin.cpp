@@ -6,3 +6,6 @@ void mz::ftci::instruction::ARGMIN::execute(std::shared_ptr<mz::ftci::interprete
     ps->_gpr[destination] = torch::ones_like(ps->_gpr[source]) * torch::argmin(ps->_gpr[source]);
 }
 
+void mz::ftci::instruction::ARGMIN::adjust_input_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+    // TODO
+}

@@ -26,3 +26,7 @@ void mz::ftci::instruction::MOVIN::execute(std::shared_ptr<mz::ftci::interpreter
         }
     }
 }
+
+void mz::ftci::instruction::MOVIN::adjust_input_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+    // TODO
+}

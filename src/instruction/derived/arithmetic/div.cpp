@@ -6,3 +6,7 @@ void mz::ftci::instruction::DIV::execute(std::shared_ptr<mz::ftci::interpreter::
     const auto rhs = opcodes[2];
     ps->_gpr[destination] = torch::div(ps->_gpr[lhs], ps->_gpr[rhs]);
 }
+
+void mz::ftci::instruction::DIV::adjust_input_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+    // TODO
+}

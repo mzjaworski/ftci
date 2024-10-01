@@ -5,3 +5,8 @@ void mz::ftci::instruction::LOG1P::execute(std::shared_ptr<mz::ftci::interpreter
     const auto source = opcodes[1];
     ps->_gpr[destination] = torch::log1p(ps->_gpr[source]);
 }
+
+void mz::ftci::instruction::LOG1P::adjust_input_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+    // TODO
+}
+

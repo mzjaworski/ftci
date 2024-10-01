@@ -5,3 +5,7 @@ void mz::ftci::instruction::MEDIAN::execute(std::shared_ptr<mz::ftci::interprete
     const auto source = opcodes[1];
     ps->_gpr[destination] = torch::ones_like(ps->_gpr[source]) * torch::median(ps->_gpr[source]);
 }
+
+void mz::ftci::instruction::MEDIAN::adjust_input_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+    // TODO
+}

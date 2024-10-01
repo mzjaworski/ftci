@@ -6,3 +6,7 @@ void mz::ftci::instruction::POW::execute(std::shared_ptr<mz::ftci::interpreter::
     const auto base = opcodes[2];
     ps->_gpr[destination] = torch::pow(ps->_gpr[source], torch::ones_like(ps->_gpr[source]) * base);
 }
+
+void mz::ftci::instruction::POW::adjust_input_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+    // TODO
+}
