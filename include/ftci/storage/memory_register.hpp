@@ -35,7 +35,7 @@ namespace mz::ftci::storage {
             /**
              * Getter for torch::Tensor (memory) data
              */
-            torch::Tensor get_data() const;
+            const torch::Tensor& get_data() const;
 
             /**
              * Setter for torch::Tensor (memory) data
@@ -43,14 +43,24 @@ namespace mz::ftci::storage {
              */
             memory_register& set_data(const torch::Tensor& data);
 
+            /**
+             * Getter for valid data range data (indices)
+             */
+            const std::tuple<std::vector<int64_t>, std::vector<int64_t>>& get_range() const;
+
+            /**
+             * Setter for valid data range data (indices)
+             * @param data
+             */
+            memory_register& set_range(const std::tuple<std::vector<int64_t>, std::vector<int64_t>>& data);
+
         private:
             // core data
             torch::Tensor memory;
             std::string name;
 
             // stores valid range
-            //std::tuple<std::vector<int64_t>, std::vector<int64_t>> input_range;
-
+            std::tuple<std::vector<int64_t>, std::vector<int64_t>> input_range;
             // TODO add interval arithmetic related types
 
     };
