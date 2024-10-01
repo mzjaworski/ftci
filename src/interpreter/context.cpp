@@ -64,7 +64,6 @@ std::shared_ptr<mz::ftci::interpreter::program_state> mz::ftci::interpreter::con
         while (ps->pc < opcodes.size()) {
             // get next instruction
             const auto opcode = opcodes[ps->pc++];
-            std::cout << "OP: " << opcode << std::endl;
             const auto& instruction = is[opcode];
 
             // store current program counter and instruction budget

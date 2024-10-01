@@ -252,6 +252,80 @@ void test_jumps_cuda() {
     print_state(state);
 }
 
+void test_1d_rolling_window_metric() {
+
+    // very dirty as it's just made for testing purposes
+    class RMA: public mz::ftci::instruction::instruction {
+        void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override {
+            const auto destination = opcodes[0];
+            const auto source = opcodes[1];
+            const long int window_size = std::round(std::abs(opcodes[2]));
+
+            torch::Tensor kernel = torch::ones({1, 1, window_size}) / static_cast<float>(window_size);
+
+            // compute ma
+            torch::Tensor data = ps->_gpr[source].get_data().view({1, 1, -1}).to(torch::kFloat);
+            data = torch::nn::functional::conv1d(data, kernel).view({-1});
+
+            // overwrite correct part of the register memory, shapes still have to match!
+            ps->_gpr[destination].get_data().index({torch::indexing::Slice(window_size-1, torch::indexing::None)}) = data;
+        }
+
+        virtual void adjust_input_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+            const auto destination = opcodes[0];
+            const auto source = opcodes[1];
+            const long int window_size = std::round(std::abs(opcodes[2]));
+
+            auto [lb, ub] = ps->_gpr[source].get_range();
+            lb[0] += (window_size - 1);
+
+            if (lb[0] > ub[0])
+                throw std::runtime_error("invalid input range");
+
+            ps->_gpr[destination].set_range(std::make_tuple(lb, ub));
+        }
+    };
+
+    mz::ftci::interpreter::context ctx(1, 1, 8);
+
+    ctx.add_instruction(std::make_shared<mz::ftci::instruction::NOOP>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::MOVIN>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::MOVOUT>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::MOVGP>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::MOVCNS>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::ADD>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::SUB>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::MUL>())
+        .add_instruction(std::make_shared<mz::ftci::instruction::HALT>())
+        .add_instruction(std::make_shared<RMA>());
+
+    // instructions
+    std::vector<float> opcodes = {
+        0, 0, 0, 0,         // NOOP
+        0, 0, 0, 0,         // NOOP
+        1, 0, 0, 0,         // MOVIN GP[0] = IR[0; :]
+        1, 1, 0, 0,         // MOVIN GP[1] = IR[0; :]
+        1, 2, 10, 0,        // MOVIN GP[2] = IR[0; :]
+        3, 5, 0, 0,         // MOVGP GP[5] = GP[0]
+        4, 6, 3.233, 0,     // MOVCNS GP[6] = 3.233
+        4, 0, 0, 0,         // MOVCNS GP[7] = 0
+        7, 3, 1, 2,         // MUL GP[3] = GP[1] * GP[2]
+        9, 3, 3, 3,         // RMA GP[3] = RMA[3](GP[3])
+        5, 3, 3, 0,         // ADD GP[3] = GP[3] + GP[0]
+        6, 3, 3, 6,         // SUB GP[3] = GP[3] - GP[6]
+        5, 7, 3, 7,         // ADD GP[7] = GP[3] + GP[7]
+        2, 0, 3, 0,         // MOVOUT OR[0] = GP[3]
+        8, 0, 0, 0          // HALT
+    };
+
+    // example input data
+    torch::Tensor input = torch::arange(1, 11);
+    auto state = ctx.interpret(opcodes, input);
+
+    std::cout << "1D CASE" << std::endl;
+    print_state(state);
+}
+
 int main() {
     test_1d();
     test_2d();
@@ -259,5 +333,6 @@ int main() {
     test_jumps();
     test_2d_cuda();
     test_jumps_cuda();
+    test_1d_rolling_window_metric();
     return 0;
 }
