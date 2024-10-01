@@ -1,4 +1,5 @@
 #include "../../include/ftci/storage/memory_register.hpp"
+#include "../../include/ftci/utils/range.hpp"
 
 template <typename T> requires std::is_arithmetic_v<T>
 std::string serialize(const std::vector<T>& vec) {
@@ -16,17 +17,7 @@ std::string serialize(const std::vector<T>& vec) {
 	return result;
 }
 
-mz::ftci::storage::memory_register::memory_register(const torch::Tensor& memory, const std::string& name): memory(memory), name(name) {
-	std::vector<int64_t> shape = memory.sizes().vec();
-	std::vector<int64_t> zeros(shape.size(), 0);
-	std::vector<int64_t> end_indices;
-
-	for (const auto& dim_size : shape) {
-		end_indices.push_back(dim_size - 1);
-	}
-
-	input_range = std::make_tuple(zeros, end_indices);
-}
+mz::ftci::storage::memory_register::memory_register(const torch::Tensor& memory, const std::string& name): memory(memory), name(name), input_range(mz::ftci::utils::range::whole_span<int64_t>(memory)) {}
 
 void mz::ftci::storage::memory_register::dump() const {
 	std::cout << std::format("# ------------------ {} ------------------ #", this->name) << std::endl;
