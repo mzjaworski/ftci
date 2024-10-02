@@ -12,25 +12,36 @@ void mz::ftci::storage::memory_register::dump() const {
 }
 
 mz::ftci::storage::memory_register& mz::ftci::storage::memory_register::operator=(const torch::Tensor& data) {
-  	memory = data;
-	return *this;
+	return set_data(data);
 }
 
 mz::ftci::storage::memory_register& mz::ftci::storage::memory_register::operator=(const mz::ftci::storage::memory_register& other) {
-	memory = other.get_data();
-	return *this;
+	return set_data(other.get_data());
 }
 
 mz::ftci::storage::memory_register::operator torch::Tensor() const {
-	return memory;
+	return get_data();
 }
 
-const torch::Tensor& mz::ftci::storage::memory_register::get_data() const {
-	return memory;
+torch::Tensor mz::ftci::storage::memory_register::get_data(const std::optional<mz::ftci::storage::index_range>& range) const {
+	const mz::ftci::storage::index_range& bounds = range.value_or(mz::ftci::utils::range::full_span<int64_t>(memory));
+
+	// is the specified range overlapping?
+	if (!mz::ftci::utils::range::contained<int64_t>(mz::ftci::utils::range::full_span<int64_t>(memory), bounds))
+		throw std::invalid_argument("cannot get data due to non-overlapping indices!");
+
+	return memory.index(mz::ftci::utils::range::to_slices<int64_t>(bounds));
 }
 
-mz::ftci::storage::memory_register& mz::ftci::storage::memory_register::set_data(const torch::Tensor& data) {
-	memory = data;
+mz::ftci::storage::memory_register& mz::ftci::storage::memory_register::set_data(const torch::Tensor& data, const std::optional<mz::ftci::storage::index_range>& range) {
+	const mz::ftci::storage::index_range& bounds = range.value_or(mz::ftci::utils::range::full_span<int64_t>(memory));
+
+	// is the specified range overlapping?
+	if (!mz::ftci::utils::range::contained<int64_t>(mz::ftci::utils::range::full_span<int64_t>(memory), bounds))
+		throw std::invalid_argument("cannot set data due to non-overlapping indices!");
+
+	// ReSharper disable once CppExpressionWithoutSideEffects
+	memory.index(mz::ftci::utils::range::to_slices<int64_t>(bounds)).copy_(data);
 	return *this;
 }
 

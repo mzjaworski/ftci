@@ -268,7 +268,7 @@ void test_1d_rolling_window_metric() {
             data = torch::nn::functional::conv1d(data, kernel).view({-1});
 
             // overwrite correct part of the register memory, shapes still have to match!
-            ps->_gpr[destination].get_data().index({torch::indexing::Slice(window_size-1, torch::indexing::None)}) = data;
+            ps->_gpr[destination].set_data(data, ps->_gpr[destination].get_range()); // update_index_range is called first so we can use this information here to update correct indices
         }
 
         virtual void update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {

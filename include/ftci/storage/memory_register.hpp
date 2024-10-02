@@ -35,13 +35,13 @@ namespace mz::ftci::storage {
             /**
              * Getter for torch::Tensor (memory) data
              */
-            const torch::Tensor& get_data() const;
+            torch::Tensor get_data(const std::optional<mz::ftci::storage::index_range>& range = {}) const;
 
             /**
              * Setter for torch::Tensor (memory) data
              * @param data
              */
-            memory_register& set_data(const torch::Tensor& data);
+            memory_register& set_data(const torch::Tensor& data, const std::optional<mz::ftci::storage::index_range>& range = {});
 
             /**
              * Getter for valid data range data (indices)

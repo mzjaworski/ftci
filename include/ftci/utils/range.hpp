@@ -81,6 +81,38 @@ namespace mz::ftci::utils::range {
     }
 
     /**
+    * Maps specified lb_function to lb of lhs and rhs, similarly ub_function maps to ub of lhs and rhs
+    * @param lhs
+    * @param rhs
+    * @param lb_function
+    * @param ub_function
+    */
+    template <typename T, typename R> requires std::is_arithmetic_v<T>
+    inline std::tuple<std::vector<R>, std::vector<R>> map_function(const std::tuple<std::vector<T>, std::vector<T>>& lhs, const std::tuple<std::vector<T>, std::vector<T>>& rhs, const std::function<R(T, T)>& lb_function, const std::function<R(T, T)>& ub_function) {
+        // are all sizes of the same shape?
+        if (!uniform_dimensions<T>({lhs, rhs}))
+            throw std::runtime_error("inconsistent dimensionality of the intervals");
+
+        // bind for convenience
+        const auto& [l_lb, l_ub] = lhs;
+        const auto& [r_lb, r_ub] = rhs;
+
+        // vectors to store results
+        std::vector<R> final_lb;
+        std::vector<R> final_ub;
+
+        // reserve sufficient amount of memory
+        final_lb.reserve(l_lb.size());
+        final_ub.reserve(l_ub.size());
+
+        // apply specified function
+        std::transform(l_lb.cbegin(), l_lb.cend(), r_lb.cbegin(), std::back_inserter(final_lb), lb_function);
+        std::transform(l_ub.cbegin(), l_ub.cend(), r_ub.cbegin(), std::back_inserter(final_ub), ub_function);
+
+        return std::make_tuple(final_lb, final_ub);
+    }
+
+    /**
     * Adds rhs to lhs
     * @param lhs
     * @param rhs
@@ -120,6 +152,19 @@ namespace mz::ftci::utils::range {
     template <typename T> requires std::is_arithmetic_v<T>
     inline bool equal(const std::tuple<std::vector<T>, std::vector<T>>& lhs, const std::tuple<std::vector<T>, std::vector<T>>& rhs) {
         const auto& [lb, ub] = map_function<T, bool>(lhs, rhs, [](const T& lhs, const T& rhs) -> bool { return lhs == rhs; });
+        return std::ranges::all_of(lb, std::identity{}) && std::ranges::all_of(ub, std::identity{});
+    }
+
+    /**
+    * Checks if rhs is contained in lhs
+    * @param lhs
+    * @param rhs
+    */
+    template <typename T> requires std::is_arithmetic_v<T>
+    inline bool contained(const std::tuple<std::vector<T>, std::vector<T>>& lhs, const std::tuple<std::vector<T>, std::vector<T>>& rhs) {
+        constexpr auto lb_function = [](const T& lhs, const T& rhs) -> bool { return lhs <= rhs; };
+        constexpr auto ub_function = [](const T& lhs, const T& rhs) -> bool { return lhs >= rhs; };
+        const auto& [lb, ub] = map_function<T, bool>(lhs, rhs, lb_function, ub_function);
         return std::ranges::all_of(lb, std::identity{}) && std::ranges::all_of(ub, std::identity{});
     }
 
@@ -200,6 +245,26 @@ namespace mz::ftci::utils::range {
         }
 
         return std::make_tuple(lower_bound, upper_bound);
+    }
+
+    /**
+     * Maps specified index_range to PyTorch slices
+     * @param index_range
+     */
+    template <typename T> requires std::is_arithmetic_v<T>
+    inline std::vector<torch::indexing::TensorIndex> to_slices(const std::tuple<std::vector<T>, std::vector<T>>& index_range) {
+        const auto& [lower_bound, upper_bound] = index_range;
+
+        // vector of pytorch slices (that's how you index in LibTorch)
+        std::vector<torch::indexing::TensorIndex> slices;
+        slices.reserve(lower_bound.size());
+
+        // generate slices
+        std::ranges::for_each(std::views::iota(static_cast<std::size_t>(0), lower_bound.size()), [&](const auto& index) -> void {
+            slices.push_back(torch::indexing::Slice(lower_bound[index], upper_bound[index] + 1));
+        });
+
+        return slices;
     }
 
 }
