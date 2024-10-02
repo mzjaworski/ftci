@@ -1,9 +1,13 @@
 #include "../../../../include/ftci/instruction/derived/condition/slt.hpp"
+#include "../../../../include/ftci/utils/range.hpp"
 
 void mz::ftci::instruction::SLT::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const auto lhs = opcodes[0];
     const auto rhs = opcodes[1];
 
-    const torch::Tensor comparison = torch::lt(ps->_gpr[lhs], ps->_gpr[rhs]);
+    // as logical ranges of both ranges might not fully overlap we have to find maximum overlap and check condition on it
+    const auto& common_range = mz::ftci::utils::range::intersection<int64_t>({ps->_gpr[lhs].get_range(), ps->_gpr[rhs].get_range()});
+    const torch::Tensor comparison = torch::lt(ps->_gpr[lhs].get_data(common_range), ps->_gpr[rhs].get_data(common_range));
+
     ps->sr.condition_flag = torch::any(comparison).to(torch::kCPU).item<bool>();
 }

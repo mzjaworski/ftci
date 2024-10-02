@@ -135,18 +135,18 @@ void test_jumps() {
     mz::ftci::interpreter::context ctx(1, 1, 8);
 
     ctx.add_instruction(std::make_shared<mz::ftci::instruction::NOOP>())      // 0
-        .add_instruction(std::make_shared<mz::ftci::instruction::MOVIN>())           // 1
-        .add_instruction(std::make_shared<mz::ftci::instruction::MOVOUT>())          // 2
-        .add_instruction(std::make_shared<mz::ftci::instruction::MOVGP>())           // 3
-        .add_instruction(std::make_shared<mz::ftci::instruction::MOVCNS>())          // 4
-        .add_instruction(std::make_shared<mz::ftci::instruction::ADD>())         // 5
-        .add_instruction(std::make_shared<mz::ftci::instruction::SUB>())         // 6
-        .add_instruction(std::make_shared<mz::ftci::instruction::MUL>())         // 7
+        .add_instruction(std::make_shared<mz::ftci::instruction::MOVIN>())    // 1
+        .add_instruction(std::make_shared<mz::ftci::instruction::MOVOUT>())   // 2
+        .add_instruction(std::make_shared<mz::ftci::instruction::MOVGP>())    // 3
+        .add_instruction(std::make_shared<mz::ftci::instruction::MOVCNS>())   // 4
+        .add_instruction(std::make_shared<mz::ftci::instruction::ADD>())      // 5
+        .add_instruction(std::make_shared<mz::ftci::instruction::SUB>())      // 6
+        .add_instruction(std::make_shared<mz::ftci::instruction::MUL>())      // 7
         .add_instruction(std::make_shared<mz::ftci::instruction::HALT>())     // 8
-        .add_instruction(std::make_shared<mz::ftci::instruction::JNE>())          // 9
-        .add_instruction(std::make_shared<mz::ftci::instruction::JE>())           // 10
-        .add_instruction(std::make_shared<mz::ftci::instruction::AGE>())        // 11
-        .add_instruction(std::make_shared<mz::ftci::instruction::SGE>());       // 12
+        .add_instruction(std::make_shared<mz::ftci::instruction::JNE>())      // 9
+        .add_instruction(std::make_shared<mz::ftci::instruction::JE>())       // 10
+        .add_instruction(std::make_shared<mz::ftci::instruction::AGE>())      // 11
+        .add_instruction(std::make_shared<mz::ftci::instruction::SGE>());     // 12
 
     // instructions
     std::vector<float> opcodes = {
@@ -216,18 +216,18 @@ void test_jumps_cuda() {
     mz::ftci::interpreter::context ctx(1, 1, 8);
 
     ctx.add_instruction(std::make_shared<mz::ftci::instruction::NOOP>())      // 0
-        .add_instruction(std::make_shared<mz::ftci::instruction::MOVIN>())           // 1
-        .add_instruction(std::make_shared<mz::ftci::instruction::MOVOUT>())          // 2
-        .add_instruction(std::make_shared<mz::ftci::instruction::MOVGP>())           // 3
-        .add_instruction(std::make_shared<mz::ftci::instruction::MOVCNS>())          // 4
-        .add_instruction(std::make_shared<mz::ftci::instruction::ADD>())         // 5
-        .add_instruction(std::make_shared<mz::ftci::instruction::SUB>())         // 6
-        .add_instruction(std::make_shared<mz::ftci::instruction::MUL>())         // 7
+        .add_instruction(std::make_shared<mz::ftci::instruction::MOVIN>())    // 1
+        .add_instruction(std::make_shared<mz::ftci::instruction::MOVOUT>())   // 2
+        .add_instruction(std::make_shared<mz::ftci::instruction::MOVGP>())    // 3
+        .add_instruction(std::make_shared<mz::ftci::instruction::MOVCNS>())   // 4
+        .add_instruction(std::make_shared<mz::ftci::instruction::ADD>())      // 5
+        .add_instruction(std::make_shared<mz::ftci::instruction::SUB>())      // 6
+        .add_instruction(std::make_shared<mz::ftci::instruction::MUL>())      // 7
         .add_instruction(std::make_shared<mz::ftci::instruction::HALT>())     // 8
-        .add_instruction(std::make_shared<mz::ftci::instruction::JNE>())          // 9
-        .add_instruction(std::make_shared<mz::ftci::instruction::JE>())           // 10
-        .add_instruction(std::make_shared<mz::ftci::instruction::AGE>())        // 11
-        .add_instruction(std::make_shared<mz::ftci::instruction::SGE>());       // 12
+        .add_instruction(std::make_shared<mz::ftci::instruction::JNE>())      // 9
+        .add_instruction(std::make_shared<mz::ftci::instruction::JE>())       // 10
+        .add_instruction(std::make_shared<mz::ftci::instruction::AGE>())      // 11
+        .add_instruction(std::make_shared<mz::ftci::instruction::SGE>());     // 12
 
     // instructions
     std::vector<float> opcodes = {
