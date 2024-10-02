@@ -7,11 +7,11 @@ void mz::ftci::instruction::instruction::execute(std::shared_ptr<mz::ftci::inter
     throw std::logic_error("not implemented");
 }
 
-void mz::ftci::instruction::instruction::adjust_input_range(std::shared_ptr<mz::ftci::interpreter::program_state>, const std::span<const float>&) {
+void mz::ftci::instruction::instruction::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state>, const std::span<const float>&) {
     // on default we do nothing
 }
 
-void mz::ftci::instruction::instruction::adjust_codomain(std::shared_ptr<mz::ftci::interpreter::program_state>, const std::span<const float>&) {
+void mz::ftci::instruction::instruction::update_codomain(std::shared_ptr<mz::ftci::interpreter::program_state>, const std::span<const float>&) {
     // TODO add support of interval arithmetic
 }
 
@@ -23,8 +23,8 @@ void mz::ftci::instruction::instruction::safe_execute(std::shared_ptr<mz::ftci::
     ps->ic += 1;
 
     // execute instruction
-    this->adjust_codomain(ps, opcodes);
-    this->adjust_input_range(ps, opcodes);
+    this->update_codomain(ps, opcodes);
+    this->update_index_range(ps, opcodes);
     this->execute(ps, opcodes);
 
     // check if users touched program counter if yes we are in inconsistent state

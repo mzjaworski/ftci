@@ -102,7 +102,7 @@ namespace mz::ftci::utils::range {
     * @param rhs
     */
     template <typename T> requires std::is_arithmetic_v<T>
-    inline std::tuple<std::vector<T>, std::vector<T>> substract(const std::tuple<std::vector<T>, std::vector<T>>& lhs, const std::tuple<std::vector<T>, std::vector<T>>& rhs) {
+    inline std::tuple<std::vector<T>, std::vector<T>> subtract(const std::tuple<std::vector<T>, std::vector<T>>& lhs, const std::tuple<std::vector<T>, std::vector<T>>& rhs) {
         const auto& result = map_function<T, T>(lhs, rhs, [](const T& lhs, const T& rhs) -> T { return std::max(lhs + rhs, static_cast<T>(0)); });
 
         // verify resulting range if R is not boolean=

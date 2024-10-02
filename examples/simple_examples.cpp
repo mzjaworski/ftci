@@ -271,7 +271,7 @@ void test_1d_rolling_window_metric() {
             ps->_gpr[destination].get_data().index({torch::indexing::Slice(window_size-1, torch::indexing::None)}) = data;
         }
 
-        virtual void adjust_input_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+        virtual void update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
             const auto destination = opcodes[0];
             const auto source = opcodes[1];
             const long int window_size = std::round(std::abs(opcodes[2]));

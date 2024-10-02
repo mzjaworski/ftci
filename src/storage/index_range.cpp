@@ -44,7 +44,7 @@ mz::ftci::storage::index_range mz::ftci::storage::index_range::operator+(const m
 }
 
 mz::ftci::storage::index_range mz::ftci::storage::index_range::operator+(const std::tuple<std::vector<int64_t>, std::vector<int64_t>>& other) const {
-    return mz::ftci::utils::range::add<int64_t>(static_cast<const std::tuple<std::vector<int64_t>, std::vector<int64_t>>>(*this), other);
+    return mz::ftci::utils::range::add<int64_t>(*this, other);
 }
 
 mz::ftci::storage::index_range mz::ftci::storage::index_range::operator-(const mz::ftci::storage::index_range& other) const {
@@ -52,7 +52,7 @@ mz::ftci::storage::index_range mz::ftci::storage::index_range::operator-(const m
 }
 
 mz::ftci::storage::index_range mz::ftci::storage::index_range::operator-(const std::tuple<std::vector<int64_t>, std::vector<int64_t>>& other) const {
-    return mz::ftci::utils::range::substract<int64_t>(static_cast<const std::tuple<std::vector<int64_t>, std::vector<int64_t>>>(*this), other);
+    return mz::ftci::utils::range::subtract<int64_t>(*this, other);
 }
 
 bool mz::ftci::storage::index_range::operator==(const mz::ftci::storage::index_range& other) const {
@@ -60,7 +60,7 @@ bool mz::ftci::storage::index_range::operator==(const mz::ftci::storage::index_r
 }
 
 bool mz::ftci::storage::index_range::operator==(const std::tuple<std::vector<int64_t>, std::vector<int64_t>>& other) const {
-    return mz::ftci::utils::range::equal<int64_t>(static_cast<const std::tuple<std::vector<int64_t>, std::vector<int64_t>>>(*this), other);
+    return mz::ftci::utils::range::equal<int64_t>(*this, other);
 }
 
 bool mz::ftci::storage::index_range::operator!=(const mz::ftci::storage::index_range& other) const {

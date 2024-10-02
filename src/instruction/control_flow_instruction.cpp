@@ -7,7 +7,7 @@ void mz::ftci::instruction::control_flow_instruction::safe_execute(std::shared_p
     ps->ic += 1;
 
     // execute instruction
-    this->adjust_codomain(ps, opcodes);
-    this->adjust_input_range(ps, opcodes);
+    this->update_codomain(ps, opcodes);
+    this->update_index_range(ps, opcodes);
     this->execute(ps, opcodes);
 }

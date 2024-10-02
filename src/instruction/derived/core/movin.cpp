@@ -28,7 +28,7 @@ void mz::ftci::instruction::MOVIN::execute(std::shared_ptr<mz::ftci::interpreter
     }
 }
 
-void mz::ftci::instruction::MOVIN::adjust_input_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+void mz::ftci::instruction::MOVIN::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const auto destination = opcodes[0];
     const auto source = opcodes[1];
 

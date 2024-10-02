@@ -37,21 +37,21 @@ namespace mz::ftci::instruction {
             virtual void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes);
 
             /**
-             * Specifies possible boundary adjustments with valid entries resulting after execution of the operation.
-             * This is useful in situations where we want to specify that eg. N entries of some K-th dimension
+             * Updates valid index range of the registers involved in the requested operation.
+             * This is useful in situations where for example we want to specify that N entries of some K-th dimension
              * got consumed in order to produce N+1-th entry
              * @param ps
              * @param opcodes
              */
-            virtual void adjust_input_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes);
+            virtual void update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes);
 
             /**
-            * Estimates function codomain using interval arithmetic
+            * Updates estimated function codomain using interval arithmetic
             * TODO: IMPLEMENT
             * @param ps
             * @param opcodes
             */
-            virtual void adjust_codomain(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes);
+            virtual void update_codomain(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes);
 
         protected:
             size_t _opcode_budget; // maximum allowed opcode count that can be consumed during execution of this instruction
