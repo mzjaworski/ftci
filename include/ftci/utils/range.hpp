@@ -11,12 +11,11 @@
 namespace mz::ftci::utils::range {
 
     /**
-    * Computes intersection (maximum overlapping interval)
+    * Checks if all intervals have the same dimensionality
     * @param intervals
     */
     template <typename T> requires std::is_arithmetic_v<T>
-    inline std::tuple<std::vector<T>, std::vector<T>> intersection(const std::vector<std::tuple<std::vector<T>, std::vector<T>>>& intervals) {
-
+    inline bool uniform_dimensions(const std::vector<std::tuple<std::vector<T>, std::vector<T>>>& intervals) {
         // did we get anything in?
         if (intervals.empty())
             throw std::runtime_error("no intervals provided");
@@ -24,37 +23,140 @@ namespace mz::ftci::utils::range {
         // get dimensions of the first interval
         const size_t dimension_count = std::get<0>(intervals[0]).size();
 
-        const bool uniform_size = std::all_of(intervals.cbegin(), intervals.cend(), [dimension_count](const auto& interval) {
+        // see if all entries match size of the first interval
+        return std::all_of(intervals.cbegin(), intervals.cend(), [dimension_count](const auto& interval) {
             const auto& [lower_bound, upper_bound] = interval;
             return lower_bound.size() == dimension_count && upper_bound.size() == dimension_count;
         });
+    }
 
+    /**
+    * Checks if data represents a valid range
+    * @param data
+    */
+    template <typename T> requires std::is_arithmetic_v<T>
+    inline bool valid_range(const std::tuple<std::vector<T>, std::vector<T>>& data) {
         // are all sizes of the same shape?
-        if (!uniform_size)
+        if (!uniform_dimensions<T>({data}))
             throw std::runtime_error("inconsistent dimensionality of the intervals");
 
+        // bind for convenience
+        const auto& [lower_bound, upper_bound] = data;
+
+        // does any dimension has an invalid overlap?
+        return std::ranges::any_of(std::views::iota(static_cast<std::size_t>(0), lower_bound.size()), [&](const std::size_t index) -> bool {
+            return lower_bound[index] <= upper_bound[index];
+        });
+    }
+
+    /**
+    * Maps specified function to lhs and rhs returning new range
+    * @param lhs
+    * @param rhs
+    * @param function
+    */
+    template <typename T, typename R> requires std::is_arithmetic_v<T>
+    inline std::tuple<std::vector<R>, std::vector<R>> map_function(const std::tuple<std::vector<T>, std::vector<T>>& lhs, const std::tuple<std::vector<T>, std::vector<T>>& rhs, const std::function<R(T, T)>& function) {
+        // are all sizes of the same shape?
+        if (!uniform_dimensions<T>({lhs, rhs}))
+            throw std::runtime_error("inconsistent dimensionality of the intervals");
+
+        // bind for convenience
+        const auto& [l_lb, l_ub] = lhs;
+        const auto& [r_lb, r_ub] = rhs;
+
+        // vectors to store results
+        std::vector<R> final_lb;
+        std::vector<R> final_ub;
+
+        // reserve sufficient amount o memory
+        final_lb.reserve(l_lb.size());
+        final_ub.reserve(l_ub.size());
+
+        // apply specified function
+        std::transform(l_lb.cbegin(), l_lb.cend(), r_lb.cbegin(), std::back_inserter(final_lb), function);
+        std::transform(l_ub.cbegin(), l_ub.cend(), r_ub.cbegin(), std::back_inserter(final_ub), function);
+
+        return std::make_tuple(final_lb, final_ub);
+    }
+
+    /**
+    * Adds rhs to lhs
+    * @param lhs
+    * @param rhs
+    */
+    template <typename T> requires std::is_arithmetic_v<T>
+    inline std::tuple<std::vector<T>, std::vector<T>> add(const std::tuple<std::vector<T>, std::vector<T>>& lhs, const std::tuple<std::vector<T>, std::vector<T>>& rhs) {
+        const auto& result = map_function<T, T>(lhs, rhs, [](const T& lhs, const T& rhs) -> T { return lhs + rhs; });
+
+        // verify resulting range if R is not boolean=
+        if (!valid_range<T>(result))
+            throw std::runtime_error("operation resulted in an invalid range!");
+
+        return result;
+    }
+
+    /**
+    * Subtracts rhs from lhs ensuring that results are non-negative
+    * @param lhs
+    * @param rhs
+    */
+    template <typename T> requires std::is_arithmetic_v<T>
+    inline std::tuple<std::vector<T>, std::vector<T>> substract(const std::tuple<std::vector<T>, std::vector<T>>& lhs, const std::tuple<std::vector<T>, std::vector<T>>& rhs) {
+        const auto& result = map_function<T, T>(lhs, rhs, [](const T& lhs, const T& rhs) -> T { return std::max(lhs + rhs, static_cast<T>(0)); });
+
+        // verify resulting range if R is not boolean=
+        if (!valid_range<T>(result))
+            throw std::runtime_error("operation resulted in an invalid range!");
+
+        return result;
+    }
+
+    /**
+    * Checks if rhs is equal to lhs
+    * @param lhs
+    * @param rhs
+    */
+    template <typename T> requires std::is_arithmetic_v<T>
+    inline bool equal(const std::tuple<std::vector<T>, std::vector<T>>& lhs, const std::tuple<std::vector<T>, std::vector<T>>& rhs) {
+        const auto& [lb, ub] = map_function<T, bool>(lhs, rhs, [](const T& lhs, const T& rhs) -> bool { return lhs == rhs; });
+        return std::ranges::all_of(lb, std::identity{}) && std::ranges::all_of(ub, std::identity{});
+    }
+
+    /**
+    * Computes intersection (maximum overlapping interval)
+    * @param intervals
+    */
+    template <typename T> requires std::is_arithmetic_v<T>
+    inline std::tuple<std::vector<T>, std::vector<T>> intersection(const std::vector<std::tuple<std::vector<T>, std::vector<T>>>& intervals) {
+
+        // are all sizes of the same shape?
+        if (!uniform_dimensions<T>(intervals))
+            throw std::runtime_error("inconsistent dimensionality of the intervals");
+
+        // get dimensions of the first interval
+        const size_t dimension_count = std::get<0>(intervals[0]).size();
+
         // vectors to store the maximum start and minimum end for each dimension
-        std::vector<T> final_lower_bound(dimension_count, std::numeric_limits<T>::min());
-        std::vector<T> final_upper_bound(dimension_count, std::numeric_limits<T>::max());
+        std::vector<T> final_lb(dimension_count, std::numeric_limits<T>::min());
+        std::vector<T> final_ub(dimension_count, std::numeric_limits<T>::max());
 
         // update intervals
         std::for_each(intervals.cbegin(), intervals.cend(), [&](const auto& interval) {
             const auto& [lower_bound, upper_bound] = interval;
 
-            std::transform(lower_bound.cbegin(), lower_bound.cend(), final_lower_bound.cbegin(), final_lower_bound.begin(), [](const T& a, const T& b) -> T { return std::max(a, b); });
-            std::transform(upper_bound.cbegin(), upper_bound.cend(), final_upper_bound.cbegin(), final_upper_bound.begin(), [](const T& a, const T& b) -> T { return std::min(a, b); });
+            std::transform(lower_bound.cbegin(), lower_bound.cend(), final_lb.cbegin(), final_lb.begin(), [](const T& a, const T& b) -> T { return std::max(a, b); });
+            std::transform(upper_bound.cbegin(), upper_bound.cend(), final_ub.cbegin(), final_ub.begin(), [](const T& a, const T& b) -> T { return std::min(a, b); });
         });
 
-        // does any dimension has an invalid overlap?
-        const bool invalid_overlap = std::ranges::any_of(std::views::iota(static_cast<std::size_t>(0), final_lower_bound.size()), [&](const std::size_t index) -> bool {
-            return final_lower_bound[index] > final_upper_bound[index];
-        });
+        // create result object
+        const auto& result = std::make_tuple(final_lb, final_ub);
 
-        if (invalid_overlap)
-          throw std::runtime_error("invalid overlap");
+        // verify resulting range
+        if (!valid_range<T>(result))
+            throw std::runtime_error("operation resulted in an invalid range!");
 
-        // Return the max start and min end as the overlapping period
-        return std::make_tuple(final_lower_bound, final_upper_bound);
+        return result;
     }
 
     /**
@@ -81,7 +183,7 @@ namespace mz::ftci::utils::range {
      * @param data
      */
     template <typename T> requires std::is_arithmetic_v<T>
-    inline std::tuple<std::vector<T>, std::vector<T>> whole_span(const torch::Tensor& data) {
+    inline std::tuple<std::vector<T>, std::vector<T>> full_span(const torch::Tensor& data) {
         const std::vector<T> shape = data.sizes().vec();
 
         // verify tensor shape

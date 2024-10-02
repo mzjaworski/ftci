@@ -39,7 +39,7 @@ void mz::ftci::instruction::MOVIN::adjust_input_range(std::shared_ptr<mz::ftci::
     switch(input_shape.size()) {
         default: {
             // drop first dimension
-            ps->_gpr[destination].set_range(mz::ftci::utils::range::squish_front(ps->_ir[source].get_range()));
+            ps->_gpr[destination].set_range(mz::ftci::utils::range::squish_front<int64_t>(ps->_ir[source].get_range()));
             break;
         }
         case 1: {

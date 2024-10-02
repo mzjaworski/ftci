@@ -1,0 +1,72 @@
+#include "../../include/ftci/storage/index_range.hpp"
+#include "../../include/ftci/utils/range.hpp"
+
+template <typename T> requires std::is_arithmetic_v<T>
+std::string serialize(const std::vector<T>& vec) {
+    std::string result = "[";
+
+    for (size_t i = 0; i < vec.size(); ++i) {
+        result += std::to_string(vec[i]); // not very efficient
+
+        if (i < vec.size() - 1) {
+            result += ", ";
+        }
+    }
+
+    result += "]";
+    return result;
+}
+
+mz::ftci::storage::index_range::index_range(const std::tuple<std::vector<int64_t>, std::vector<int64_t>>& data): lower_bound(std::get<0>(data)), upper_bound(std::get<1>(data)) {}
+
+mz::ftci::storage::index_range::index_range(const torch::Tensor& data): index_range(mz::ftci::utils::range::full_span<int64_t>(data)) {}
+
+mz::ftci::storage::index_range::index_range(const std::initializer_list<int64_t>& lower_bound, const std::initializer_list<int64_t>& upper_bound): lower_bound(lower_bound), upper_bound(upper_bound) {}
+
+void mz::ftci::storage::index_range::dump() const {
+    std::cout << "{" << serialize(lower_bound) << ", " << serialize(upper_bound) << "}" << std::endl;
+}
+
+const std::vector<int64_t>& mz::ftci::storage::index_range::lb() {
+    return lower_bound;
+}
+
+const std::vector<int64_t>& mz::ftci::storage::index_range::ub() {
+    return upper_bound;
+}
+
+mz::ftci::storage::index_range::operator std::tuple<std::vector<int64_t>, std::vector<int64_t>>() const {
+    return std::make_tuple(lower_bound, upper_bound);
+}
+
+mz::ftci::storage::index_range mz::ftci::storage::index_range::operator+(const mz::ftci::storage::index_range& other) const {
+    return operator+(static_cast<const std::tuple<std::vector<int64_t>, std::vector<int64_t>>>(other));
+}
+
+mz::ftci::storage::index_range mz::ftci::storage::index_range::operator+(const std::tuple<std::vector<int64_t>, std::vector<int64_t>>& other) const {
+    return mz::ftci::utils::range::add<int64_t>(static_cast<const std::tuple<std::vector<int64_t>, std::vector<int64_t>>>(*this), other);
+}
+
+mz::ftci::storage::index_range mz::ftci::storage::index_range::operator-(const mz::ftci::storage::index_range& other) const {
+    return operator-(static_cast<const std::tuple<std::vector<int64_t>, std::vector<int64_t>>>(other));
+}
+
+mz::ftci::storage::index_range mz::ftci::storage::index_range::operator-(const std::tuple<std::vector<int64_t>, std::vector<int64_t>>& other) const {
+    return mz::ftci::utils::range::substract<int64_t>(static_cast<const std::tuple<std::vector<int64_t>, std::vector<int64_t>>>(*this), other);
+}
+
+bool mz::ftci::storage::index_range::operator==(const mz::ftci::storage::index_range& other) const {
+    return operator==(static_cast<const std::tuple<std::vector<int64_t>, std::vector<int64_t>>>(other));
+}
+
+bool mz::ftci::storage::index_range::operator==(const std::tuple<std::vector<int64_t>, std::vector<int64_t>>& other) const {
+    return mz::ftci::utils::range::equal<int64_t>(static_cast<const std::tuple<std::vector<int64_t>, std::vector<int64_t>>>(*this), other);
+}
+
+bool mz::ftci::storage::index_range::operator!=(const mz::ftci::storage::index_range& other) const {
+    return !operator==(other);
+}
+
+bool mz::ftci::storage::index_range::operator!=(const std::tuple<std::vector<int64_t>, std::vector<int64_t>>& other) const {
+    return !operator==(other);
+}

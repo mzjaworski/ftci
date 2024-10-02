@@ -1,27 +1,13 @@
 #include "../../include/ftci/storage/memory_register.hpp"
 #include "../../include/ftci/utils/range.hpp"
 
-template <typename T> requires std::is_arithmetic_v<T>
-std::string serialize(const std::vector<T>& vec) {
-	std::string result = "{";
 
-	for (size_t i = 0; i < vec.size(); ++i) {
-		result += std::to_string(vec[i]); // not very efficient
 
-		if (i < vec.size() - 1) {
-			result += ", ";
-		}
-	}
-
-	result += "}";
-	return result;
-}
-
-mz::ftci::storage::memory_register::memory_register(const torch::Tensor& memory, const std::string& name): memory(memory), name(name), input_range(mz::ftci::utils::range::whole_span<int64_t>(memory)) {}
+mz::ftci::storage::memory_register::memory_register(const torch::Tensor& memory, const std::string& name): memory(memory), name(name), input_range(mz::ftci::utils::range::full_span<int64_t>(memory)) {}
 
 void mz::ftci::storage::memory_register::dump() const {
 	std::cout << std::format("# ------------------ {} ------------------ #", this->name) << std::endl;
-	std::cout << "RANGE: [" << serialize(std::get<0>(input_range)) << ", " << serialize(std::get<1>(input_range)) << "]" << std::endl;
+	std::cout << "RANGE: "; this->input_range.dump();
 	std::cout << "DATA: " << this->memory << std::endl;
 }
 
@@ -48,11 +34,11 @@ mz::ftci::storage::memory_register& mz::ftci::storage::memory_register::set_data
 	return *this;
 }
 
-const std::tuple<std::vector<int64_t>, std::vector<int64_t>>& mz::ftci::storage::memory_register::get_range() const {
+const mz::ftci::storage::index_range& mz::ftci::storage::memory_register::get_range() const {
 	return input_range;
 }
 
-mz::ftci::storage::memory_register& mz::ftci::storage::memory_register::set_range(const std::tuple<std::vector<int64_t>, std::vector<int64_t>>& data) {
+mz::ftci::storage::memory_register& mz::ftci::storage::memory_register::set_range(const mz::ftci::storage::index_range& data) {
 	input_range = data;
 	return *this;
 }

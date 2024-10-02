@@ -275,14 +275,7 @@ void test_1d_rolling_window_metric() {
             const auto destination = opcodes[0];
             const auto source = opcodes[1];
             const long int window_size = std::round(std::abs(opcodes[2]));
-
-            auto [lb, ub] = ps->_gpr[source].get_range();
-            lb[0] += (window_size - 1);
-
-            if (lb[0] > ub[0])
-                throw std::runtime_error("invalid input range");
-
-            ps->_gpr[destination].set_range(std::make_tuple(lb, ub));
+            ps->_gpr[destination].set_range(ps->_gpr[source].get_range() + mz::ftci::storage::index_range({window_size - 1}, {0}));
         }
     };
 

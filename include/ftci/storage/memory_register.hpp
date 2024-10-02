@@ -1,7 +1,7 @@
 #ifndef MEMORY_REGISTER_HPP
 #define MEMORY_REGISTER_HPP
 
-#include <torch/torch.h>
+#include "index_range.hpp"
 #include <string>
 
 namespace mz::ftci::storage {
@@ -46,13 +46,13 @@ namespace mz::ftci::storage {
             /**
              * Getter for valid data range data (indices)
              */
-            const std::tuple<std::vector<int64_t>, std::vector<int64_t>>& get_range() const;
+            const mz::ftci::storage::index_range& get_range() const;
 
             /**
              * Setter for valid data range data (indices)
              * @param data
              */
-            memory_register& set_range(const std::tuple<std::vector<int64_t>, std::vector<int64_t>>& data);
+            memory_register& set_range(const mz::ftci::storage::index_range& data);
 
         private:
             // core data
@@ -60,7 +60,7 @@ namespace mz::ftci::storage {
             std::string name;
 
             // stores valid range
-            std::tuple<std::vector<int64_t>, std::vector<int64_t>> input_range;
+            mz::ftci::storage::index_range input_range;
             // TODO add interval arithmetic related types
 
     };
