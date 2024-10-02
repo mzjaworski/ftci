@@ -7,6 +7,7 @@ namespace mz::ftci::storage {
 
     class index_range {
         public:
+            index_range(const std::vector<int64_t>& lower_bound, const std::vector<int64_t>& upper_bound);
             index_range(const std::initializer_list<int64_t>& lower_bound, const std::initializer_list<int64_t>& upper_bound);
             index_range(const std::tuple<std::vector<int64_t>, std::vector<int64_t>>& data);
             index_range(const torch::Tensor& data);

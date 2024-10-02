@@ -17,6 +17,8 @@ std::string serialize(const std::vector<T>& vec) {
     return result;
 }
 
+mz::ftci::storage::index_range::index_range(const std::vector<int64_t>& lower_bound, const std::vector<int64_t>& upper_bound): lower_bound(lower_bound), upper_bound(upper_bound) {}
+
 mz::ftci::storage::index_range::index_range(const std::tuple<std::vector<int64_t>, std::vector<int64_t>>& data): lower_bound(std::get<0>(data)), upper_bound(std::get<1>(data)) {}
 
 mz::ftci::storage::index_range::index_range(const torch::Tensor& data): index_range(mz::ftci::utils::range::full_span<int64_t>(data)) {}
