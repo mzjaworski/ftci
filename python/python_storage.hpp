@@ -1,10 +1,9 @@
 #ifndef PYTHON_STORAGE_HPP
 #define PYTHON_STORAGE_HPP
 
-#include "../include/ftci/storage/base_registers.hpp"
-#include "../include/ftci/storage/general_purpose_registers.hpp"
-#include "../include/ftci/storage/input_registers.hpp"
-#include "../include/ftci/storage/output_registers.hpp"
+#include "../include/ftci/storage/index_range.hpp"
+#include "../include/ftci/storage/memory_register.hpp"
+#include "../include/ftci/storage/register_group.hpp"
 #include "../include/ftci/storage/status_registers.hpp"
 
 #include <pybind11/pybind11.h>
@@ -15,38 +14,49 @@ namespace mz::ftci::python {
     void init_storage(pybind11::module& m) {
         auto m_storage = m.def_submodule("storage");
 
-        // base register
-        py::class_<mz::ftci::storage::base_registers>(m_storage, "base_registers")
-            .def("__getitem__", [](mz::ftci::storage::base_registers& self, const size_t index) -> torch::Tensor {
+        py::class_<mz::ftci::storage::index_range>(m_storage, "index_range")
+            .def(py::init<std::vector<int64_t>, std::vector<int64_t>>(), py::arg("lower_bound"), py::arg("upper_bound"))
+            .def(py::init<std::tuple<std::vector<int64_t>, std::vector<int64_t>>>(), py::arg("data"))
+            .def(py::init<torch::Tensor>(), py::arg("data"))
+            .def("dump", &mz::ftci::storage::index_range::dump)
+            .def("data", &mz::ftci::storage::index_range::operator std::tuple<std::vector<int64_t>, std::vector<int64_t>>)
+            .def("__add__", [](mz::ftci::storage::index_range& self, const mz::ftci::storage::index_range& other) -> mz::ftci::storage::index_range { return self + other; })
+            .def("__sub__", [](mz::ftci::storage::index_range& self, const mz::ftci::storage::index_range& other) -> mz::ftci::storage::index_range { return self - other; })
+            .def("__eq__", [](mz::ftci::storage::index_range& self, const mz::ftci::storage::index_range& other) -> bool { return self == other; })
+            .def("__ne__", [](mz::ftci::storage::index_range& self, const mz::ftci::storage::index_range& other) -> bool { return self != other; });
+
+        py::class_<mz::ftci::storage::memory_register>(m_storage, "memory_register")
+            .def(py::init<torch::Tensor, std::string>(), py::arg("memory"), py::arg("name"))
+            .def("dump", &mz::ftci::storage::memory_register::dump)
+            // for now we do not expose operator= in python
+            .def("data", &mz::ftci::storage::memory_register::operator torch::Tensor)
+            .def("get_data", &mz::ftci::storage::memory_register::get_data)
+            .def("set_data", &mz::ftci::storage::memory_register::set_data)
+            .def("get_range", &mz::ftci::storage::memory_register::get_range)
+            .def("set_range", &mz::ftci::storage::memory_register::set_range);
+
+        py::class_<mz::ftci::storage::register_group>(m_storage, "register_group")
+            .def(py::init<size_t, std::function<mz::ftci::storage::memory_register()>>(), py::arg(" number_of_registers"), py::arg("factory_function"))
+            .def("__getitem__", [](mz::ftci::storage::register_group& self, const size_t index) -> torch::Tensor {
                 return self[index];
             }, py::return_value_policy::reference_internal)
-            .def("__getitem__", [](mz::ftci::storage::base_registers& self, const double index) -> torch::Tensor {
+            .def("__getitem__", [](mz::ftci::storage::register_group& self, const double index) -> torch::Tensor {
                 return self[index];
             }, py::return_value_policy::reference_internal)
-            .def("__getitem__", [](mz::ftci::storage::base_registers& self, const float index) -> torch::Tensor {
+            .def("__getitem__", [](mz::ftci::storage::register_group& self, const float index) -> torch::Tensor {
                 return self[index];
             }, py::return_value_policy::reference_internal)
-            .def("__setitem__", [](mz::ftci::storage::base_registers& self, const size_t index, const torch::Tensor& data) -> void {
+            .def("__setitem__", [](mz::ftci::storage::register_group& self, const size_t index, const torch::Tensor& data) -> void {
                 self[index] = data;
             }, py::return_value_policy::reference_internal)
-            .def("__setitem__", [](mz::ftci::storage::base_registers& self, const double index, const torch::Tensor& data) -> void {
+            .def("__setitem__", [](mz::ftci::storage::register_group& self, const double index, const torch::Tensor& data) -> void {
                 self[index] = data;
             }, py::return_value_policy::reference_internal)
-            .def("__setitem__", [](mz::ftci::storage::base_registers& self, const float index, const torch::Tensor& data) -> void {
+            .def("__setitem__", [](mz::ftci::storage::register_group& self, const float index, const torch::Tensor& data) -> void {
                 self[index] = data;
             }, py::return_value_policy::reference_internal)
-            .def("get_all", &mz::ftci::storage::base_registers::get_all, py::return_value_policy::reference_internal)
-            .def("dump", &mz::ftci::storage::base_registers::dump);
-
-        // derived registers
-        py::class_<mz::ftci::storage::general_purpose_registers, mz::ftci::storage::base_registers>(m_storage, "general_purpose_registers")
-            .def(py::init<const int32_t, const torch::Tensor&>(), py::arg("count"), py::arg("data"));
-
-        py::class_<mz::ftci::storage::input_registers, mz::ftci::storage::base_registers>(m_storage, "input_registers")
-            .def(py::init<const int32_t, const torch::Tensor&>(), py::arg("count"), py::arg("data"));
-
-        py::class_<mz::ftci::storage::output_registers, mz::ftci::storage::base_registers>(m_storage, "output_registers")
-            .def(py::init<const int32_t, const torch::Tensor&>(), py::arg("count"), py::arg("data"));
+            .def("get_all", &mz::ftci::storage::register_group::get_all, py::return_value_policy::reference_internal)
+            .def("dump", &mz::ftci::storage::register_group::dump);
 
         // flags
         py::class_<mz::ftci::storage::status_registers>(m_storage, "status_registers")
