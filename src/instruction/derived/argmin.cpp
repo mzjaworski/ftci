@@ -3,7 +3,9 @@
 void mz::ftci::instruction::ARGMIN::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const auto destination = opcodes[0];
     const auto source = opcodes[1];
-    ps->_gpr[destination] = torch::ones_like(ps->_gpr[source]) * torch::argmin(ps->_gpr[source]);
+
+    const auto& valid_range = ps->_gpr[source].get_range();
+    ps->_gpr[destination].set_data(ones_like(ps->_gpr[source].get_data(valid_range)) * torch::argmin(ps->_gpr[source].get_data(valid_range)), valid_range);
 }
 
 void mz::ftci::instruction::ARGMIN::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {

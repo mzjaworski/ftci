@@ -16,7 +16,7 @@ namespace mz::ftci::instruction {
         public:
             using instruction::instruction;
 
-            void safe_execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::vector<float>& opcodes) override {
+            void safe_execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override {
                 PYBIND11_OVERRIDE(
                     void,
                     mz::ftci::instruction::instruction,
@@ -25,11 +25,29 @@ namespace mz::ftci::instruction {
                 );
             }
 
-            void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::vector<float>& opcodes) override {
+            void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override {
                 PYBIND11_OVERRIDE(
                     void,
                     mz::ftci::instruction::instruction,
                     execute,
+                    ps, opcodes
+                );
+            }
+
+            void update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override {
+                PYBIND11_OVERRIDE(
+                    void,
+                    mz::ftci::instruction::instruction,
+                    update_index_range,
+                    ps, opcodes
+                );
+            }
+
+            void update_codomain(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override {
+                PYBIND11_OVERRIDE(
+                    void,
+                    mz::ftci::instruction::instruction,
+                    update_codomain,
                     ps, opcodes
                 );
             }
@@ -48,87 +66,107 @@ namespace mz::ftci::python {
         py::class_<mz::ftci::instruction::instruction, mz::ftci::instruction::py_instruction, std::shared_ptr<mz::ftci::instruction::instruction>>(m_instruction, "instruction")
             .def(py::init<const size_t>(), py::arg("opcode_budget") = 3)
             .def("safe_execute", &mz::ftci::instruction::instruction::safe_execute)
-            .def("opcode_cost", &mz::ftci::instruction::instruction::opcode_cost)
-            .def("execute", &mz::ftci::instruction::instruction::execute);
+            .def("opcode_budget", &mz::ftci::instruction::instruction::opcode_budget)
+            .def("execute", &mz::ftci::instruction::instruction::execute)
+            .def("update_index_range", &mz::ftci::instruction::instruction::execute)
+            .def("update_codomain", &mz::ftci::instruction::instruction::execute);
 
         py::class_<mz::ftci::instruction::control_flow_instruction, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::control_flow_instruction>>(m_instruction, "control_flow_instruction")
             .def(py::init<const size_t>(), py::arg("opcode_budget") = 3)
             .def("safe_execute", &mz::ftci::instruction::control_flow_instruction::safe_execute)
-            .def("opcode_cost", &mz::ftci::instruction::control_flow_instruction::opcode_cost)
+            .def("opcode_budget", &mz::ftci::instruction::control_flow_instruction::opcode_budget)
             .def("execute", &mz::ftci::instruction::control_flow_instruction::execute);
 
         // arithmetic instruction
         py::class_<mz::ftci::instruction::ABS, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::ABS>>(m_instruction, "ABS")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::ABS::execute);
+            .def("execute", &mz::ftci::instruction::ABS::execute)
+            .def("update_index_range", &mz::ftci::instruction::ABS::execute);
 
         py::class_<mz::ftci::instruction::ADD, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::ADD>>(m_instruction, "ADD")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::ADD::execute);
+            .def("execute", &mz::ftci::instruction::ADD::execute)
+            .def("update_index_range", &mz::ftci::instruction::ADD::execute);
 
         py::class_<mz::ftci::instruction::BISYMINV, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::BISYMINV>>(m_instruction, "BISYMINV")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::BISYMINV::execute);
+            .def("execute", &mz::ftci::instruction::BISYMINV::execute)
+            .def("update_index_range", &mz::ftci::instruction::BISYMINV::execute);
 
         py::class_<mz::ftci::instruction::BISYMLOG, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::BISYMLOG>>(m_instruction, "BISYMLOG")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::BISYMLOG::execute);
+            .def("execute", &mz::ftci::instruction::BISYMLOG::execute)
+            .def("update_index_range", &mz::ftci::instruction::BISYMLOG::execute);
 
         py::class_<mz::ftci::instruction::DIV, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DIV>>(m_instruction, "DIV")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::DIV::execute);
+            .def("execute", &mz::ftci::instruction::DIV::execute)
+            .def("update_index_range", &mz::ftci::instruction::DIV::execute);
 
         py::class_<mz::ftci::instruction::EXP, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::EXP>>(m_instruction, "EXP")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::EXP::execute);
+            .def("execute", &mz::ftci::instruction::EXP::execute)
+            .def("update_index_range", &mz::ftci::instruction::EXP::execute);
 
         py::class_<mz::ftci::instruction::EXP2, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::EXP2>>(m_instruction, "EXP2")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::EXP2::execute);
+            .def("execute", &mz::ftci::instruction::EXP2::execute)
+            .def("update_index_range", &mz::ftci::instruction::EXP2::execute);
 
         py::class_<mz::ftci::instruction::LOG, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::LOG>>(m_instruction, "LOG")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::LOG::execute);
+            .def("execute", &mz::ftci::instruction::LOG::execute)
+            .def("update_index_range", &mz::ftci::instruction::LOG::execute);
 
         py::class_<mz::ftci::instruction::LOG1P, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::LOG1P>>(m_instruction, "LOG1P")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::LOG1P::execute);
+            .def("execute", &mz::ftci::instruction::LOG1P::execute)
+            .def("update_index_range", &mz::ftci::instruction::LOG1P::execute);
 
         py::class_<mz::ftci::instruction::LOG2, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::LOG2>>(m_instruction, "LOG2")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::LOG2::execute);
+            .def("execute", &mz::ftci::instruction::LOG2::execute)
+            .def("update_index_range", &mz::ftci::instruction::LOG2::execute);
 
         py::class_<mz::ftci::instruction::LOG10, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::LOG10>>(m_instruction, "LOG10")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::LOG10::execute);
+            .def("execute", &mz::ftci::instruction::LOG10::execute)
+            .def("update_index_range", &mz::ftci::instruction::LOG10::execute);
 
         py::class_<mz::ftci::instruction::MOD, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::MOD>>(m_instruction, "MOD")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::MOD::execute);
+            .def("execute", &mz::ftci::instruction::MOD::execute)
+            .def("update_index_range", &mz::ftci::instruction::MOD::execute);
 
         py::class_<mz::ftci::instruction::MUL, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::MUL>>(m_instruction, "MUL")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::MUL::execute);
+            .def("execute", &mz::ftci::instruction::MUL::execute)
+            .def("update_index_range", &mz::ftci::instruction::MUL::execute);
 
         py::class_<mz::ftci::instruction::MULINV, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::MULINV>>(m_instruction, "MULINV")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::MULINV::execute);
+            .def("execute", &mz::ftci::instruction::MULINV::execute)
+            .def("update_index_range", &mz::ftci::instruction::MULINV::execute);
 
         py::class_<mz::ftci::instruction::NEG, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::NEG>>(m_instruction, "NEG")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::NEG::execute);
+            .def("execute", &mz::ftci::instruction::NEG::execute)
+            .def("update_index_range", &mz::ftci::instruction::NEG::execute);
 
         py::class_<mz::ftci::instruction::POW, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::POW>>(m_instruction, "POW")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::POW::execute);
+            .def("execute", &mz::ftci::instruction::POW::execute)
+            .def("update_index_range", &mz::ftci::instruction::POW::execute);
 
         py::class_<mz::ftci::instruction::SQRT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::SQRT>>(m_instruction, "SQRT")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::SQRT::execute);
+            .def("execute", &mz::ftci::instruction::SQRT::execute)
+            .def("update_index_range", &mz::ftci::instruction::SQRT::execute);
 
         py::class_<mz::ftci::instruction::SUB, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::SUB>>(m_instruction, "SUB")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::SUB::execute);
+            .def("execute", &mz::ftci::instruction::SUB::execute)
+            .def("update_index_range", &mz::ftci::instruction::SUB::execute);
 
         // branching instructions
         py::class_<mz::ftci::instruction::JNE, mz::ftci::instruction::control_flow_instruction, std::shared_ptr<mz::ftci::instruction::JNE>>(m_instruction, "JNE")
@@ -183,19 +221,23 @@ namespace mz::ftci::python {
         // core
         py::class_<mz::ftci::instruction::MOVIN, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::MOVIN>>(m_instruction, "MOVIN")
             .def(py::init<const size_t>(), py::arg("opcode_budget") = 3)
-            .def("execute", &mz::ftci::instruction::MOVIN::execute);
+            .def("execute", &mz::ftci::instruction::MOVIN::execute)
+            .def("update_index_range", &mz::ftci::instruction::MOVIN::execute);
 
         py::class_<mz::ftci::instruction::MOVOUT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::MOVOUT>>(m_instruction, "MOVOUT")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::MOVOUT::execute);
+            .def("execute", &mz::ftci::instruction::MOVOUT::execute)
+            .def("update_index_range", &mz::ftci::instruction::MOVOUT::execute);
 
         py::class_<mz::ftci::instruction::MOVGP, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::MOVGP>>(m_instruction, "MOVGP")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::MOVGP::execute);
+            .def("execute", &mz::ftci::instruction::MOVGP::execute)
+            .def("update_index_range", &mz::ftci::instruction::MOVGP::execute);
 
         py::class_<mz::ftci::instruction::MOVCNS, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::MOVCNS>>(m_instruction, "MOVCNS")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::MOVCNS::execute);
+            .def("execute", &mz::ftci::instruction::MOVCNS::execute)
+            .def("update_index_range", &mz::ftci::instruction::MOVCNS::execute);
 
         py::class_<mz::ftci::instruction::NOOP, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::NOOP>>(m_instruction, "NOOP")
             .def(py::init<>())
@@ -208,70 +250,86 @@ namespace mz::ftci::python {
         // logic instructions
         py::class_<mz::ftci::instruction::LXOR, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::LXOR>>(m_instruction, "LXOR")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::LXOR::execute);
+            .def("execute", &mz::ftci::instruction::LXOR::execute)
+            .def("update_index_range", &mz::ftci::instruction::LXOR::execute);
 
         py::class_<mz::ftci::instruction::BXOR, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::BXOR>>(m_instruction, "BXOR")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::BXOR::execute);
+            .def("execute", &mz::ftci::instruction::BXOR::execute)
+            .def("update_index_range", &mz::ftci::instruction::BXOR::execute);
 
         // statistic instructions
         py::class_<mz::ftci::instruction::MEAN, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::MEAN>>(m_instruction, "MEAN")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::MEAN::execute);
+            .def("execute", &mz::ftci::instruction::MEAN::execute)
+            .def("update_index_range", &mz::ftci::instruction::MEAN::execute);
 
         py::class_<mz::ftci::instruction::MEDIAN, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::MEDIAN>>(m_instruction, "MEDIAN")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::MEDIAN::execute);
+            .def("execute", &mz::ftci::instruction::MEDIAN::execute)
+            .def("update_index_range", &mz::ftci::instruction::MEDIAN::execute);
 
         py::class_<mz::ftci::instruction::STD, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::STD>>(m_instruction, "STD")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::STD::execute);
+            .def("execute", &mz::ftci::instruction::STD::execute)
+            .def("update_index_range", &mz::ftci::instruction::STD::execute);
 
         py::class_<mz::ftci::instruction::VAR, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::VAR>>(m_instruction, "VAR")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::VAR::execute);
+            .def("execute", &mz::ftci::instruction::VAR::execute)
+            .def("update_index_range", &mz::ftci::instruction::VAR::execute);
 
         // trigonometric instructions
         py::class_<mz::ftci::instruction::COS, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::COS>>(m_instruction, "COS")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::COS::execute);
+            .def("execute", &mz::ftci::instruction::COS::execute)
+            .def("update_index_range", &mz::ftci::instruction::COS::execute);
 
         py::class_<mz::ftci::instruction::COSH, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::COSH>>(m_instruction, "COSH")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::COSH::execute);
+            .def("execute", &mz::ftci::instruction::COSH::execute)
+            .def("update_index_range", &mz::ftci::instruction::COSH::execute);
 
         py::class_<mz::ftci::instruction::SIN, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::SIN>>(m_instruction, "SIN")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::SIN::execute);
+            .def("execute", &mz::ftci::instruction::SIN::execute)
+            .def("update_index_range", &mz::ftci::instruction::SIN::execute);
 
         py::class_<mz::ftci::instruction::SINH, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::SINH>>(m_instruction, "SINH")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::SINH::execute);
+            .def("execute", &mz::ftci::instruction::SINH::execute)
+            .def("update_index_range", &mz::ftci::instruction::SINH::execute);
 
         py::class_<mz::ftci::instruction::TAN, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::TAN>>(m_instruction, "TAN")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::TAN::execute);
+            .def("execute", &mz::ftci::instruction::TAN::execute)
+            .def("update_index_range", &mz::ftci::instruction::TAN::execute);
 
         py::class_<mz::ftci::instruction::TANH, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::TANH>>(m_instruction, "TANH")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::TANH::execute);
+            .def("execute", &mz::ftci::instruction::TANH::execute)
+            .def("update_index_range", &mz::ftci::instruction::TANH::execute);
 
         // remaining instructions
         py::class_<mz::ftci::instruction::ARGMAX, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::ARGMAX>>(m_instruction, "ARGMAX")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::ARGMAX::execute);
+            .def("execute", &mz::ftci::instruction::ARGMAX::execute)
+            .def("update_index_range", &mz::ftci::instruction::ARGMAX::execute);
 
         py::class_<mz::ftci::instruction::ARGMIN, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::ARGMIN>>(m_instruction, "ARGMIN")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::ARGMIN::execute);
+            .def("execute", &mz::ftci::instruction::ARGMIN::execute)
+            .def("update_index_range", &mz::ftci::instruction::ARGMIN::execute);
 
         py::class_<mz::ftci::instruction::MAX, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::MAX>>(m_instruction, "MAX")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::MAX::execute);
+            .def("execute", &mz::ftci::instruction::MAX::execute)
+            .def("update_index_range", &mz::ftci::instruction::MAX::execute);
 
         py::class_<mz::ftci::instruction::MIN, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::MIN>>(m_instruction, "MIN")
             .def(py::init<>())
-            .def("execute", &mz::ftci::instruction::MIN::execute);
+            .def("execute", &mz::ftci::instruction::MIN::execute)
+            .def("update_index_range", &mz::ftci::instruction::MIN::execute);
 
     }
 
