@@ -84,15 +84,15 @@ def test_custom_instruction():
         def __init__(self):
             py_ftci.instruction.instruction.__init__(self)
 
-        def execute(self, ps, opcodes):
-            destination = opcodes[int(ps.pc)]
-            ps.pc += 1
+        def execute(self, ps, opcodes): # runs 2nd
+            destination = opcodes[0]
+            source = opcodes[1]
+            ps._gpr[destination].set_data(1.0 / ps._gpr[source].get_data())
 
-            source = opcodes[int(ps.pc)]
-            ps.pc += 1
-
-            print(destination, source, ps._gpr[destination])
-            ps._gpr[destination] = 1.0 / ps._gpr[source]
+        def update_index_range(self, ps, opcodes): # runs 1st
+            destination = opcodes[0]
+            source = opcodes[1]
+            ps._gpr[destination].set_range(ps._gpr[source].get_range())
 
     ctx = py_ftci.interpreter.context(1, 1, 8)
     ctx.add_instruction(py_ftci.instruction.NOOP())        \
