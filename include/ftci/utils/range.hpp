@@ -237,9 +237,9 @@ namespace mz::ftci::utils::range {
 
         // create vectors to store data
         std::vector<T> lower_bound(shape.size(), 0);
-        std::vector<T> upper_bound;
+        std::vector<T> upper_bound; upper_bound.reserve(shape.size());
 
-        // populate end vector
+        // populate upper_bound
         for (const auto& dim_size: shape) {
             upper_bound.push_back(dim_size - 1);
         }
@@ -261,7 +261,7 @@ namespace mz::ftci::utils::range {
 
         // generate slices
         std::ranges::for_each(std::views::iota(static_cast<std::size_t>(0), lower_bound.size()), [&](const auto& index) -> void {
-            slices.push_back(torch::indexing::Slice(lower_bound[index], upper_bound[index] + 1));
+            slices.push_back(torch::indexing::Slice(lower_bound[index], upper_bound[index] + 1)); // apparently TensorIndex does not like being constructed in place
         });
 
         return slices;
