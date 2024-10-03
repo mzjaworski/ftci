@@ -49,7 +49,7 @@ const mz::ftci::storage::index_range& mz::ftci::storage::memory_register::get_ra
 	return input_range;
 }
 
-mz::ftci::storage::memory_register& mz::ftci::storage::memory_register::set_range(const mz::ftci::storage::index_range& data) {
-	input_range = data;
+mz::ftci::storage::memory_register& mz::ftci::storage::memory_register::set_range(const mz::ftci::storage::index_range& range) {
+	input_range = range;
 	return *this;
 }

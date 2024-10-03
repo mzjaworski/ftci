@@ -52,7 +52,7 @@ namespace mz::ftci::storage {
              * Setter for valid data range data (indices)
              * @param data
              */
-            memory_register& set_range(const mz::ftci::storage::index_range& data);
+            memory_register& set_range(const mz::ftci::storage::index_range& range);
 
         private:
             // core data

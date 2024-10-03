@@ -30,10 +30,10 @@ namespace mz::ftci::python {
             .def("dump", &mz::ftci::storage::memory_register::dump)
             // for now we do not expose operator= in python
             .def("data", &mz::ftci::storage::memory_register::operator torch::Tensor)
-            .def("get_data", &mz::ftci::storage::memory_register::get_data)
-            .def("set_data", &mz::ftci::storage::memory_register::set_data)
+            .def("get_data", &mz::ftci::storage::memory_register::get_data, py::arg("range") = std::optional<mz::ftci::storage::index_range>{})
+            .def("set_data", &mz::ftci::storage::memory_register::set_data, py::arg("data"), py::arg("range") = std::optional<mz::ftci::storage::index_range>{})
             .def("get_range", &mz::ftci::storage::memory_register::get_range)
-            .def("set_range", &mz::ftci::storage::memory_register::set_range);
+            .def("set_range", &mz::ftci::storage::memory_register::set_range, py::arg("range"));
 
         py::class_<mz::ftci::storage::register_group>(m_storage, "register_group")
             .def(py::init<size_t, std::function<mz::ftci::storage::memory_register()>>(), py::arg(" number_of_registers"), py::arg("factory_function"))
