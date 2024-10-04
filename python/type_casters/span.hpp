@@ -24,7 +24,7 @@ namespace detail {                                                              
       return false;                                                                      \
     }                                                                                    \
                                                                                          \
-    static handle cast(const Span& data, return_value_policy policy, handle parent) {    \
+    static handle cast(const Span& data, return_value_policy, handle) {                  \
       return py::array_t<float>({data.size()}, {sizeof(T)}, data.data()).release();      \
     }                                                                                    \
   };                                                                                     \
