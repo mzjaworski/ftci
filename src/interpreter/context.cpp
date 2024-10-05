@@ -8,7 +8,7 @@ mz::ftci::interpreter::context& mz::ftci::interpreter::context::add_instruction(
     return *this;
 }
 
-std::shared_ptr<mz::ftci::interpreter::program_state> mz::ftci::interpreter::context::interpret(const std::vector<float>& opcodes, const torch::Tensor& data) const {
+std::shared_ptr<mz::ftci::interpreter::program_state> mz::ftci::interpreter::context::interpret(const std::vector<float>& opcodes, const torch::Tensor& input, const std::optional<torch::Tensor>& data) const {
     // fetch all registered instructions
     const auto& instructions = is.supported_instructions();
 
@@ -26,13 +26,13 @@ std::shared_ptr<mz::ftci::interpreter::program_state> mz::ftci::interpreter::con
         throw std::invalid_argument("widest instruction has invalid size of 0");
 
     // define factory functions
-    const auto& clone_factory = [data, counter = 0]() mutable -> mz::ftci::storage::memory_register {
-        return {data.clone(), std::format("IR[{}]", counter++)};
+    const auto& ir_factory = [input, counter = 0]() mutable -> mz::ftci::storage::memory_register {
+        return {input.clone(), std::format("IR[{}]", counter++)};
     };
 
-    const auto& n_minus_1_dim_factory = [&data](const std::string& name) -> auto {
-        const c10::Device device = data.device();
-        const auto input_size = data.sizes();
+    const auto& or_gpr_factory = [&input](const std::string& name) -> auto {
+        const c10::Device device = input.device();
+        const auto input_size = input.sizes();
 
         // input must be at least 1D
         if (input_size == 0)
@@ -50,11 +50,16 @@ std::shared_ptr<mz::ftci::interpreter::program_state> mz::ftci::interpreter::con
         };
     };
 
+    const auto& dst_factory = [&data, & input]() -> mz::ftci::storage::memory_register {
+        return {data.value_or(torch::zeros({0}).to(input.device())), "DT"};
+    };
+
     // initialize program state
     auto ps = std::make_shared<program_state>(
-        mz::ftci::storage::register_group(ir_count, clone_factory),
-        mz::ftci::storage::register_group(or_count, n_minus_1_dim_factory("OR")),
-        mz::ftci::storage::register_group(gpr_count, n_minus_1_dim_factory("GPR")),
+        mz::ftci::storage::register_group(ir_count, ir_factory),
+        mz::ftci::storage::register_group(or_count, or_gpr_factory("OR")),
+        mz::ftci::storage::register_group(gpr_count, or_gpr_factory("GPR")),
+        dst_factory(),
         mz::ftci::storage::status_registers(),
         0, 0
     );

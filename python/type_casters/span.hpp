@@ -17,15 +17,19 @@ namespace detail {                                                              
    public:                                                                               \
     using ValueType = std::remove_const_t<T>;                                            \
     using Span = std::span<T>;                                                           \
-    PYBIND11_TYPE_CASTER(Span, _("Span<" #T ">"));                                       \
+    PYBIND11_TYPE_CASTER(Span, _("std::span<" #T ">"));                                  \
                                                                                          \
     public:                                                                              \
-    bool load(handle src, bool) {                                                        \
-      return false;                                                                      \
+    bool load(handle, bool) {                                                            \
+      throw std::logic_error("no valid cast to std::span<" #T "> detected!");            \
     }                                                                                    \
                                                                                          \
     static handle cast(const Span& data, return_value_policy, handle) {                  \
-      return py::array_t<float>({data.size()}, {sizeof(T)}, data.data()).release();      \
+      if constexpr (std::is_arithmetic_v<T>) {                                           \
+        return py::array_t<T>({data.size()}, {sizeof(T)}, data.data()).release();        \
+      } else {                                                                           \
+        throw std::logic_error("no valid cast from std::span<" #T "> detected!");        \
+      }                                                                                  \
     }                                                                                    \
   };                                                                                     \
 }                                                                                        \

@@ -18,7 +18,7 @@ namespace mz::ftci::interpreter {
             /**
             * Interprets passed vector of opcodes as a program operating on supplied input tensor
             */
-            std::shared_ptr<mz::ftci::interpreter::program_state> interpret(const std::vector<float>& opcodes, const torch::Tensor& data) const;
+            std::shared_ptr<mz::ftci::interpreter::program_state> interpret(const std::vector<float>& opcodes, const torch::Tensor& input, const std::optional<torch::Tensor>& data = {}) const;
 
         private:
             instruction_set is;

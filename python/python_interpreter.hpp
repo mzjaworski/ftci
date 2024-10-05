@@ -34,14 +34,15 @@ namespace mz::ftci::python {
             .def_readwrite("_ir", &mz::ftci::interpreter::program_state::_ir)
             .def_readwrite("_or", &mz::ftci::interpreter::program_state::_or)
             .def_readwrite("_gpr", &mz::ftci::interpreter::program_state::_gpr)
+            .def_readwrite("_dst", &mz::ftci::interpreter::program_state::_dst)
             .def_readwrite("sr", &mz::ftci::interpreter::program_state::sr)
             .def_readwrite("pc", &mz::ftci::interpreter::program_state::pc)
             .def_readwrite("ic", &mz::ftci::interpreter::program_state::ic);
 
         py::class_<mz::ftci::interpreter::context, std::shared_ptr<mz::ftci::interpreter::context>>(m_interpreter, "context")
             .def(py::init<const int32_t, const int32_t, const int32_t>(), py::arg("ir_count") = 1, py::arg("or_count") = 1, py::arg("gpr_count") = 8)
-            .def("add_instruction", &mz::ftci::interpreter::context::add_instruction)
-            .def("interpret", &mz::ftci::interpreter::context::interpret);
+            .def("add_instruction", &mz::ftci::interpreter::context::add_instruction, py::arg("instruction"))
+            .def("interpret", &mz::ftci::interpreter::context::interpret, py::arg("opcodes"), py::arg("input"), py::arg("data") = std::optional<torch::Tensor>{});
 
     }
 

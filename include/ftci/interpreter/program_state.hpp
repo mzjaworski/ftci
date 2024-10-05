@@ -8,9 +8,10 @@
 namespace mz::ftci::interpreter {
 
     struct program_state {
-        mz::ftci::storage::register_group _ir;
-        mz::ftci::storage::register_group _or;
-        mz::ftci::storage::register_group _gpr;
+        mz::ftci::storage::register_group _ir; // input registers
+        mz::ftci::storage::register_group _or; // output registers
+        mz::ftci::storage::register_group _gpr; // general purpose registers
+        mz::ftci::storage::memory_register _dst; // data store (any useful data not related to input data)
         mz::ftci::storage::status_registers sr;
         mz::ftci::msc::counter pc;
         mz::ftci::msc::counter ic;
