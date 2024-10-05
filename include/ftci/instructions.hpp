@@ -1,7 +1,31 @@
 #ifndef INSTRUCTIONS_HPP
 #define INSTRUCTIONS_HPP
 
-// arithmetic instruction
+// activation function instructions
+#include "instruction/derived/activation/celu.hpp"
+#include "instruction/derived/activation/elu.hpp"
+#include "instruction/derived/activation/gelu.hpp"
+#include "instruction/derived/activation/hardshrink.hpp"
+#include "instruction/derived/activation/hardsigmoid.hpp"
+#include "instruction/derived/activation/hardswish.hpp"
+#include "instruction/derived/activation/hardtanh.hpp"
+#include "instruction/derived/activation/leakyrelu.hpp"
+#include "instruction/derived/activation/logsigmoid.hpp"
+#include "instruction/derived/activation/mish.hpp"
+#include "instruction/derived/activation/prelu.hpp"
+#include "instruction/derived/activation/relu.hpp"
+#include "instruction/derived/activation/relu6.hpp"
+#include "instruction/derived/activation/rrelu.hpp"
+#include "instruction/derived/activation/selu.hpp"
+#include "instruction/derived/activation/sigmoid.hpp"
+#include "instruction/derived/activation/silu.hpp"
+#include "instruction/derived/activation/softplus.hpp"
+#include "instruction/derived/activation/softshrink.hpp"
+#include "instruction/derived/activation/softsign.hpp"
+#include "instruction/derived/activation/tanhshrink.hpp"
+#include "instruction/derived/activation/threshold.hpp"
+
+// arithmetic instructions
 #include "instruction/derived/arithmetic/abs.hpp"
 #include "instruction/derived/arithmetic/add.hpp"
 #include "instruction/derived/arithmetic/bisyminv.hpp"
@@ -37,7 +61,7 @@
 #include "instruction/derived/condition/sle.hpp"
 #include "instruction/derived/condition/slt.hpp"
 
-// core instructions required by the system to operate
+// core instructions required by the system to operate effectively
 #include "instruction/derived/core/noop.hpp"
 #include "instruction/derived/core/halt.hpp"
 #include "instruction/derived/core/movcns.hpp"
