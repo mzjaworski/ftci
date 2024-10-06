@@ -33,6 +33,7 @@ std::shared_ptr<mz::ftci::interpreter::program_state> mz::ftci::interpreter::con
     const auto& or_gpr_factory = [&input](const std::string& name) -> auto {
         const c10::Device device = input.device();
         const auto input_size = input.sizes();
+        const auto input_type = input.scalar_type();
 
         // input must be at least 1D
         if (input_size == 0)
@@ -46,12 +47,12 @@ std::shared_ptr<mz::ftci::interpreter::program_state> mz::ftci::interpreter::con
         }
 
         return [=, counter = 0]() mutable -> mz::ftci::storage::memory_register {
-            return {torch::zeros(register_size).to(device), std::format("{}[{}]", name, counter++)};
+            return {torch::zeros(register_size).to(input_type).to(device), std::format("{}[{}]", name, counter++)};
         };
     };
 
     const auto& dst_factory = [&data, & input]() -> mz::ftci::storage::memory_register {
-        return {data.value_or(torch::zeros({0}).to(input.device())), "DT"};
+        return {data.value_or(torch::zeros({0}).to(input.scalar_type()).to(input.device())), "DT"};
     };
 
     // initialize program state
