@@ -1,9 +1,13 @@
 #include "../../../../include/ftci/instruction/derived/activation/sigmoid.hpp"
 
 void mz::ftci::instruction::SIGMOID::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
-    // TODO
+    const auto destination = opcodes[0];
+    const auto source = opcodes[1];
+    ps->_gpr[destination] = torch::sigmoid(ps->_gpr[source]);
 }
 
 void mz::ftci::instruction::SIGMOID::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
-    // TODO
+    const auto destination = opcodes[0];
+    const auto source = opcodes[1];
+    ps->_gpr[destination].set_range(ps->_gpr[source].get_range());
 }
