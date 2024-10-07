@@ -1,6 +1,6 @@
 #include "../../../../include/ftci/instruction/derived/activation/hardshrink.hpp"
 
-mz::ftci::instruction::HARDSHRINK::HARDSHRINK(const std::size_t mov_count): instruction(mov_count * 3) {}
+mz::ftci::instruction::HARDSHRINK::HARDSHRINK(const std::size_t ins_count): instruction(ins_count * 3) {}
 
 void mz::ftci::instruction::HARDSHRINK::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const auto destination = opcodes[0];

@@ -1,11 +1,11 @@
 #include "../../../../include/ftci/instruction/derived/core/movin.hpp"
 #include "../../../../include/ftci/utils/range.hpp"
 
-mz::ftci::instruction::MOVIN::MOVIN(const std::size_t mov_count): instruction(mov_count * 3) {}
+mz::ftci::instruction::MOVIN::MOVIN(const std::size_t ins_count): instruction(ins_count * 3) {}
 
 void mz::ftci::instruction::MOVIN::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
-    std::size_t mov_count = this->opcode_budget() / 3;
-    for (std::size_t i = 0; i < mov_count; ++i) {
+    std::size_t ins_count = this->opcode_budget() / 3;
+    for (std::size_t i = 0; i < ins_count; ++i) {
         const auto destination = opcodes[(i * 3) + 0];
         const auto source = opcodes[(i * 3) + 1];
 
@@ -32,8 +32,8 @@ void mz::ftci::instruction::MOVIN::execute(std::shared_ptr<mz::ftci::interpreter
 }
 
 void mz::ftci::instruction::MOVIN::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
-    std::size_t mov_count = this->opcode_budget() / 3;
-    for (std::size_t i = 0; i < mov_count; ++i) {
+    std::size_t ins_count = this->opcode_budget() / 3;
+    for (std::size_t i = 0; i < ins_count; ++i) {
         const auto destination = opcodes[(i * 3) + 0];
         const auto source = opcodes[(i * 3) + 1];
 

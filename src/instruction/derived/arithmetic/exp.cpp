@@ -1,6 +1,6 @@
 #include "../../../../include/ftci/instruction/derived/arithmetic/exp.hpp"
 
-mz::ftci::instruction::EXP::EXP(const std::size_t mov_count): instruction(mov_count * 2) {}
+mz::ftci::instruction::EXP::EXP(const std::size_t ins_count): instruction(ins_count * 2) {}
 
 void mz::ftci::instruction::EXP::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const auto destination = opcodes[0];

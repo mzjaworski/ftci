@@ -1,6 +1,6 @@
 #include "../../../../include/ftci/instruction/derived/activation/relu6.hpp"
 
-mz::ftci::instruction::RELU6::RELU6(const std::size_t mov_count): instruction(mov_count * 2) {}
+mz::ftci::instruction::RELU6::RELU6(const std::size_t ins_count): instruction(ins_count * 2) {}
 
 void mz::ftci::instruction::RELU6::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const auto destination = opcodes[0];

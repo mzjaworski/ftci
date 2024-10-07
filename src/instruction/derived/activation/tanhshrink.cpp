@@ -1,6 +1,6 @@
 #include "../../../../include/ftci/instruction/derived/activation/tanhshrink.hpp"
 
-mz::ftci::instruction::TANHSHRINK::TANHSHRINK(const std::size_t mov_count): instruction(mov_count * 2) {}
+mz::ftci::instruction::TANHSHRINK::TANHSHRINK(const std::size_t ins_count): instruction(ins_count * 2) {}
 
 void mz::ftci::instruction::TANHSHRINK::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const auto destination = opcodes[0];

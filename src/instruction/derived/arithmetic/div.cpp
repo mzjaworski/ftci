@@ -1,7 +1,7 @@
 #include "../../../../include/ftci/instruction/derived/arithmetic/div.hpp"
 #include "../../../../include/ftci/utils/range.hpp"
 
-mz::ftci::instruction::DIV::DIV(const std::size_t mov_count): instruction(mov_count * 3) {}
+mz::ftci::instruction::DIV::DIV(const std::size_t ins_count): instruction(ins_count * 3) {}
 
 void mz::ftci::instruction::DIV::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const auto destination = opcodes[0];
