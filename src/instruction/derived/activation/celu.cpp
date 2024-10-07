@@ -4,7 +4,7 @@ constexpr std::size_t instruction_size = 3;
 mz::ftci::instruction::CELU::CELU(const std::size_t ins_count): instruction(ins_count * instruction_size) {}
 
 void mz::ftci::instruction::CELU::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
-    std::size_t ins_count = this->opcode_budget() / instruction_size;
+    const std::size_t ins_count = this->opcode_budget() / instruction_size;
     for (std::size_t i = 0; i < ins_count; ++i) {
         const auto destination = opcodes[(i * instruction_size) + 0];
         const auto source = opcodes[(i * instruction_size) + 1];
@@ -14,7 +14,7 @@ void mz::ftci::instruction::CELU::execute(std::shared_ptr<mz::ftci::interpreter:
 }
 
 void mz::ftci::instruction::CELU::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
-    std::size_t ins_count = this->opcode_budget() / instruction_size;
+    const std::size_t ins_count = this->opcode_budget() / instruction_size;
     for (std::size_t i = 0; i < ins_count; ++i) {
         const auto destination = opcodes[(i * instruction_size) + 0];
         const auto source = opcodes[(i * instruction_size) + 1];
