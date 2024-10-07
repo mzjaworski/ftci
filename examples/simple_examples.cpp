@@ -40,7 +40,7 @@ void test_1d() {
     };
 
     // example input data
-    torch::Tensor input = torch::arange(1, 11);
+    torch::Tensor input = torch::arange(1, 11).to(torch::kFloat64);
     auto state = ctx.interpret(opcodes, input);
 
     std::cout << "1D CASE" << std::endl;
@@ -78,7 +78,7 @@ void test_2d() {
     };
 
     // example input data
-    torch::Tensor input = torch::empty({3, 10});
+    torch::Tensor input = torch::empty({3, 10}).to(torch::kFloat64);
     input[0] = torch::full({10}, 5);
     input[1] = torch::arange(1, 11);
     input[2] = torch::arange(10, 0, -1);
@@ -117,7 +117,7 @@ void test_3d() {
     };
 
     // example input data
-    torch::Tensor input = torch::empty({2, 3, 10});
+    torch::Tensor input = torch::empty({2, 3, 10}).to(torch::kFloat64);
     input[0][0] = torch::full({10}, 5);
     input[0][1] = torch::arange(1, 11);
     input[0][2] = torch::arange(10, 0, -1);
@@ -164,7 +164,7 @@ void test_jumps() {
     };
 
     // example input data
-    torch::Tensor input = torch::arange(1, 11);
+    torch::Tensor input = torch::arange(1, 11).to(torch::kFloat64);
     auto state = ctx.interpret(opcodes, input);
 
     std::cout << "JUMP TEST" << std::endl;
@@ -202,7 +202,7 @@ void test_2d_cuda() {
     };
 
     // example input data
-    torch::Tensor input = torch::empty({3, 10}).to(torch::device(torch::kCUDA));
+    torch::Tensor input = torch::empty({3, 10}).to(torch::kFloat64).to(torch::device(torch::kCUDA));
     input[0] = torch::full({10}, 5);
     input[1] = torch::arange(1, 11);
     input[2] = torch::arange(10, 0, -1);
@@ -245,7 +245,7 @@ void test_jumps_cuda() {
     };
 
     // example input data
-    torch::Tensor input = torch::arange(1, 11).to(torch::device(torch::kCUDA));
+    torch::Tensor input = torch::arange(1, 11).to(torch::kFloat64).to(torch::device(torch::kCUDA));
     auto state = ctx.interpret(opcodes, input);
 
     std::cout << "JUMP TEST CUDA" << std::endl;
@@ -312,7 +312,7 @@ void test_1d_rolling_window_metric() {
     };
 
     // example input data
-    torch::Tensor input = torch::arange(1, 11);
+    torch::Tensor input = torch::arange(1, 11).to(torch::kFloat64);
     auto state = ctx.interpret(opcodes, input);
 
     std::cout << "1D CASE" << std::endl;

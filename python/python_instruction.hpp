@@ -348,22 +348,22 @@ namespace mz::ftci::python {
 
         // core
         py::class_<mz::ftci::instruction::MOVIN, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::MOVIN>>(m_instruction, "MOVIN")
-            .def(py::init<const size_t>(), py::arg("opcode_budget") = 3)
+            .def(py::init<const size_t>(), py::arg("mov_count") = 1)
             .def("execute", &mz::ftci::instruction::MOVIN::execute, py::arg("ps"), py::arg("opcodes"))
             .def("update_index_range", &mz::ftci::instruction::MOVIN::execute, py::arg("ps"), py::arg("opcodes"));
 
         py::class_<mz::ftci::instruction::MOVOUT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::MOVOUT>>(m_instruction, "MOVOUT")
-            .def(py::init<>())
+            .def(py::init<const size_t>(), py::arg("mov_count") = 1)
             .def("execute", &mz::ftci::instruction::MOVOUT::execute, py::arg("ps"), py::arg("opcodes"))
             .def("update_index_range", &mz::ftci::instruction::MOVOUT::execute, py::arg("ps"), py::arg("opcodes"));
 
         py::class_<mz::ftci::instruction::MOVGP, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::MOVGP>>(m_instruction, "MOVGP")
-            .def(py::init<>())
+            .def(py::init<const size_t>(), py::arg("mov_count") = 1)
             .def("execute", &mz::ftci::instruction::MOVGP::execute, py::arg("ps"), py::arg("opcodes"))
             .def("update_index_range", &mz::ftci::instruction::MOVGP::execute, py::arg("ps"), py::arg("opcodes"));
 
         py::class_<mz::ftci::instruction::MOVCNS, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::MOVCNS>>(m_instruction, "MOVCNS")
-            .def(py::init<>())
+            .def(py::init<const size_t>(), py::arg("mov_count") = 1)
             .def("execute", &mz::ftci::instruction::MOVCNS::execute, py::arg("ps"), py::arg("opcodes"))
             .def("update_index_range", &mz::ftci::instruction::MOVCNS::execute, py::arg("ps"), py::arg("opcodes"));
 

@@ -1,6 +1,6 @@
 #include "../../../../include/ftci/instruction/derived/activation/softplus.hpp"
 
-mz::ftci::instruction::SOFTPLUS::SOFTPLUS(const size_t opcode_budget): instruction(opcode_budget) {}
+mz::ftci::instruction::SOFTPLUS::SOFTPLUS(): instruction(4) {}
 
 void mz::ftci::instruction::SOFTPLUS::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const auto destination = opcodes[0];

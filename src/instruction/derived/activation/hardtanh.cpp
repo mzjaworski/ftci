@@ -1,6 +1,6 @@
 #include "../../../../include/ftci/instruction/derived/activation/hardtanh.hpp"
 
-mz::ftci::instruction::HARDTANH::HARDTANH(const size_t opcode_budget): instruction(opcode_budget) {}
+mz::ftci::instruction::HARDTANH::HARDTANH(): instruction(4) {}
 
 void mz::ftci::instruction::HARDTANH::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const auto destination = opcodes[0];

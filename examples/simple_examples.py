@@ -35,7 +35,7 @@ def test_1d():
         8, 0, 0, 0          # HALT
     ]
 
-    input = torch.arange(1, 11)
+    input = torch.arange(1, 11).to(torch.float64)
     state = ctx.interpret(opcodes, input)
 
     print("1D CASE")
@@ -71,7 +71,7 @@ def test_jumps():
         8, 0, 0, 0          # HALT
     ]
 
-    input = torch.arange(1, 11)
+    input = torch.arange(1, 11).to(torch.float64)
     state = ctx.interpret(opcodes, torch.arange(1, 11))
 
     print("JUMP TEST")
@@ -122,7 +122,7 @@ def test_custom_instruction():
         8, 0, 0, 0          # HALT
     ]
 
-    input = torch.arange(1, 11)
+    input = torch.arange(1, 11).to(torch.float64)
     state = ctx.interpret(opcodes, input)
 
     print("CUSTOM INSTRUCTION CASE")

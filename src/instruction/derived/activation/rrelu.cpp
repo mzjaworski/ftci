@@ -1,6 +1,6 @@
 #include "../../../../include/ftci/instruction/derived/activation/rrelu.hpp"
 
-mz::ftci::instruction::RRELU::RRELU(const size_t opcode_budget): instruction(opcode_budget) {}
+mz::ftci::instruction::RRELU::RRELU(): instruction(4) {}
 
 void mz::ftci::instruction::RRELU::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const auto destination = opcodes[0];

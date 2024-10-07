@@ -6,15 +6,9 @@
 namespace mz::ftci::instruction {
 
     struct MOVIN: public instruction {
-        public:
-            /**
-            * number of consumed opcodes varies for this instruction, it all depends on the input size shape so it can be freely modified by the user
-            */
-            explicit MOVIN(const size_t opcode_cost = 3);
-
-        public:
-            void update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override;
-            void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override;
+        MOVIN(const std::size_t mov_count = 1);
+        void update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override;
+        void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override;
     };
 
 }

@@ -1,6 +1,6 @@
 #include "../../../../include/ftci/instruction/derived/activation/threshold.hpp"
 
-mz::ftci::instruction::THRESHOLD::THRESHOLD(const size_t opcode_budget): instruction(opcode_budget) {}
+mz::ftci::instruction::THRESHOLD::THRESHOLD(): instruction(4) {}
 
 void mz::ftci::instruction::THRESHOLD::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const auto destination = opcodes[0];
