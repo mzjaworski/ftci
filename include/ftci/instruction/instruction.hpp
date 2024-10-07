@@ -25,7 +25,12 @@ namespace mz::ftci::instruction {
             /**
             * Opcode budget that should be allocated for this instruction
             */
-            size_t opcode_budget() const;
+            virtual size_t opcode_budget() const;
+
+            /**
+            * Additional external memory requirements of this instruction
+            */
+            virtual size_t memory_budget() const;
 
         // protected:
         public: // this cannot be protected for now as pybind11 publicist pattern somehow fails on this

@@ -25,6 +25,22 @@ namespace mz::ftci::instruction {
                 );
             }
 
+            size_t opcode_budget() const override {
+                PYBIND11_OVERRIDE(
+                    size_t,
+                    mz::ftci::instruction::instruction,
+                    opcode_budget,
+                );
+            }
+
+            size_t memory_budget() const override {
+                PYBIND11_OVERRIDE(
+                    size_t,
+                    mz::ftci::instruction::instruction,
+                    memory_budget,
+                );
+            }
+
             void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override {
                 PYBIND11_OVERRIDE(
                     void,
@@ -67,6 +83,7 @@ namespace mz::ftci::python {
             .def(py::init<const size_t>(), py::arg("opcode_budget") = 3)
             .def("safe_execute", &mz::ftci::instruction::instruction::safe_execute, py::arg("ps"), py::arg("opcodes"))
             .def("opcode_budget", &mz::ftci::instruction::instruction::opcode_budget)
+            .def("memory_budget", &mz::ftci::instruction::instruction::memory_budget)
             .def("execute", &mz::ftci::instruction::instruction::execute, py::arg("ps"), py::arg("opcodes"))
             .def("update_index_range", &mz::ftci::instruction::instruction::execute, py::arg("ps"), py::arg("opcodes"))
             .def("update_codomain", &mz::ftci::instruction::instruction::execute, py::arg("ps"), py::arg("opcodes"));
@@ -74,7 +91,6 @@ namespace mz::ftci::python {
         py::class_<mz::ftci::instruction::control_flow_instruction, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::control_flow_instruction>>(m_instruction, "control_flow_instruction")
             .def(py::init<const size_t>(), py::arg("opcode_budget") = 3)
             .def("safe_execute", &mz::ftci::instruction::control_flow_instruction::safe_execute, py::arg("ps"), py::arg("opcodes"))
-            .def("opcode_budget", &mz::ftci::instruction::control_flow_instruction::opcode_budget)
             .def("execute", &mz::ftci::instruction::control_flow_instruction::execute, py::arg("ps"), py::arg("opcodes"));
 
         // activation function instructions

@@ -35,3 +35,7 @@ void mz::ftci::instruction::instruction::safe_execute(std::shared_ptr<mz::ftci::
 size_t mz::ftci::instruction::instruction::opcode_budget() const {
     return _opcode_budget;
 }
+
+size_t mz::ftci::instruction::instruction::memory_budget() const {
+    return 0;
+}

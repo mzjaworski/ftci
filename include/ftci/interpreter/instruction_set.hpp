@@ -13,7 +13,7 @@ namespace mz::ftci::interpreter {
             instruction_set() = default;
 
             void add_instruction(const std::shared_ptr<mz::ftci::instruction::instruction>& instruction);
-            const std::vector<std::shared_ptr<mz::ftci::instruction::instruction>>& supported_instructions() const;
+            const std::vector<std::shared_ptr<mz::ftci::instruction::instruction>>& get_instructions() const;
 
             const std::shared_ptr<mz::ftci::instruction::instruction>& operator[](const size_t index) const;
             const std::shared_ptr<mz::ftci::instruction::instruction>& operator[](const std::floating_point auto index) const {

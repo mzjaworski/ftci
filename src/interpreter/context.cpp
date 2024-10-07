@@ -8,9 +8,13 @@ mz::ftci::interpreter::context& mz::ftci::interpreter::context::add_instruction(
     return *this;
 }
 
+const std::vector<std::shared_ptr<mz::ftci::instruction::instruction>>& mz::ftci::interpreter::context::get_instructions() const {
+    return is.get_instructions();
+}
+
 std::shared_ptr<mz::ftci::interpreter::program_state> mz::ftci::interpreter::context::interpret(const std::vector<float>& opcodes, const torch::Tensor& input, const std::optional<torch::Tensor>& data) const {
     // fetch all registered instructions
-    const auto& instructions = is.supported_instructions();
+    const auto& instructions = is.get_instructions();
 
     // verify that instruction set has at least one instruction
     if (instructions.empty())

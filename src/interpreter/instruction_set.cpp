@@ -4,7 +4,7 @@ void mz::ftci::interpreter::instruction_set::add_instruction(const std::shared_p
     instructions.push_back(instruction);
 }
 
-const std::vector<std::shared_ptr<mz::ftci::instruction::instruction>>& mz::ftci::interpreter::instruction_set::supported_instructions() const {
+const std::vector<std::shared_ptr<mz::ftci::instruction::instruction>>& mz::ftci::interpreter::instruction_set::get_instructions() const {
     return instructions;
 }
 

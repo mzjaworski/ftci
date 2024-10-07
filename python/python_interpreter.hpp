@@ -18,8 +18,8 @@ namespace mz::ftci::python {
 
         py::class_<mz::ftci::interpreter::instruction_set, std::shared_ptr<mz::ftci::interpreter::instruction_set>>(m_interpreter, "instruction_set")
             .def(py::init<>())
-            .def("add_instruction", &mz::ftci::interpreter::instruction_set::add_instruction)
-            .def("supported_instructions", &mz::ftci::interpreter::instruction_set::supported_instructions)
+            .def("add_instruction", &mz::ftci::interpreter::instruction_set::add_instruction, py::arg("instruction"))
+            .def("get_instructions", &mz::ftci::interpreter::instruction_set::get_instructions)
             .def("__getitem__", [](const mz::ftci::interpreter::instruction_set& self, const size_t index) {
                 return self[index];
             })
@@ -42,6 +42,7 @@ namespace mz::ftci::python {
         py::class_<mz::ftci::interpreter::context, std::shared_ptr<mz::ftci::interpreter::context>>(m_interpreter, "context")
             .def(py::init<const int32_t, const int32_t, const int32_t>(), py::arg("ir_count") = 1, py::arg("or_count") = 1, py::arg("gpr_count") = 8)
             .def("add_instruction", &mz::ftci::interpreter::context::add_instruction, py::arg("instruction"))
+            .def("get_instructions", &mz::ftci::interpreter::context::get_instructions)
             .def("interpret", &mz::ftci::interpreter::context::interpret, py::arg("opcodes"), py::arg("input"), py::arg("data") = std::optional<torch::Tensor>{});
 
     }

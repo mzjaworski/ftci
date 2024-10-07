@@ -16,6 +16,11 @@ namespace mz::ftci::interpreter {
             context& add_instruction(const std::shared_ptr<mz::ftci::instruction::instruction>& instruction);
 
             /**
+             * returns all instructions registered within this context
+             */
+            const std::vector<std::shared_ptr<mz::ftci::instruction::instruction>>& get_instructions() const;
+
+            /**
             * Interprets passed vector of opcodes as a program operating on supplied input tensor
             */
             std::shared_ptr<mz::ftci::interpreter::program_state> interpret(const std::vector<float>& opcodes, const torch::Tensor& input, const std::optional<torch::Tensor>& data = {}) const;
