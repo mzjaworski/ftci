@@ -1,6 +1,8 @@
 #include "../../../../include/ftci/instruction/derived/logic/bxor.hpp"
 #include "../../../../include/ftci/utils/range.hpp"
 
+mz::ftci::instruction::BXOR::BXOR(const std::size_t mov_count): instruction(mov_count * 3) {}
+
 void mz::ftci::instruction::BXOR::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const auto destination = opcodes[0];
     const auto lhs = opcodes[1];

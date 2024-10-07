@@ -1,5 +1,7 @@
 #include "../../../../include/ftci/instruction/derived/activation/mish.hpp"
 
+mz::ftci::instruction::MISH::MISH(const std::size_t mov_count): instruction(mov_count * 2) {}
+
 void mz::ftci::instruction::MISH::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const auto destination = opcodes[0];
     const auto source = opcodes[1];

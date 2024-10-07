@@ -33,7 +33,7 @@
 #include "instruction/derived/arithmetic/div.hpp"
 #include "instruction/derived/arithmetic/exp.hpp"
 #include "instruction/derived/arithmetic/exp2.hpp"
-#include "instruction/derived/arithmetic/log.hpp"
+#include "instruction/derived/arithmetic/ln.hpp"
 #include "instruction/derived/arithmetic/log1p.hpp"
 #include "instruction/derived/arithmetic/log2.hpp"
 #include "instruction/derived/arithmetic/log10.hpp"

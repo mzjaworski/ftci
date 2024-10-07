@@ -1,5 +1,7 @@
 #include "../../../../include/ftci/instruction/derived/activation/gelu.hpp"
 
+mz::ftci::instruction::GELU::GELU(const std::size_t mov_count): instruction(mov_count * 3) {}
+
 void mz::ftci::instruction::GELU::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const auto destination = opcodes[0];
     const auto source = opcodes[1];
