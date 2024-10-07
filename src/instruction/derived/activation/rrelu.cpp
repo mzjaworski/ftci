@@ -1,6 +1,7 @@
 #include "../../../../include/ftci/instruction/derived/activation/rrelu.hpp"
+constexpr std::size_t instruction_size = 4;
 
-mz::ftci::instruction::RRELU::RRELU(const std::size_t ins_count): instruction(ins_count * 4) {}
+mz::ftci::instruction::RRELU::RRELU(const std::size_t ins_count): instruction(ins_count * instruction_size) {}
 
 void mz::ftci::instruction::RRELU::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const auto destination = opcodes[0];

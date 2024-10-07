@@ -1,7 +1,8 @@
 #include "../../../../include/ftci/instruction/derived/logic/bxor.hpp"
 #include "../../../../include/ftci/utils/range.hpp"
+constexpr std::size_t instruction_size = 3;
 
-mz::ftci::instruction::BXOR::BXOR(const std::size_t ins_count): instruction(ins_count * 3) {}
+mz::ftci::instruction::BXOR::BXOR(const std::size_t ins_count): instruction(ins_count * instruction_size) {}
 
 void mz::ftci::instruction::BXOR::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const auto destination = opcodes[0];

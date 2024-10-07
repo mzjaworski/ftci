@@ -1,6 +1,7 @@
 #include "../../../../include/ftci/instruction/derived/activation/hardtanh.hpp"
+constexpr std::size_t instruction_size = 4;
 
-mz::ftci::instruction::HARDTANH::HARDTANH(const std::size_t ins_count): instruction(ins_count * 4) {}
+mz::ftci::instruction::HARDTANH::HARDTANH(const std::size_t ins_count): instruction(ins_count * instruction_size) {}
 
 void mz::ftci::instruction::HARDTANH::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const auto destination = opcodes[0];

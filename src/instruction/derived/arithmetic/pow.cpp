@@ -1,6 +1,7 @@
 #include "../../../../include/ftci/instruction/derived/arithmetic/pow.hpp"
+constexpr std::size_t instruction_size = 3;
 
-mz::ftci::instruction::POW::POW(const std::size_t ins_count): instruction(ins_count * 3) {}
+mz::ftci::instruction::POW::POW(const std::size_t ins_count): instruction(ins_count * instruction_size) {}
 
 void mz::ftci::instruction::POW::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const auto destination = opcodes[0];

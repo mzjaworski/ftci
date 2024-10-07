@@ -1,13 +1,14 @@
 #include "../../../../include/ftci/instruction/derived/core/movin.hpp"
 #include "../../../../include/ftci/utils/range.hpp"
+constexpr std::size_t instruction_size = 3;
 
-mz::ftci::instruction::MOVIN::MOVIN(const std::size_t ins_count): instruction(ins_count * 3) {}
+mz::ftci::instruction::MOVIN::MOVIN(const std::size_t ins_count): instruction(ins_count * instruction_size) {}
 
 void mz::ftci::instruction::MOVIN::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
-    std::size_t ins_count = this->opcode_budget() / 3;
+    std::size_t ins_count = this->opcode_budget() / instruction_size;
     for (std::size_t i = 0; i < ins_count; ++i) {
-        const auto destination = opcodes[(i * 3) + 0];
-        const auto source = opcodes[(i * 3) + 1];
+        const auto destination = opcodes[(i * instruction_size) + 0];
+        const auto source = opcodes[(i * instruction_size) + 1];
 
         // fetch input matrix mapped to the specified index
         const torch::Tensor& input_matrix = ps->_ir[source];
@@ -18,7 +19,7 @@ void mz::ftci::instruction::MOVIN::execute(std::shared_ptr<mz::ftci::interpreter
             default: {
                 // compute correct input line
                 const auto size = input_shape[0];
-                const long input_line = std::round(std::abs(opcodes[(i * 3) + 2]));
+                const long input_line = std::round(std::abs(opcodes[(i * instruction_size) + 2]));
                 ps->_gpr[destination] = input_matrix[input_line % size];
                 break;
             }
@@ -32,10 +33,10 @@ void mz::ftci::instruction::MOVIN::execute(std::shared_ptr<mz::ftci::interpreter
 }
 
 void mz::ftci::instruction::MOVIN::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
-    std::size_t ins_count = this->opcode_budget() / 3;
+    std::size_t ins_count = this->opcode_budget() / instruction_size;
     for (std::size_t i = 0; i < ins_count; ++i) {
-        const auto destination = opcodes[(i * 3) + 0];
-        const auto source = opcodes[(i * 3) + 1];
+        const auto destination = opcodes[(i * instruction_size) + 0];
+        const auto source = opcodes[(i * instruction_size) + 1];
 
         // fetch tensor shape
         const auto input_shape = ps->_ir[source].get_data().sizes();
