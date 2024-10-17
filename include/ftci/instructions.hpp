@@ -73,6 +73,10 @@
 #include "instruction/derived/logic/bxor.hpp"
 #include "instruction/derived/logic/lxor.hpp"
 
+// neural instructions
+#include "instruction/derived/neural/casualconv1d.hpp"
+#include "instruction/derived/neural/linear.hpp"
+
 // statistic instructions
 #include "instruction/derived/statistic/mean.hpp"
 #include "instruction/derived/statistic/median.hpp"

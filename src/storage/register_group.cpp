@@ -1,15 +1,15 @@
 #include "../../include/ftci/storage/register_group.hpp"
 
-mz::ftci::storage::register_group::register_group(const size_t number_of_registers, const std::function<memory_register()>& factory_function) {
+mz::ftci::storage::register_group::register_group(const std::size_t number_of_registers, const std::function<memory_register()>& factory_function) {
     registers.reserve(number_of_registers);
 
-    for (size_t index = 0; index < number_of_registers; index++) {
+    for (std::size_t index = 0; index < number_of_registers; index++) {
         registers.push_back(factory_function());
     }
 }
 
-mz::ftci::storage::memory_register& mz::ftci::storage::register_group::operator[](const size_t index) {
-    const size_t casted_index = index % registers.size();
+mz::ftci::storage::memory_register& mz::ftci::storage::register_group::operator[](const std::size_t index) {
+    const std::size_t casted_index = index % registers.size();
     return registers[casted_index];
 }
 
@@ -18,7 +18,7 @@ const std::vector<mz::ftci::storage::memory_register>& mz::ftci::storage::regist
 }
 
 void mz::ftci::storage::register_group::dump() const {
-    for (size_t i = 0; i < registers.size(); ++i) {
+    for (std::size_t i = 0; i < registers.size(); ++i) {
         registers[i].dump();
     }
 }

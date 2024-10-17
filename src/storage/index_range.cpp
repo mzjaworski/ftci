@@ -5,7 +5,7 @@ template <typename T> requires std::is_arithmetic_v<T>
 std::string serialize(const std::vector<T>& vec) {
     std::string result = "[";
 
-    for (size_t i = 0; i < vec.size(); ++i) {
+    for (std::size_t i = 0; i < vec.size(); ++i) {
         result += std::to_string(vec[i]); // not very efficient
 
         if (i < vec.size() - 1) {

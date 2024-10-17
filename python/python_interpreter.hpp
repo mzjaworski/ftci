@@ -20,7 +20,7 @@ namespace mz::ftci::python {
             .def(py::init<>())
             .def("add_instruction", &mz::ftci::interpreter::instruction_set::add_instruction, py::arg("instruction"))
             .def("get_instructions", &mz::ftci::interpreter::instruction_set::get_instructions)
-            .def("__getitem__", [](const mz::ftci::interpreter::instruction_set& self, const size_t index) {
+            .def("__getitem__", [](const mz::ftci::interpreter::instruction_set& self, const std::size_t index) {
                 return self[index];
             })
             .def("__getitem__", [](const mz::ftci::interpreter::instruction_set& self, const float index) {

@@ -36,8 +36,8 @@ namespace mz::ftci::python {
             .def("set_range", &mz::ftci::storage::memory_register::set_range, py::arg("range"));
 
         py::class_<mz::ftci::storage::register_group>(m_storage, "register_group")
-            .def(py::init<size_t, std::function<mz::ftci::storage::memory_register()>>(), py::arg(" number_of_registers"), py::arg("factory_function"))
-            .def("__getitem__", [](mz::ftci::storage::register_group& self, const size_t index) -> mz::ftci::storage::memory_register& {
+            .def(py::init<std::size_t, std::function<mz::ftci::storage::memory_register()>>(), py::arg(" number_of_registers"), py::arg("factory_function"))
+            .def("__getitem__", [](mz::ftci::storage::register_group& self, const std::size_t index) -> mz::ftci::storage::memory_register& {
                 return self[index];
             }, py::return_value_policy::reference_internal)
             .def("__getitem__", [](mz::ftci::storage::register_group& self, const double index) -> mz::ftci::storage::memory_register& {
@@ -46,7 +46,7 @@ namespace mz::ftci::python {
             .def("__getitem__", [](mz::ftci::storage::register_group& self, const float index) -> mz::ftci::storage::memory_register& {
                 return self[index];
             }, py::return_value_policy::reference_internal)
-            .def("__setitem__", [](mz::ftci::storage::register_group& self, const size_t index, const torch::Tensor& data) -> void {
+            .def("__setitem__", [](mz::ftci::storage::register_group& self, const std::size_t index, const torch::Tensor& data) -> void {
                 self[index] = data;
             }, py::return_value_policy::reference_internal)
             .def("__setitem__", [](mz::ftci::storage::register_group& self, const double index, const torch::Tensor& data) -> void {
