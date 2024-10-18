@@ -406,6 +406,19 @@ namespace mz::ftci::python {
             .def("execute", &mz::ftci::instruction::VAR::execute, py::arg("ps"), py::arg("opcodes"))
             .def("update_index_range", &mz::ftci::instruction::VAR::execute, py::arg("ps"), py::arg("opcodes"));
 
+        // neural instructions
+        py::class_<mz::ftci::instruction::LINEAR, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::LINEAR>>(m_instruction, "LINEAR")
+            .def(py::init<const std::size_t, const std::size_t>(), py::arg("in_reg") = 2, py::arg("out_reg") = 2)
+            .def("execute", &mz::ftci::instruction::LINEAR::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::LINEAR::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("memory_budget", &mz::ftci::instruction::LINEAR::memory_budget);
+
+        py::class_<mz::ftci::instruction::CASUALCONV1D, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::CASUALCONV1D>>(m_instruction, "CASUALCONV1D")
+            .def(py::init<const std::size_t, const std::size_t, const std::size_t>(), py::arg("in_reg") = 2, py::arg("out_reg") = 2, py::arg("max_kernel") = 100)
+            .def("execute", &mz::ftci::instruction::CASUALCONV1D::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::CASUALCONV1D::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("memory_budget", &mz::ftci::instruction::CASUALCONV1D::memory_budget);
+
         // trigonometric instructions
         py::class_<mz::ftci::instruction::COS, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::COS>>(m_instruction, "COS")
             .def(py::init<const std::size_t>(), py::arg("mov_count") = 1)
