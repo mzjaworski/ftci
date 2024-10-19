@@ -9,8 +9,8 @@ mz::ftci::instruction::LINEAR::LINEAR(const std::size_t in_reg, const std::size_
 
 void mz::ftci::instruction::LINEAR::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const torch::Tensor memory = ps->_dst.get_data().index(at::indexing::TensorIndex{static_cast<long>(static_cast<std::size_t>(ps->ic) - 1)});
-    const torch::Tensor weight = memory.narrow(0, 0, bias_start_offset).view({static_cast<long>(out_reg), static_cast<long>(in_reg)});
-    const torch::Tensor bias = memory.narrow(0, bias_start_offset, out_reg);
+    const torch::Tensor weight = memory.narrow(0, 0, static_cast<long>(bias_start_offset)).view({static_cast<long>(out_reg), static_cast<long>(in_reg)});
+    const torch::Tensor bias = memory.narrow(0, static_cast<long>(bias_start_offset), static_cast<long>(out_reg));
 
     std::vector<torch::Tensor> data_tensors;
     data_tensors.reserve(in_reg);
