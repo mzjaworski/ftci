@@ -12,10 +12,10 @@ void mz::ftci::instruction::CASUALCONV1D::execute(std::shared_ptr<mz::ftci::inte
 
     // use this information to shape parameter tensor correctly
     const torch::Tensor memory = ps->_dst.get_data().index({static_cast<long>(static_cast<std::size_t>(ps->ic) - 1), torch::indexing::Slice()});
-    const std::size_t weights_end = (in_reg * out_reg * kernel_size) + 2;
+    const std::size_t weights_end = (in_reg * out_reg * kernel_size);
 
     // extract weights and parameters of the convolution
-    const torch::Tensor weights = memory.slice(0, 2, weights_end).view({static_cast<long>(out_reg), static_cast<long>(in_reg), static_cast<long>(kernel_size)});
+    const torch::Tensor weights = memory.slice(0, 0, weights_end).view({static_cast<long>(out_reg), static_cast<long>(in_reg), static_cast<long>(kernel_size)});
     const torch::Tensor bias = memory.slice(0, weights_end, weights_end + out_reg);
 
     // assemble data tensor
