@@ -4,7 +4,6 @@
 mz::ftci::instruction::LINEAR::LINEAR(const std::size_t in_reg, const std::size_t out_reg):
     instruction(in_reg + out_reg), in_reg(in_reg), out_reg(out_reg) {
     bias_start_offset = in_reg * out_reg;
-    bias_end_offset = (in_reg * out_reg) + out_reg;
 }
 
 void mz::ftci::instruction::LINEAR::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {

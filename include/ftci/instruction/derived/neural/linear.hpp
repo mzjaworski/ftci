@@ -16,7 +16,6 @@ namespace mz::ftci::instruction {
             std::size_t in_reg;
             std::size_t out_reg;
             std::size_t bias_start_offset;
-            std::size_t bias_end_offset;
     };
 
 }
