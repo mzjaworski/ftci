@@ -58,7 +58,7 @@ void mz::ftci::instruction::LSTM::update_index_range(std::shared_ptr<mz::ftci::i
 
     std::vector<int64_t> lower_bound = std::vector<int64_t>(intersection.lb().size(), 0.0);
     std::vector<int64_t> upper_bound = std::vector<int64_t>(intersection.ub().size(), 0.0);
-    lower_bound.back() += static_cast<int64_t>(history_size);
+    lower_bound.back() += static_cast<int64_t>(history_size - 1);
 
     intersection = intersection + storage::index_range(lower_bound, upper_bound);
 
