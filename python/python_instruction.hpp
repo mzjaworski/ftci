@@ -419,11 +419,11 @@ namespace mz::ftci::python {
             .def("update_index_range", &mz::ftci::instruction::CASUALCONV1D::execute, py::arg("ps"), py::arg("opcodes"))
             .def("memory_budget", &mz::ftci::instruction::CASUALCONV1D::memory_budget);
 
-        py::class_<mz::ftci::instruction::RECURRENT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::RECURRENT>>(m_instruction, "RECURRENT")
+        py::class_<mz::ftci::instruction::LSTM, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::LSTM>>(m_instruction, "LSTM")
             .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t>(), py::arg("in_reg") = 2, py::arg("out_reg") = 2, py::arg("max_history") = 100, py::arg("max_layers") = 3)
-            .def("execute", &mz::ftci::instruction::RECURRENT::execute, py::arg("ps"), py::arg("opcodes"))
-            .def("update_index_range", &mz::ftci::instruction::RECURRENT::execute, py::arg("ps"), py::arg("opcodes"))
-            .def("memory_budget", &mz::ftci::instruction::RECURRENT::memory_budget);
+            .def("execute", &mz::ftci::instruction::LSTM::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::LSTM::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("memory_budget", &mz::ftci::instruction::LSTM::memory_budget);
 
         // trigonometric instructions
         py::class_<mz::ftci::instruction::COS, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::COS>>(m_instruction, "COS")

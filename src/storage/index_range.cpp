@@ -37,6 +37,10 @@ const std::vector<int64_t>& mz::ftci::storage::index_range::ub() const {
     return upper_bound;
 }
 
+mz::ftci::storage::index_range::operator std::vector<torch::indexing::TensorIndex>() const {
+    return mz::ftci::utils::range::to_slices<int64_t>(*this);
+}
+
 mz::ftci::storage::index_range::operator std::tuple<std::vector<int64_t>, std::vector<int64_t>>() const {
     return std::make_tuple(lower_bound, upper_bound);
 }

@@ -18,6 +18,7 @@ namespace mz::ftci::storage {
             const std::vector<int64_t>& lb() const;
             const std::vector<int64_t>& ub() const;
 
+            operator std::vector<torch::indexing::TensorIndex>() const;
             operator std::tuple<std::vector<int64_t>, std::vector<int64_t>>() const;
 
             index_range operator+(const index_range& other) const;

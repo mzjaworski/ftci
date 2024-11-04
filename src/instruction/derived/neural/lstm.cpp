@@ -1,10 +1,11 @@
-#include "../../../../include/ftci/instruction/derived/neural/recurrent.hpp"
+#include "../../../../include/ftci/instruction/derived/neural/lstm.hpp"
 #include "../../../../include/ftci/utils/range.hpp"
+#include <torch/torch.h>
 
-mz::ftci::instruction::RECURRENT::RECURRENT(const std::size_t in_reg, const std::size_t out_reg, const std::size_t max_history, const std::size_t max_layers) :
+mz::ftci::instruction::LSTM::LSTM(const std::size_t in_reg, const std::size_t out_reg, const std::size_t max_history, const std::size_t max_layers) :
     instruction(in_reg + out_reg + 2), in_reg(in_reg), out_reg(out_reg), max_history(std::max(max_history, static_cast<std::size_t>(1))), max_layers(std::max(max_layers, static_cast<std::size_t>(1))) {}
 
-void mz::ftci::instruction::RECURRENT::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+void mz::ftci::instruction::LSTM::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
 
     // compute history size and layer count
     const std::size_t history_size = std::max(static_cast<std::size_t>(opcodes[0]) % (max_history + 1), static_cast<std::size_t>(1));
@@ -42,7 +43,7 @@ void mz::ftci::instruction::RECURRENT::execute(std::shared_ptr<mz::ftci::interpr
     //     ps->_gpr[opcodes[i + 2]].set_data(output_tensor[static_cast<long>(i)]);
 }
 
-void mz::ftci::instruction::RECURRENT::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+void mz::ftci::instruction::LSTM::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     std::vector<std::tuple<std::vector<int64_t>, std::vector<int64_t>>> ranges;
     ranges.reserve(in_reg);
 
@@ -67,6 +68,6 @@ void mz::ftci::instruction::RECURRENT::update_index_range(std::shared_ptr<mz::ft
         ps->_gpr[opcodes[i + 2]].set_range(intersection);
 }
 
-std::size_t mz::ftci::instruction::RECURRENT::memory_budget() const {
-    return (in_reg * out_reg) + ((max_layers - 1) * out_reg * out_reg) + (max_layers * out_reg);
+std::size_t mz::ftci::instruction::LSTM::memory_budget() const {
+    return (4 * (in_reg + out_reg + 1) * out_reg) * max_layers;
 }
