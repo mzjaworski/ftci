@@ -169,7 +169,7 @@ namespace mz::ftci::utils::range {
     }
 
     /**
-    * Computes intersection (maximum overlapping interval)
+    * Computes intersection (minimum overlapping interval)
     * @param intervals
     */
     template <typename T> requires std::is_arithmetic_v<T>

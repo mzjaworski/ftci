@@ -7,7 +7,7 @@ namespace mz::ftci::instruction {
 
     struct CASUALCONV1D: public instruction {
         public:
-            explicit CASUALCONV1D(const std::size_t in_reg = 2, const std::size_t out_reg = 2, const std::size_t max_kernel = 100);
+            explicit CASUALCONV1D(const std::size_t in_reg = 2, const std::size_t out_reg = 2, const std::size_t max_kernel = 100, const std::size_t max_dilation = 10);
             void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override;
             void update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override;
             std::size_t memory_budget() const override;
@@ -16,6 +16,7 @@ namespace mz::ftci::instruction {
             std::size_t in_reg;
             std::size_t out_reg;
             std::size_t max_kernel;
+            std::size_t max_dilation;
             std::size_t stride;
     };
 

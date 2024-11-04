@@ -15,8 +15,8 @@ namespace mz::ftci::storage {
 
             void dump() const;
 
-            const std::vector<int64_t>& lb();
-            const std::vector<int64_t>& ub();
+            const std::vector<int64_t>& lb() const;
+            const std::vector<int64_t>& ub() const;
 
             operator std::tuple<std::vector<int64_t>, std::vector<int64_t>>() const;
 

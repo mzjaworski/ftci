@@ -1,13 +1,13 @@
 #include "../../../../include/ftci/instruction/derived/neural/casualconv1d.hpp"
 #include "../../../../include/ftci/utils/range.hpp"
 
-mz::ftci::instruction::CASUALCONV1D::CASUALCONV1D(const std::size_t in_reg, const std::size_t out_reg, const std::size_t max_kernel):
-    instruction(in_reg + out_reg + 2), in_reg(in_reg), out_reg(out_reg), max_kernel(max_kernel), stride(1) {}
+mz::ftci::instruction::CASUALCONV1D::CASUALCONV1D(const std::size_t in_reg, const std::size_t out_reg, const std::size_t max_kernel, const std::size_t max_dilation):
+    instruction(in_reg + out_reg + 2), in_reg(in_reg), out_reg(out_reg), max_kernel(max_kernel), max_dilation(max_dilation), stride(1) {}
 
 void mz::ftci::instruction::CASUALCONV1D::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     // compute kernel size and dilation
-    const std::size_t kernel_size = std::max(static_cast<std::size_t>(opcodes[0]) % max_kernel, static_cast<std::size_t>(3));
-    const std::size_t dilation = std::max(static_cast<std::size_t>(opcodes[1]) % static_cast<std::size_t>(std::floor((kernel_size - 1) / stride)), static_cast<std::size_t>(1));
+    const std::size_t kernel_size = std::max(static_cast<std::size_t>(opcodes[0]) % (max_kernel + 1), static_cast<std::size_t>(3));
+    const std::size_t dilation = std::max(std::min(static_cast<std::size_t>(opcodes[1]) % static_cast<std::size_t>(std::floor((kernel_size - 1) / stride)), max_dilation), static_cast<std::size_t>(1));
     const std::size_t padding = (kernel_size - 1) * dilation;
 
     // use this information to shape parameter tensor correctly
@@ -41,8 +41,21 @@ void mz::ftci::instruction::CASUALCONV1D::update_index_range(std::shared_ptr<mz:
     std::vector<std::tuple<std::vector<int64_t>, std::vector<int64_t>>> ranges;
     ranges.reserve(in_reg);
 
-    for (std::size_t i = 0; i < in_reg; ++i)
-        ranges.push_back(ps->_gpr[opcodes[out_reg + i + 2]].get_range());
+    // compute kernel size and dilation
+    const std::size_t kernel_size = std::max(static_cast<std::size_t>(opcodes[0]) % (max_kernel + 1), static_cast<std::size_t>(3));
+    const std::size_t dilation = std::max(std::min(static_cast<std::size_t>(opcodes[1]) % static_cast<std::size_t>(std::floor((kernel_size - 1) / stride)), max_dilation), static_cast<std::size_t>(1));
+    const std::size_t padding = (kernel_size - 1) * dilation;
+
+    for (std::size_t i = 0; i < in_reg; ++i) {
+        const storage::index_range& valid_range = ps->_gpr[opcodes[out_reg + i + 2]].get_range();
+
+        // displace first valid entry
+        std::vector<int64_t> lower_bound = std::vector<int64_t>(valid_range.lb().size(), 0.0);
+        std::vector<int64_t> upper_bound = std::vector<int64_t>(valid_range.lb().size(), 0.0);
+        lower_bound.back() += static_cast<int64_t>(padding);
+
+        ranges.push_back(valid_range + storage::index_range(lower_bound, upper_bound));
+    }
 
     const storage::index_range intersection = mz::ftci::utils::range::intersection(ranges);
 

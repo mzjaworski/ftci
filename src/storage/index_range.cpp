@@ -29,11 +29,11 @@ void mz::ftci::storage::index_range::dump() const {
     std::cout << "{" << serialize(lower_bound) << ", " << serialize(upper_bound) << "}" << std::endl;
 }
 
-const std::vector<int64_t>& mz::ftci::storage::index_range::lb() {
+const std::vector<int64_t>& mz::ftci::storage::index_range::lb() const {
     return lower_bound;
 }
 
-const std::vector<int64_t>& mz::ftci::storage::index_range::ub() {
+const std::vector<int64_t>& mz::ftci::storage::index_range::ub() const {
     return upper_bound;
 }
 

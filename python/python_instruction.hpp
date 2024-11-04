@@ -414,13 +414,13 @@ namespace mz::ftci::python {
             .def("memory_budget", &mz::ftci::instruction::LINEAR::memory_budget);
 
         py::class_<mz::ftci::instruction::CASUALCONV1D, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::CASUALCONV1D>>(m_instruction, "CASUALCONV1D")
-            .def(py::init<const std::size_t, const std::size_t, const std::size_t>(), py::arg("in_reg") = 2, py::arg("out_reg") = 2, py::arg("max_kernel") = 100)
+            .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t>(), py::arg("in_reg") = 2, py::arg("out_reg") = 2, py::arg("max_kernel") = 100, py::arg("max_dilation") = 10)
             .def("execute", &mz::ftci::instruction::CASUALCONV1D::execute, py::arg("ps"), py::arg("opcodes"))
             .def("update_index_range", &mz::ftci::instruction::CASUALCONV1D::execute, py::arg("ps"), py::arg("opcodes"))
             .def("memory_budget", &mz::ftci::instruction::CASUALCONV1D::memory_budget);
 
         py::class_<mz::ftci::instruction::RECURRENT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::RECURRENT>>(m_instruction, "RECURRENT")
-            .def(py::init<const std::size_t, const std::size_t, const std::size_t>(), py::arg("in_reg") = 2, py::arg("out_reg") = 2, py::arg("max_kernel") = 100)
+            .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t>(), py::arg("in_reg") = 2, py::arg("out_reg") = 2, py::arg("max_history") = 100, py::arg("max_layers") = 3)
             .def("execute", &mz::ftci::instruction::RECURRENT::execute, py::arg("ps"), py::arg("opcodes"))
             .def("update_index_range", &mz::ftci::instruction::RECURRENT::execute, py::arg("ps"), py::arg("opcodes"))
             .def("memory_budget", &mz::ftci::instruction::RECURRENT::memory_budget);
