@@ -1,5 +1,5 @@
-#ifndef MAX_HPP
-#define MAX_HPP
+#ifndef FTCI_MAX_HPP
+#define FTCI_MAX_HPP
 
 #include "../instruction.hpp"
 

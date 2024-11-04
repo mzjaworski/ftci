@@ -1,5 +1,5 @@
-#ifndef SIGMOID_HPP
-#define SIGMOID_HPP
+#ifndef FTCI_SIGMOID_HPP
+#define FTCI_SIGMOID_HPP
 
 #include "../../instruction.hpp"
 

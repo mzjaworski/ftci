@@ -1,5 +1,5 @@
-#ifndef INSTRUCTIONS_HPP
-#define INSTRUCTIONS_HPP
+#ifndef FTCI_INSTRUCTIONS_HPP
+#define FTCI_INSTRUCTIONS_HPP
 
 // activation function instructions
 #include "instruction/derived/activation/celu.hpp"
@@ -76,6 +76,7 @@
 // neural instructions
 #include "instruction/derived/neural/casualconv1d.hpp"
 #include "instruction/derived/neural/linear.hpp"
+#include "instruction/derived/neural/recurrent.hpp"
 
 // statistic instructions
 #include "instruction/derived/statistic/mean.hpp"

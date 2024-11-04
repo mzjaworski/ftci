@@ -1,5 +1,5 @@
-#ifndef ARGMIN_HPP
-#define ARGMIN_HPP
+#ifndef FTCI_ARGMIN_HPP
+#define FTCI_ARGMIN_HPP
 
 #include "../instruction.hpp"
 

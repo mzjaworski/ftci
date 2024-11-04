@@ -1,5 +1,5 @@
-#ifndef INSTRUCTION_SET_HPP
-#define INSTRUCTION_SET_HPP
+#ifndef FTCI_INSTRUCTION_SET_HPP
+#define FTCI_INSTRUCTION_SET_HPP
 
 #include "../instruction/instruction.hpp"
 #include <vector>

@@ -1,5 +1,5 @@
-#ifndef JNE_HPP
-#define JNE_HPP
+#ifndef FTCI_JNE_HPP
+#define FTCI_JNE_HPP
 
 #include "../../control_flow_instruction.hpp"
 

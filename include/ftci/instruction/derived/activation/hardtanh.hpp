@@ -1,5 +1,5 @@
-#ifndef HARDTANH_HPP
-#define HARDTANH_HPP
+#ifndef FTCI_HARDTANH_HPP
+#define FTCI_HARDTANH_HPP
 
 #include "../../instruction.hpp"
 

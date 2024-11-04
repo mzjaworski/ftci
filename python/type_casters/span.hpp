@@ -1,5 +1,5 @@
-#ifndef SPAN_HPP
-#define SPAN_HPP
+#ifndef FTCI_SPAN_HPP
+#define FTCI_SPAN_HPP
 
 #include <pybind11/cast.h>
 #include <pybind11/pybind11.h>

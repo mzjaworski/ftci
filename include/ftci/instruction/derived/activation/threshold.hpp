@@ -1,5 +1,5 @@
-#ifndef THRESHOLD_HPP
-#define THRESHOLD_HPP
+#ifndef FTCI_THRESHOLD_HPP
+#define FTCI_THRESHOLD_HPP
 
 #include "../../instruction.hpp"
 

@@ -1,5 +1,5 @@
-#ifndef SEQ_HPP
-#define SEQ_HPP
+#ifndef FTCI_SEQ_HPP
+#define FTCI_SEQ_HPP
 
 #include "../../instruction.hpp"
 

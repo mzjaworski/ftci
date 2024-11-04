@@ -1,5 +1,5 @@
-#ifndef NOOP_HPP
-#define NOOP_HPP
+#ifndef FTCI_NOOP_HPP
+#define FTCI_NOOP_HPP
 
 #include "../../instruction.hpp"
 

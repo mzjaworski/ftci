@@ -1,5 +1,5 @@
-#ifndef SLT_HPP
-#define SLT_HPP
+#ifndef FTCI_SLT_HPP
+#define FTCI_SLT_HPP
 
 #include "../../instruction.hpp"
 

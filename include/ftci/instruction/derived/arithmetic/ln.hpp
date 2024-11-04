@@ -1,5 +1,5 @@
-#ifndef LOG_HPP
-#define LOG_HPP
+#ifndef FTCI_LOG_HPP
+#define FTCI_LOG_HPP
 
 #include "../../instruction.hpp"
 

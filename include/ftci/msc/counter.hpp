@@ -1,5 +1,5 @@
-#ifndef COUNTER_HPP
-#define COUNTER_HPP
+#ifndef FTCI_COUNTER_HPP
+#define FTCI_COUNTER_HPP
 
 #include <cstddef>
 

@@ -1,5 +1,5 @@
-#ifndef SINH_HPP
-#define SINH_HPP
+#ifndef FTCI_SINH_HPP
+#define FTCI_SINH_HPP
 
 #include "../../instruction.hpp"
 

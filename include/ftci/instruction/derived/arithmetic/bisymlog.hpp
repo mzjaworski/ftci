@@ -1,5 +1,5 @@
-#ifndef BISYMLOG_HPP
-#define BISYMLOG_HPP
+#ifndef FTCI_BISYMLOG_HPP
+#define FTCI_BISYMLOG_HPP
 
 #include "../../instruction.hpp"
 

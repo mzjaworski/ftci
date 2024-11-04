@@ -1,5 +1,5 @@
-#ifndef PROGRAM_STATE_HPP
-#define PROGRAM_STATE_HPP
+#ifndef FTCI_PROGRAM_STATE_HPP
+#define FTCI_PROGRAM_STATE_HPP
 
 #include "../storage/register_group.hpp"
 #include "../storage/status_registers.hpp"

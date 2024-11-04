@@ -1,5 +1,5 @@
-#ifndef ARGMAX_HPP
-#define ARGMAX_HPP
+#ifndef FTCI_ARGMAX_HPP
+#define FTCI_ARGMAX_HPP
 
 #include "../instruction.hpp"
 

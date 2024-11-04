@@ -1,5 +1,5 @@
-#ifndef PROGRAM_HALTED_HPP
-#define PROGRAM_HALTED_HPP
+#ifndef FTCI_PROGRAM_HALTED_HPP
+#define FTCI_PROGRAM_HALTED_HPP
 
 #include <stdexcept>
 

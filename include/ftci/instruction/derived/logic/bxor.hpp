@@ -1,5 +1,5 @@
-#ifndef BXOR_HPP
-#define BXOR_HPP
+#ifndef FTCI_BXOR_HPP
+#define FTCI_BXOR_HPP
 
 #include "../../instruction.hpp"
 

@@ -1,5 +1,5 @@
-#ifndef TAN_HPP
-#define TAN_HPP
+#ifndef FTCI_TAN_HPP
+#define FTCI_TAN_HPP
 
 #include "../../instruction.hpp"
 

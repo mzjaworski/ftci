@@ -1,5 +1,5 @@
-#ifndef REGISTER_GROUP_HPP
-#define REGISTER_GROUP_HPP
+#ifndef FTCI_REGISTER_GROUP_HPP
+#define FTCI_REGISTER_GROUP_HPP
 
 #include "memory_register.hpp"
 #include <functional>

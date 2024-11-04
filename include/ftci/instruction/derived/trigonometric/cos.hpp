@@ -1,5 +1,5 @@
-#ifndef COS_HPP
-#define COS_HPP
+#ifndef FTCI_COS_HPP
+#define FTCI_COS_HPP
 
 #include "../../instruction.hpp"
 

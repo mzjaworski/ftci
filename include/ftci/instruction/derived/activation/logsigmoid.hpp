@@ -1,5 +1,5 @@
-#ifndef LOGSIGMOID_HPP
-#define LOGSIGMOID_HPP
+#ifndef FTCI_LOGSIGMOID_HPP
+#define FTCI_LOGSIGMOID_HPP
 
 #include "../../instruction.hpp"
 

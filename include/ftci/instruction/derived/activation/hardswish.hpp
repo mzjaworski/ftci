@@ -1,5 +1,5 @@
-#ifndef HARDSWISH_HPP
-#define HARDSWISH_HPP
+#ifndef FTCI_HARDSWISH_HPP
+#define FTCI_HARDSWISH_HPP
 
 #include "../../instruction.hpp"
 

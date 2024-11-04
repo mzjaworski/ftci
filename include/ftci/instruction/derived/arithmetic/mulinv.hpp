@@ -1,5 +1,5 @@
-#ifndef INV_HPP
-#define INV_HPP
+#ifndef FTCI_MULINV_HPP
+#define FTCI_MULINV_HPP
 
 #include "../../instruction.hpp"
 

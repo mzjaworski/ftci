@@ -1,5 +1,5 @@
-#ifndef MOVOUT_HPP
-#define MOVOUT_HPP
+#ifndef FTCI_MOVOUT_HPP
+#define FTCI_MOVOUT_HPP
 
 #include "../../instruction.hpp"
 

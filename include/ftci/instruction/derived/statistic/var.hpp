@@ -1,5 +1,5 @@
-#ifndef VAR_HPP
-#define VAR_HPP
+#ifndef FTCI_VAR_HPP
+#define FTCI_VAR_HPP
 
 #include "../../instruction.hpp"
 

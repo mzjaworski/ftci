@@ -1,5 +1,5 @@
-#ifndef SOFTPLUS_HPP
-#define SOFTPLUS_HPP
+#ifndef FTCI_SOFTPLUS_HPP
+#define FTCI_SOFTPLUS_HPP
 
 #include "../../instruction.hpp"
 

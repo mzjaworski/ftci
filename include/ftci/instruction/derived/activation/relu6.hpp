@@ -1,5 +1,5 @@
-#ifndef RELU6_HPP
-#define RELU6_HPP
+#ifndef FTCI_RELU6_HPP
+#define FTCI_RELU6_HPP
 
 #include "../../instruction.hpp"
 

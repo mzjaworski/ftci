@@ -1,5 +1,5 @@
-#ifndef MOVGP_HPP
-#define MOVGP_HPP
+#ifndef FTCI_MOVGP_HPP
+#define FTCI_MOVGP_HPP
 
 #include "../../instruction.hpp"
 

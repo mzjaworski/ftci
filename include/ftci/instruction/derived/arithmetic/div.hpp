@@ -1,5 +1,5 @@
-#ifndef DIV_HPP
-#define DIV_HPP
+#ifndef FTCI_DIV_HPP
+#define FTCI_DIV_HPP
 
 #include "../../instruction.hpp"
 

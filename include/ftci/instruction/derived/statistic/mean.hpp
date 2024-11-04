@@ -1,5 +1,5 @@
-#ifndef MEAN_HPP
-#define MEAN_HPP
+#ifndef FTCI_MEAN_HPP
+#define FTCI_MEAN_HPP
 
 #include "../../instruction.hpp"
 

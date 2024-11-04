@@ -1,5 +1,5 @@
-#ifndef BISYMINV_HPP
-#define BISYMINV_HPP
+#ifndef FTCI_BISYMINV_HPP
+#define FTCI_BISYMINV_HPP
 
 #include "../../instruction.hpp"
 

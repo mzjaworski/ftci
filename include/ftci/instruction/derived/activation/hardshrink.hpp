@@ -1,5 +1,5 @@
-#ifndef HARDSHRINK_HPP
-#define HARDSHRINK_HPP
+#ifndef FTCI_HARDSHRINK_HPP
+#define FTCI_HARDSHRINK_HPP
 
 #include "../../instruction.hpp"
 

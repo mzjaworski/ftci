@@ -1,5 +1,5 @@
-#ifndef PYTHON_INTERPRETER_HPP
-#define PYTHON_INTERPRETER_HPP
+#ifndef FTCI_PYTHON_INTERPRETER_HPP
+#define FTCI_PYTHON_INTERPRETER_HPP
 
 #include "../include/ftci/interpreter/context.hpp"
 #include "../include/ftci/interpreter/instruction_set.hpp"

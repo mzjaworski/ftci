@@ -1,5 +1,5 @@
-#ifndef ALT_HPP
-#define ALT_HPP
+#ifndef FTCI_ALT_HPP
+#define FTCI_ALT_HPP
 
 #include "../../instruction.hpp"
 

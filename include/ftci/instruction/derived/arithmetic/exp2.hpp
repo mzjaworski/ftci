@@ -1,5 +1,5 @@
-#ifndef EXP2_HPP
-#define EXP2_HPP
+#ifndef FTCI_EXP2_HPP
+#define FTCI_EXP2_HPP
 
 #include "../../instruction.hpp"
 

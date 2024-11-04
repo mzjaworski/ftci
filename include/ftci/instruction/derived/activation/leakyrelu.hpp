@@ -1,5 +1,5 @@
-#ifndef LEAKYRELU_HPP
-#define LEAKYRELU_HPP
+#ifndef FTCI_LEAKYRELU_HPP
+#define FTCI_LEAKYRELU_HPP
 
 #include "../../instruction.hpp"
 

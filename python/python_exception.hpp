@@ -1,5 +1,5 @@
-#ifndef PYTHON_EXCEPTION_HPP
-#define PYTHON_EXCEPTION_HPP
+#ifndef FTCI_PYTHON_EXCEPTION_HPP
+#define FTCI_PYTHON_EXCEPTION_HPP
 
 #include "../include/ftci/exception/inconsistent_state.hpp"
 #include "../include/ftci/exception/program_halted.hpp"

@@ -1,5 +1,5 @@
-#ifndef SQRT_HPP
-#define SQRT_HPP
+#ifndef FTCI_SQRT_HPP
+#define FTCI_SQRT_HPP
 
 #include "../../instruction.hpp"
 

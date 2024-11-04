@@ -1,5 +1,5 @@
-#ifndef ABS_HPP
-#define ABS_HPP
+#ifndef FTCI_ABS_HPP
+#define FTCI_ABS_HPP
 
 #include "../../instruction.hpp"
 

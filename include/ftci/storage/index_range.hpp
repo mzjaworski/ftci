@@ -1,5 +1,5 @@
-#ifndef INPUT_RANGE_HPP
-#define INPUT_RANGE_HPP
+#ifndef FTCI_INPUT_RANGE_HPP
+#define FTCI_INPUT_RANGE_HPP
 
 #include <torch/torch.h>
 

@@ -1,5 +1,5 @@
-#ifndef MISH_HPP
-#define MISH_HPP
+#ifndef FTCI_MISH_HPP
+#define FTCI_MISH_HPP
 
 #include "../../instruction.hpp"
 

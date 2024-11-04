@@ -1,5 +1,5 @@
-#ifndef MEMORY_REGISTER_HPP
-#define MEMORY_REGISTER_HPP
+#ifndef FTCI_MEMORY_REGISTER_HPP
+#define FTCI_MEMORY_REGISTER_HPP
 
 #include "index_range.hpp"
 #include <string>

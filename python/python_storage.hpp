@@ -1,5 +1,5 @@
-#ifndef PYTHON_STORAGE_HPP
-#define PYTHON_STORAGE_HPP
+#ifndef FTCI_PYTHON_STORAGE_HPP
+#define FTCI_PYTHON_STORAGE_HPP
 
 #include "../include/ftci/storage/index_range.hpp"
 #include "../include/ftci/storage/memory_register.hpp"

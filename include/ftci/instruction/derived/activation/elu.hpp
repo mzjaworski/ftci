@@ -1,5 +1,5 @@
-#ifndef ELU_HPP
-#define ELU_HPP
+#ifndef FTCI_ELU_HPP
+#define FTCI_ELU_HPP
 
 #include "../../instruction.hpp"
 

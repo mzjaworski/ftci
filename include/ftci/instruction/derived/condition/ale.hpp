@@ -1,5 +1,5 @@
-#ifndef ALE_HPP
-#define ALE_HPP
+#ifndef FTCI_ALE_HPP
+#define FTCI_ALE_HPP
 
 #include "../../instruction.hpp"
 

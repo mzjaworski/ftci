@@ -1,5 +1,5 @@
-#ifndef JE_HPP
-#define JE_HPP
+#ifndef FTCI_JE_HPP
+#define FTCI_JE_HPP
 
 #include "../../control_flow_instruction.hpp"
 

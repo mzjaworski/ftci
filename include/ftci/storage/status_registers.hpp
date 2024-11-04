@@ -1,5 +1,5 @@
-#ifndef STATUS_REGISTERS_HPP
-#define STATUS_REGISTERS_HPP
+#ifndef FTCI_STATUS_REGISTERS_HPP
+#define FTCI_STATUS_REGISTERS_HPP
 
 namespace mz::ftci::storage {
 

@@ -1,5 +1,5 @@
-#ifndef COSH_HPP
-#define COSH_HPP
+#ifndef FTCI_COSH_HPP
+#define FTCI_COSH_HPP
 
 #include "../../instruction.hpp"
 

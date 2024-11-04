@@ -1,5 +1,5 @@
-#ifndef MEDIAN_HPP
-#define MEDIAN_HPP
+#ifndef FTCI_MEDIAN_HPP
+#define FTCI_MEDIAN_HPP
 
 #include "../../instruction.hpp"
 

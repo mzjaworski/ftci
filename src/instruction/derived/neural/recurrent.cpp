@@ -1,0 +1,55 @@
+#include "../../../../include/ftci/instruction/derived/neural/recurrent.hpp"
+#include "../../../../include/ftci/utils/range.hpp"
+
+mz::ftci::instruction::RECURRENT::RECURRENT(const std::size_t in_reg, const std::size_t out_reg, const std::size_t max_kernel):
+    instruction(in_reg + out_reg + 2), in_reg(in_reg), out_reg(out_reg), max_kernel(max_kernel), stride(1) {}
+
+void mz::ftci::instruction::RECURRENT::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+    // compute kernel size and dilation
+    const std::size_t kernel_size = std::max(static_cast<std::size_t>(opcodes[0]) % max_kernel, static_cast<std::size_t>(3));
+    const std::size_t dilation = std::max(static_cast<std::size_t>(opcodes[1]) % static_cast<std::size_t>(std::floor((kernel_size - 1) / stride)), static_cast<std::size_t>(1));
+    const std::size_t padding = (kernel_size - 1) * dilation;
+
+    // use this information to shape parameter tensor correctly
+    const torch::Tensor memory = ps->_dst.get_data().index({static_cast<long>(static_cast<std::size_t>(ps->ic) - 1), torch::indexing::Slice()});
+    const std::size_t weights_end = (in_reg * out_reg * kernel_size);
+
+    // extract weights and parameters of the convolution
+    const torch::Tensor weights = memory.slice(0, 0, weights_end).view({static_cast<long>(out_reg), static_cast<long>(in_reg), static_cast<long>(kernel_size)});
+    const torch::Tensor bias = memory.slice(0, weights_end, weights_end + out_reg);
+
+    // assemble data tensor
+    std::vector<torch::Tensor> data;
+    data.reserve(in_reg);
+
+    for (std::size_t i = 0; i < in_reg; ++i)
+        data.push_back(ps->_gpr[opcodes[out_reg + i + 2]].get_data());
+
+    torch::Tensor data_tensor = torch::stack(data).unsqueeze_(0);
+
+    // compute convolutions
+    data_tensor = torch::nn::functional::pad(data_tensor, torch::nn::functional::PadFuncOptions({static_cast<long>(padding), 0}));
+    data_tensor = torch::nn::functional::conv1d(data_tensor, weights, torch::nn::functional::Conv1dFuncOptions().bias(bias).dilation(static_cast<long>(dilation)).stride(static_cast<long>(stride)));
+    data_tensor = data_tensor.squeeze_(0);
+
+    // write data back into correct registers
+    for (std::size_t i = 0; i < out_reg; ++i)
+        ps->_gpr[opcodes[i + 2]].set_data(data_tensor[static_cast<long>(i)]);
+}
+
+void mz::ftci::instruction::CASUALCONV1D::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+    std::vector<std::tuple<std::vector<int64_t>, std::vector<int64_t>>> ranges;
+    ranges.reserve(in_reg);
+
+    for (std::size_t i = 0; i < in_reg; ++i)
+        ranges.push_back(ps->_gpr[opcodes[out_reg + i + 2]].get_range());
+
+    const storage::index_range intersection = mz::ftci::utils::range::intersection(ranges);
+
+    for (std::size_t i = 0; i < out_reg; ++i)
+        ps->_gpr[opcodes[i + 2]].set_range(intersection);
+}
+
+std::size_t mz::ftci::instruction::CASUALCONV1D::memory_budget() const {
+    return (in_reg * out_reg * max_kernel) + out_reg;
+}

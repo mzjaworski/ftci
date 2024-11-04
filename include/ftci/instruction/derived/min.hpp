@@ -1,5 +1,5 @@
-#ifndef MIN_HPP
-#define MIN_HPP
+#ifndef FTCI_MIN_HPP
+#define FTCI_MIN_HPP
 
 #include "../instruction.hpp"
 

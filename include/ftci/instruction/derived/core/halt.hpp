@@ -1,5 +1,5 @@
-#ifndef HALT_HPP
-#define HALT_HPP
+#ifndef FTCI_HALT_HPP
+#define FTCI_HALT_HPP
 
 #include "../../instruction.hpp"
 

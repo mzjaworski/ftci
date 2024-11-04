@@ -1,11 +1,11 @@
-#ifndef CASUALCONV1D_HPP
-#define CASUALCONV1D_HPP
+#ifndef FTCI_CASUALCONV1D_HPP
+#define FTCI_CASUALCONV1D_HPP
 
 #include "../../instruction.hpp"
 
 namespace mz::ftci::instruction {
 
-    struct CASUALCONV1D : public instruction {
+    struct CASUALCONV1D: public instruction {
         public:
             explicit CASUALCONV1D(const std::size_t in_reg = 2, const std::size_t out_reg = 2, const std::size_t max_kernel = 100);
             void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override;

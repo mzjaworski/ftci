@@ -1,5 +1,5 @@
-#ifndef PYTHON_MSC_HPP
-#define PYTHON_MSC_HPP
+#ifndef FTCI_PYTHON_MSC_HPP
+#define FTCI_PYTHON_MSC_HPP
 
 #include "../include/ftci/msc/counter.hpp"
 

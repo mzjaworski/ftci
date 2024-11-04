@@ -1,5 +1,5 @@
-#ifndef AEQ_HPP
-#define AEQ_HPP
+#ifndef FTCI_AEQ_HPP
+#define FTCI_AEQ_HPP
 
 #include "../../instruction.hpp"
 

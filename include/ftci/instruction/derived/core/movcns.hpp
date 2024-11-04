@@ -1,5 +1,5 @@
-#ifndef MOVCNS_HPP
-#define MOVCNS_HPP
+#ifndef FTCI_MOVCNS_HPP
+#define FTCI_MOVCNS_HPP
 
 #include "../../instruction.hpp"
 

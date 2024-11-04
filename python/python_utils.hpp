@@ -1,5 +1,5 @@
-#ifndef PYTHON_UTILS_HPP
-#define PYTHON_UTILS_HPP
+#ifndef FTCI_PYTHON_UTILS_HPP
+#define FTCI_PYTHON_UTILS_HPP
 
 #include "../include/ftci/utils/range.hpp"
 

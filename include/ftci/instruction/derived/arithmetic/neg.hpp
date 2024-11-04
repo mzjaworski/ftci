@@ -1,5 +1,5 @@
-#ifndef NEG_HPP
-#define NEG_HPP
+#ifndef FTCI_NEG_HPP
+#define FTCI_NEG_HPP
 
 #include "../../instruction.hpp"
 

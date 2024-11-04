@@ -1,5 +1,5 @@
-#ifndef CONTEXT_HPP
-#define CONTEXT_HPP
+#ifndef FTCI_CONTEXT_HPP
+#define FTCI_CONTEXT_HPP
 
 #include "instruction_set.hpp"
 #include "program_state.hpp"

@@ -1,5 +1,5 @@
-#ifndef POW_HPP
-#define POW_HPP
+#ifndef FTCI_POW_HPP
+#define FTCI_POW_HPP
 
 #include "../../instruction.hpp"
 

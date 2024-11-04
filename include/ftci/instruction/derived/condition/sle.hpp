@@ -1,5 +1,5 @@
-#ifndef SLE_HPP
-#define SLE_HPP
+#ifndef FTCI_SLE_HPP
+#define FTCI_SLE_HPP
 
 #include "../../instruction.hpp"
 

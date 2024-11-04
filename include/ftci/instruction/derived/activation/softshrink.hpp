@@ -1,5 +1,5 @@
-#ifndef SOFTSHRINK_HPP
-#define SOFTSHRINK_HPP
+#ifndef FTCI_SOFTSHRINK_HPP
+#define FTCI_SOFTSHRINK_HPP
 
 #include "../../instruction.hpp"
 

@@ -1,5 +1,5 @@
-#ifndef GELU_HPP
-#define GELU_HPP
+#ifndef FTCI_GELU_HPP
+#define FTCI_GELU_HPP
 
 #include "../../instruction.hpp"
 

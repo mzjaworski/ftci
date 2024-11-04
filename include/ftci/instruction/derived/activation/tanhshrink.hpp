@@ -1,5 +1,5 @@
-#ifndef TANHSHRINK_HPP
-#define TANHSHRINK_HPP
+#ifndef FTCI_TANHSHRINK_HPP
+#define FTCI_TANHSHRINK_HPP
 
 #include "../../instruction.hpp"
 

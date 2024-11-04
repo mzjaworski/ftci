@@ -1,5 +1,5 @@
-#ifndef INSTRUCTION_HPP
-#define INSTRUCTION_HPP
+#ifndef FTCI_INSTRUCTION_HPP
+#define FTCI_INSTRUCTION_HPP
 
 #include "../interpreter/program_state.hpp"
 #include <span>

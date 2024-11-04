@@ -1,5 +1,5 @@
-#ifndef AGT_HPP
-#define AGT_HPP
+#ifndef FTCI_AGT_HPP
+#define FTCI_AGT_HPP
 
 #include "../../instruction.hpp"
 

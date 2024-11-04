@@ -1,5 +1,5 @@
-#ifndef AGE_HPP
-#define AGE_HPP
+#ifndef FTCI_AGE_HPP
+#define FTCI_AGE_HPP
 
 #include "../../instruction.hpp"
 

@@ -1,5 +1,5 @@
-#ifndef RANGE_ARITHMETIC_HPP
-#define RANGE_ARITHMETIC_HPP
+#ifndef FTCI_RANGE_ARITHMETIC_HPP
+#define FTCI_RANGE_ARITHMETIC_HPP
 
 #include <stdexcept>
 #include <algorithm>
