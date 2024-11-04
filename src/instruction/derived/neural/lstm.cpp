@@ -50,19 +50,17 @@ void mz::ftci::instruction::LSTM::update_index_range(std::shared_ptr<mz::ftci::i
     // retrieve history size
     const std::size_t history_size = std::max(static_cast<std::size_t>(opcodes[0]) % (max_history + 1), static_cast<std::size_t>(1));
 
-    for (std::size_t i = 0; i < in_reg; ++i) {
-        const storage::index_range& valid_range = ps->_gpr[opcodes[out_reg + i + 2]].get_range();
-
-        // displace first valid entry
-        std::vector<int64_t> lower_bound = std::vector<int64_t>(valid_range.lb().size(), 0.0);
-        std::vector<int64_t> upper_bound = std::vector<int64_t>(valid_range.lb().size(), 0.0);
-        lower_bound.back() += static_cast<int64_t>(history_size);
-
-        ranges.push_back(valid_range + storage::index_range(lower_bound, upper_bound));
-    }
+    for (std::size_t i = 0; i < in_reg; ++i)
+        ranges.push_back(ps->_gpr[opcodes[out_reg + i + 2]].get_range());
 
     // compute range intersection
     storage::index_range intersection = mz::ftci::utils::range::intersection(ranges);
+
+    std::vector<int64_t> lower_bound = std::vector<int64_t>(intersection.lb().size(), 0.0);
+    std::vector<int64_t> upper_bound = std::vector<int64_t>(intersection.ub().size(), 0.0);
+    lower_bound.back() += static_cast<int64_t>(history_size);
+
+    intersection = intersection + storage::index_range(lower_bound, upper_bound);
 
     for (std::size_t i = 0; i < out_reg; ++i)
         ps->_gpr[opcodes[i + 2]].set_range(intersection);

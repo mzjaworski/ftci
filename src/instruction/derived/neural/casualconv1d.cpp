@@ -46,18 +46,16 @@ void mz::ftci::instruction::CASUALCONV1D::update_index_range(std::shared_ptr<mz:
     const std::size_t dilation = std::max(std::min(static_cast<std::size_t>(opcodes[1]) % static_cast<std::size_t>(std::floor((kernel_size - 1) / stride)), max_dilation), static_cast<std::size_t>(1));
     const std::size_t padding = (kernel_size - 1) * dilation;
 
-    for (std::size_t i = 0; i < in_reg; ++i) {
-        const storage::index_range& valid_range = ps->_gpr[opcodes[out_reg + i + 2]].get_range();
+    for (std::size_t i = 0; i < in_reg; ++i)
+        ranges.push_back(ps->_gpr[opcodes[out_reg + i + 2]].get_range());
 
-        // displace first valid entry
-        std::vector<int64_t> lower_bound = std::vector<int64_t>(valid_range.lb().size(), 0.0);
-        std::vector<int64_t> upper_bound = std::vector<int64_t>(valid_range.lb().size(), 0.0);
-        lower_bound.back() += static_cast<int64_t>(padding);
+    storage::index_range intersection = mz::ftci::utils::range::intersection(ranges);
 
-        ranges.push_back(valid_range + storage::index_range(lower_bound, upper_bound));
-    }
+    std::vector<int64_t> lower_bound = std::vector<int64_t>(intersection.lb().size(), 0.0);
+    std::vector<int64_t> upper_bound = std::vector<int64_t>(intersection.ub().size(), 0.0);
+    lower_bound.back() += static_cast<int64_t>(padding);
 
-    const storage::index_range intersection = mz::ftci::utils::range::intersection(ranges);
+    intersection = intersection + storage::index_range(lower_bound, upper_bound);
 
     for (std::size_t i = 0; i < out_reg; ++i)
         ps->_gpr[opcodes[i + 2]].set_range(intersection);
