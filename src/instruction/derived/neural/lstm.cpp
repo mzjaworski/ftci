@@ -2,8 +2,9 @@
 #include "../../../../include/ftci/utils/range.hpp"
 #include <torch/torch.h>
 
-mz::ftci::instruction::LSTM::LSTM(const std::size_t in_reg, const std::size_t out_reg, const std::size_t max_history, const std::size_t max_layers) :
-    instruction(in_reg + out_reg + 2), in_reg(in_reg), out_reg(out_reg), max_history(std::max(max_history, static_cast<std::size_t>(1))), max_layers(std::max(max_layers, static_cast<std::size_t>(1))) {}
+mz::ftci::instruction::LSTM::LSTM(const std::size_t in_reg, const std::size_t out_reg, const std::size_t max_history, const std::size_t max_layers, const std::size_t max_batch_size):
+    instruction(in_reg + out_reg + 2), in_reg(in_reg), out_reg(out_reg), max_history(std::max(max_history, static_cast<std::size_t>(1))),
+    max_layers(std::max(max_layers, static_cast<std::size_t>(1))), max_batch_size(std::max(max_batch_size, static_cast<std::size_t>(1))) {}
 
 void mz::ftci::instruction::LSTM::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
 
@@ -11,36 +12,78 @@ void mz::ftci::instruction::LSTM::execute(std::shared_ptr<mz::ftci::interpreter:
     const std::size_t history_size = std::max(static_cast<std::size_t>(opcodes[0]) % (max_history + 1), static_cast<std::size_t>(1));
     const std::size_t layer_count = std::max(static_cast<std::size_t>(opcodes[1]) % (max_layers + 1), static_cast<std::size_t>(1));
 
-    //
-    //
-    // // Define LSTM input and hidden dimensions
-    // const std::size_t input_size = in_reg;
-    //
-    // // Extract weights and parameters of the LSTM
-    // const torch::Tensor memory = ps->_dst.get_data().index({static_cast<long>(static_cast<std::size_t>(ps->ic) - 1), torch::indexing::Slice()});
-    // const std::size_t weights_end = (4 * hidden_size * (input_size + hidden_size));
-    //
-    // const torch::Tensor weights = memory.slice(0, 0, weights_end).view({4 * hidden_size, input_size + hidden_size});
-    // const torch::Tensor bias = memory.slice(0, weights_end, weights_end + (4 * hidden_size));
-    //
-    // // Assemble data tensor
-    // std::vector<torch::Tensor> data;
-    // data.reserve(in_reg);
-    // for (std::size_t i = 0; i < in_reg; ++i)
-    //     data.push_back(ps->_gpr[opcodes[out_reg + i + 2]].get_data());
-    // torch::Tensor data_tensor = torch::stack(data).unsqueeze_(0);  // shape: [1, seq_len, in_reg]
-    //
-    // // Initialize hidden and cell states for LSTM
-    // torch::Tensor h_t = torch::zeros({1, 1, static_cast<long>(hidden_size)});
-    // torch::Tensor c_t = torch::zeros({1, 1, static_cast<long>(hidden_size)});
-    //
-    // // LSTM forward pass
-    // auto lstm_output = torch::lstm(data_tensor, std::make_tuple(h_t, c_t), weights, bias);
-    // torch::Tensor output_tensor = std::get<0>(lstm_output).squeeze_(0); // Remove batch dimension
-    //
-    // // Write data back into correct registers
-    // for (std::size_t i = 0; i < out_reg; ++i)
-    //     ps->_gpr[opcodes[i + 2]].set_data(output_tensor[static_cast<long>(i)]);
+    // retrieve memory
+    const torch::Tensor memory = ps->_dst.get_data().index({static_cast<long>(static_cast<std::size_t>(ps->ic) - 1), torch::indexing::Slice()});
+
+    // assemble data tensor
+    std::vector<torch::Tensor> data; data.reserve(in_reg);
+
+    for (std::size_t i = 0; i < in_reg; ++i)
+        data.push_back(ps->_gpr[opcodes[out_reg + i + 2]].get_data());
+
+    torch::Tensor data_tensor = torch::stack(data);
+    data_tensor = torch::nn::functional::pad(data_tensor, torch::nn::functional::PadFuncOptions({static_cast<long>(history_size - 1), 0}));
+    data_tensor = data_tensor.transpose_(0, 1).unfold(0, static_cast<int64_t>(history_size), 1).transpose_(1, 2);
+
+    // spawn LSTM module
+    torch::nn::LSTM lstm = torch::nn::LSTM(torch::nn::LSTMOptions(static_cast<int64_t>(in_reg), static_cast<int64_t>(out_reg)).num_layers(static_cast<int64_t>(layer_count)).batch_first(true).dropout(0.0));
+
+    // move it to correct device and ensure it has correct type
+    lstm->to(data_tensor.scalar_type());
+    lstm->to(memory.device());
+
+    // manually override weights and biases for each layer
+    torch::OrderedDict<std::string, torch::Tensor> parameters = lstm->named_parameters();
+    int64_t offset = 0;
+
+    for (std::size_t i = 0; i < layer_count; ++i) {
+        const int64_t input_dim = static_cast<int64_t>((i == 0) ? in_reg : out_reg);
+
+        torch::Tensor w_ih = memory.narrow(0, offset, static_cast<int64_t>(4 * out_reg * input_dim)).view({static_cast<int64_t>(4 * out_reg), input_dim});
+        offset += static_cast<int64_t>(4 * out_reg * input_dim);
+
+        torch::Tensor w_hh = memory.narrow(0, offset, static_cast<int64_t>(4 * out_reg * out_reg)).view({static_cast<int64_t>(4 * out_reg), static_cast<int64_t>(out_reg)});
+        offset += static_cast<int64_t>(4 * out_reg * out_reg);
+
+        torch::Tensor b_ih = memory.narrow(0, offset, static_cast<int64_t>(4 * out_reg));
+        offset += static_cast<int64_t>(4 * out_reg);
+
+        torch::Tensor b_hh = memory.narrow(0, offset, static_cast<int64_t>(4 * out_reg));
+        offset += static_cast<int64_t>(4 * out_reg);
+
+        parameters[std::format("weight_ih_l{}", i)] = w_ih;
+        parameters[std::format("weight_hh_l{}", i)] = w_hh;
+        parameters[std::format("bias_ih_l{}", i)] = b_hh;
+        parameters[std::format("bias_hh_l{}", i)] = b_hh;
+    }
+
+    // force parameters to reside in contiguous memory
+    lstm->to(data_tensor.device());
+    // lstm->flatten_parameters(); for now its not needed!
+
+    torch::Tensor final;
+    {
+        const std::size_t entry_count = static_cast<std::size_t>(data_tensor.size(0));
+        std::vector<torch::Tensor> outputs; outputs.reserve(std::ceil(static_cast<double>(entry_count) / static_cast<double>(max_batch_size)));
+
+        for (std::size_t i = 0; i < entry_count; i += max_batch_size) {
+            const std::size_t batch_size = std::min(max_batch_size, entry_count - i);
+            torch::Tensor batch = data_tensor.narrow(0, static_cast<int64_t>(i),  static_cast<int64_t>(batch_size));
+
+            torch::Tensor h = torch::zeros({lstm->options.num_layers(), static_cast<int64_t>(batch_size), lstm->options.hidden_size()}, at::TensorOptions().dtype(data_tensor.dtype()).device(data_tensor.device()));
+            torch::Tensor c = torch::zeros({lstm->options.num_layers(), static_cast<int64_t>(batch_size), lstm->options.hidden_size()}, at::TensorOptions().dtype(data_tensor.dtype()).device(data_tensor.device()));
+
+            torch::Tensor batch_output;
+            std::tie(batch_output, std::ignore) = lstm->forward(batch, std::make_tuple(h, c));
+            outputs.push_back(batch_output.index({torch::indexing::Slice(), -1}));
+        }
+
+        final = torch::cat(outputs, 0).transpose_(0, 1);
+    }
+
+    // write data back
+    for (std::size_t i = 0; i < out_reg; ++i)
+        ps->_gpr[opcodes[i + 2]].set_data(final[static_cast<long>(i)]);
 }
 
 void mz::ftci::instruction::LSTM::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
@@ -67,5 +110,6 @@ void mz::ftci::instruction::LSTM::update_index_range(std::shared_ptr<mz::ftci::i
 }
 
 std::size_t mz::ftci::instruction::LSTM::memory_budget() const {
-    return (4 * (in_reg + out_reg + 1) * out_reg) * max_layers;
+    return ((4 * out_reg * in_reg) + (4 * out_reg * out_reg) + 2 * (4 * out_reg))
+        + ((max_layers - 1) * (2 * (4 * out_reg * out_reg) + 2 * (4 * out_reg)));
 }
