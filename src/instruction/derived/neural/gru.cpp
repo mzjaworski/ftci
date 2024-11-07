@@ -26,30 +26,30 @@ void mz::ftci::instruction::GRU::execute(std::shared_ptr<mz::ftci::interpreter::
     data_tensor = data_tensor.transpose_(0, 1).unfold(0, static_cast<int64_t>(history_size), 1).transpose_(1, 2);
 
     // spawn LSTM module
-    torch::nn::LSTM lstm = torch::nn::LSTM(torch::nn::LSTMOptions(static_cast<int64_t>(in_reg), static_cast<int64_t>(out_reg)).num_layers(static_cast<int64_t>(layer_count)).batch_first(true).dropout(0.0));
+    torch::nn::GRU gru = torch::nn::GRU(torch::nn::GRUOptions(static_cast<int64_t>(in_reg), static_cast<int64_t>(out_reg)).num_layers(static_cast<int64_t>(layer_count)).batch_first(true).dropout(0.0));
 
     // move it to correct device and ensure it has correct type
-    lstm->to(data_tensor.scalar_type());
-    lstm->to(memory.device());
+    gru->to(data_tensor.scalar_type());
+    gru->to(memory.device());
 
     // manually override weights and biases for each layer
-    torch::OrderedDict<std::string, torch::Tensor> parameters = lstm->named_parameters();
+    torch::OrderedDict<std::string, torch::Tensor> parameters = gru->named_parameters();
     int64_t offset = 0;
 
-    for (std::size_t i = 0; i < layer_count; ++i) { // TODO adjust this
+    for (std::size_t i = 0; i < layer_count; ++i) {
         const int64_t input_dim = static_cast<int64_t>((i == 0) ? in_reg : out_reg);
 
-        torch::Tensor w_ih = memory.narrow(0, offset, static_cast<int64_t>(4 * out_reg * input_dim)).view({static_cast<int64_t>(4 * out_reg), input_dim});
-        offset += static_cast<int64_t>(4 * out_reg * input_dim);
+        torch::Tensor w_ih = memory.narrow(0, offset, static_cast<int64_t>(3 * out_reg * input_dim)).view({static_cast<int64_t>(3 * out_reg), input_dim});
+        offset += static_cast<int64_t>(3 * out_reg * input_dim);
 
-        torch::Tensor w_hh = memory.narrow(0, offset, static_cast<int64_t>(4 * out_reg * out_reg)).view({static_cast<int64_t>(4 * out_reg), static_cast<int64_t>(out_reg)});
-        offset += static_cast<int64_t>(4 * out_reg * out_reg);
+        torch::Tensor w_hh = memory.narrow(0, offset, static_cast<int64_t>(3 * out_reg * out_reg)).view({static_cast<int64_t>(3 * out_reg), static_cast<int64_t>(out_reg)});
+        offset += static_cast<int64_t>(3 * out_reg * out_reg);
 
-        torch::Tensor b_ih = memory.narrow(0, offset, static_cast<int64_t>(4 * out_reg));
-        offset += static_cast<int64_t>(4 * out_reg);
+        torch::Tensor b_ih = memory.narrow(0, offset, static_cast<int64_t>(3 * out_reg));
+        offset += static_cast<int64_t>(3 * out_reg);
 
-        torch::Tensor b_hh = memory.narrow(0, offset, static_cast<int64_t>(4 * out_reg));
-        offset += static_cast<int64_t>(4 * out_reg);
+        torch::Tensor b_hh = memory.narrow(0, offset, static_cast<int64_t>(3 * out_reg));
+        offset += static_cast<int64_t>(3 * out_reg);
 
         parameters[std::format("weight_ih_l{}", i)] = w_ih;
         parameters[std::format("weight_hh_l{}", i)] = w_hh;
@@ -58,8 +58,8 @@ void mz::ftci::instruction::GRU::execute(std::shared_ptr<mz::ftci::interpreter::
     }
 
     // force parameters to reside in contiguous memory
-    lstm->to(data_tensor.device());
-    // lstm->flatten_parameters(); for now its not needed!
+    gru->to(data_tensor.device());
+    // gru->flatten_parameters(); for now its not needed!
 
     torch::Tensor final;
     {
@@ -70,11 +70,10 @@ void mz::ftci::instruction::GRU::execute(std::shared_ptr<mz::ftci::interpreter::
             const std::size_t batch_size = std::min(max_batch_size, entry_count - i);
             torch::Tensor batch = data_tensor.narrow(0, static_cast<int64_t>(i),  static_cast<int64_t>(batch_size));
 
-            torch::Tensor h = torch::zeros({lstm->options.num_layers(), static_cast<int64_t>(batch_size), lstm->options.hidden_size()}, at::TensorOptions().dtype(data_tensor.dtype()).device(data_tensor.device()));
-            torch::Tensor c = torch::zeros({lstm->options.num_layers(), static_cast<int64_t>(batch_size), lstm->options.hidden_size()}, at::TensorOptions().dtype(data_tensor.dtype()).device(data_tensor.device()));
+            torch::Tensor hx = torch::zeros({gru->options.num_layers(), static_cast<int64_t>(batch_size), gru->options.hidden_size()}, at::TensorOptions().dtype(data_tensor.dtype()).device(data_tensor.device()));
 
             torch::Tensor batch_output;
-            std::tie(batch_output, std::ignore) = lstm->forward(batch, std::make_tuple(h, c));
+            std::tie(batch_output, std::ignore) = gru->forward(batch, hx);
             outputs.push_back(batch_output.index({torch::indexing::Slice(), -1}));
         }
 
@@ -109,7 +108,7 @@ void mz::ftci::instruction::GRU::update_index_range(std::shared_ptr<mz::ftci::in
         ps->_gpr[opcodes[i + 2]].set_range(intersection);
 }
 
-std::size_t mz::ftci::instruction::GRU::memory_budget() const { // TODO adjust this
-    return ((4 * out_reg * in_reg) + (4 * out_reg * out_reg) + 2 * (4 * out_reg))
-        + ((max_layers - 1) * (2 * (4 * out_reg * out_reg) + 2 * (4 * out_reg)));
+std::size_t mz::ftci::instruction::GRU::memory_budget() const {
+    return (3 * (out_reg * in_reg) + 3 * (out_reg * out_reg) + 2 * (3 * out_reg))
+        + (max_layers - 1) * (3 * (out_reg * out_reg) + 3 * (out_reg * out_reg) + 2 * (3 * out_reg));
 }
