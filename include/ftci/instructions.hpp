@@ -75,8 +75,10 @@
 
 // neural instructions
 #include "instruction/derived/neural/casualconv1d.hpp"
+#include "instruction/derived/neural/gru.hpp"
 #include "instruction/derived/neural/linear.hpp"
 #include "instruction/derived/neural/lstm.hpp"
+#include "instruction/derived/neural/rnn.hpp"
 
 // statistic instructions
 #include "instruction/derived/statistic/mean.hpp"

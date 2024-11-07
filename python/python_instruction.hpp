@@ -425,6 +425,18 @@ namespace mz::ftci::python {
             .def("update_index_range", &mz::ftci::instruction::LSTM::execute, py::arg("ps"), py::arg("opcodes"))
             .def("memory_budget", &mz::ftci::instruction::LSTM::memory_budget);
 
+        py::class_<mz::ftci::instruction::GRU, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::GRU>>(m_instruction, "GRU")
+            .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t>(), py::arg("in_reg") = 2, py::arg("out_reg") = 2, py::arg("max_history") = 100, py::arg("max_layers") = 3, py::arg("max_batch_size") = 5120)
+            .def("execute", &mz::ftci::instruction::GRU::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::GRU::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("memory_budget", &mz::ftci::instruction::GRU::memory_budget);
+
+        py::class_<mz::ftci::instruction::RNN, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::RNN>>(m_instruction, "RNN")
+            .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t>(), py::arg("in_reg") = 2, py::arg("out_reg") = 2, py::arg("max_history") = 100, py::arg("max_layers") = 3, py::arg("max_batch_size") = 5120)
+            .def("execute", &mz::ftci::instruction::RNN::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::RNN::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("memory_budget", &mz::ftci::instruction::RNN::memory_budget);
+
         // trigonometric instructions
         py::class_<mz::ftci::instruction::COS, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::COS>>(m_instruction, "COS")
             .def(py::init<const std::size_t>(), py::arg("mov_count") = 1)
