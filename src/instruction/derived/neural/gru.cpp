@@ -53,7 +53,7 @@ void mz::ftci::instruction::GRU::execute(std::shared_ptr<mz::ftci::interpreter::
 
         parameters[std::format("weight_ih_l{}", i)] = w_ih;
         parameters[std::format("weight_hh_l{}", i)] = w_hh;
-        parameters[std::format("bias_ih_l{}", i)] = b_hh;
+        parameters[std::format("bias_ih_l{}", i)] = b_ih;
         parameters[std::format("bias_hh_l{}", i)] = b_hh;
     }
 
