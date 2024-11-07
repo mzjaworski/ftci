@@ -8,7 +8,7 @@ void mz::ftci::instruction::instruction::execute(std::shared_ptr<mz::ftci::inter
 }
 
 void mz::ftci::instruction::instruction::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state>, const std::span<const float>&) {
-    // on default we do nothing
+    // by default we do nothing
 }
 
 void mz::ftci::instruction::instruction::update_codomain(std::shared_ptr<mz::ftci::interpreter::program_state>, const std::span<const float>&) {

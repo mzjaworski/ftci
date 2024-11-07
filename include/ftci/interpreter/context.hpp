@@ -18,12 +18,17 @@ namespace mz::ftci::interpreter {
             /**
              * returns all instructions registered within this context
              */
-            const std::vector<std::shared_ptr<mz::ftci::instruction::instruction>>& get_instructions() const;
+            [[nodiscard]] const std::vector<std::shared_ptr<mz::ftci::instruction::instruction>>& get_instructions() const;
 
             /**
-            * Interprets passed vector of opcodes as a program operating on supplied input tensor
+            * Interprets passed vector of opcodes as a program operating on supplied program_state
             */
-            std::shared_ptr<mz::ftci::interpreter::program_state> interpret(const std::vector<float>& opcodes, const torch::Tensor& input, const std::optional<torch::Tensor>& data = {}) const;
+            [[nodiscard]] std::shared_ptr<mz::ftci::interpreter::program_state> interpret(const std::vector<float>& opcodes, const std::shared_ptr<mz::ftci::interpreter::program_state>& program_state) const;
+
+            /**
+            * Interprets passed vector of opcodes as a program operating on supplied input tensor with optional external data
+            */
+            [[nodiscard]] std::shared_ptr<mz::ftci::interpreter::program_state> interpret(const std::vector<float>& opcodes, const torch::Tensor& input, const std::optional<torch::Tensor>& data = {}) const;
 
         private:
             instruction_set is;

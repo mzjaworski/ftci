@@ -43,7 +43,10 @@ namespace mz::ftci::python {
             .def(py::init<const int32_t, const int32_t, const int32_t>(), py::arg("ir_count") = 1, py::arg("or_count") = 1, py::arg("gpr_count") = 8)
             .def("add_instruction", &mz::ftci::interpreter::context::add_instruction, py::arg("instruction"))
             .def("get_instructions", &mz::ftci::interpreter::context::get_instructions)
-            .def("interpret", &mz::ftci::interpreter::context::interpret, py::arg("opcodes"), py::arg("input"), py::arg("data") = std::optional<torch::Tensor>{});
+            .def("interpret", [](const mz::ftci::interpreter::context& self, const std::vector<float>& opcodes, const std::shared_ptr<mz::ftci::interpreter::program_state>& program_state)
+                -> auto { return self.interpret(opcodes, program_state); }, py::arg("opcodes"), py::arg("program_state"))
+            .def("interpret", [](const mz::ftci::interpreter::context& self, const std::vector<float>& opcodes, const torch::Tensor& input, const std::optional<torch::Tensor>& data)
+                -> auto { return self.interpret(opcodes, input, data); }, py::arg("opcodes"), py::arg("input"), py::arg("data") = std::optional<torch::Tensor>{});
 
     }
 
