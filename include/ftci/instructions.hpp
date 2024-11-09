@@ -68,6 +68,8 @@
 #include "instruction/derived/core/movgp.hpp"
 #include "instruction/derived/core/movin.hpp"
 #include "instruction/derived/core/movout.hpp"
+#include "instruction/derived/core/accin.hpp"
+#include "instruction/derived/core/accout.hpp"
 
 // logic instructions
 #include "instruction/derived/logic/bxor.hpp"

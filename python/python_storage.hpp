@@ -15,6 +15,7 @@ namespace mz::ftci::python {
         auto m_storage = m.def_submodule("storage");
 
         py::class_<mz::ftci::storage::index_range>(m_storage, "index_range")
+            .def(py::init<>())
             .def(py::init<std::vector<int64_t>, std::vector<int64_t>>(), py::arg("lower_bound"), py::arg("upper_bound"))
             .def(py::init<std::tuple<std::vector<int64_t>, std::vector<int64_t>>>(), py::arg("data"))
             .def(py::init<torch::Tensor>(), py::arg("data"))

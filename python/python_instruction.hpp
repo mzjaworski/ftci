@@ -351,10 +351,20 @@ namespace mz::ftci::python {
             .def("execute", &mz::ftci::instruction::MOVIN::execute, py::arg("ps"), py::arg("opcodes"))
             .def("update_index_range", &mz::ftci::instruction::MOVIN::execute, py::arg("ps"), py::arg("opcodes"));
 
+        py::class_<mz::ftci::instruction::ACCIN, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::ACCIN>>(m_instruction, "ACCIN")
+            .def(py::init<const std::size_t>(), py::arg("mov_count") = 1)
+            .def("execute", &mz::ftci::instruction::ACCIN::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::ACCIN::execute, py::arg("ps"), py::arg("opcodes"));
+
         py::class_<mz::ftci::instruction::MOVOUT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::MOVOUT>>(m_instruction, "MOVOUT")
             .def(py::init<const std::size_t>(), py::arg("mov_count") = 1)
             .def("execute", &mz::ftci::instruction::MOVOUT::execute, py::arg("ps"), py::arg("opcodes"))
             .def("update_index_range", &mz::ftci::instruction::MOVOUT::execute, py::arg("ps"), py::arg("opcodes"));
+
+        py::class_<mz::ftci::instruction::ACCOUT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::ACCOUT>>(m_instruction, "ACCOUT")
+            .def(py::init<const std::size_t>(), py::arg("mov_count") = 1)
+            .def("execute", &mz::ftci::instruction::ACCOUT::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::ACCOUT::execute, py::arg("ps"), py::arg("opcodes"));
 
         py::class_<mz::ftci::instruction::MOVGP, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::MOVGP>>(m_instruction, "MOVGP")
             .def(py::init<const std::size_t>(), py::arg("mov_count") = 1)
