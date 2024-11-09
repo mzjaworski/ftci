@@ -4,9 +4,9 @@ import py_ftci
 def print_state(ps):
     print(f"PC = {ps.pc}")
     print(f"IC = {ps.ic}")
-    ps._ir.dump()
-    ps._gpr.dump()
-    ps._or.dump()
+    print(ps._ir.dump())
+    print(ps._gpr.dump())
+    print(ps._or.dump())
 
 def test_1d():
     ctx = py_ftci.interpreter.context(1, 1, 8)

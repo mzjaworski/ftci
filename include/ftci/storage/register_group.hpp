@@ -13,7 +13,7 @@ namespace mz::ftci::storage {
             virtual ~register_group() = default;
 
             /**
-            * Prohibit copying
+            * Deep copies content of this register group
             */
             register_group& operator=(const register_group& other);
 
@@ -40,7 +40,7 @@ namespace mz::ftci::storage {
             /**
              * Prints memory content of the registers
              */
-            void dump() const;
+            std::string dump() const;
 
         protected:
             std::vector<memory_register> registers;

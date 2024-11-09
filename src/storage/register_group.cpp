@@ -24,8 +24,10 @@ const std::vector<mz::ftci::storage::memory_register>& mz::ftci::storage::regist
     return registers;
 }
 
-void mz::ftci::storage::register_group::dump() const {
+std::string mz::ftci::storage::register_group::dump() const {
+    std::ostringstream output;
     for (std::size_t i = 0; i < registers.size(); ++i) {
-        registers[i].dump();
+        output << registers[i].dump();
     }
+    return output.str();
 }

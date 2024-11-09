@@ -14,7 +14,7 @@ namespace mz::ftci::storage {
             /**
              * Prints memory content of the register
              */
-            void dump() const;
+            std::string dump() const;
 
             /**
              * Updates memory of this register, this way we can use this class like torch::Tensor in many contexts

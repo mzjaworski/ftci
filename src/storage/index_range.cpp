@@ -3,18 +3,18 @@
 
 template <typename T> requires std::is_arithmetic_v<T>
 std::string serialize(const std::vector<T>& vec) {
-    std::string result = "[";
+    std::ostringstream output;
 
+    output << "[";
     for (std::size_t i = 0; i < vec.size(); ++i) {
-        result += std::to_string(vec[i]); // not very efficient
-
+        output << std::to_string(vec[i]);
         if (i < vec.size() - 1) {
-            result += ", ";
+            output << ", ";
         }
     }
+    output << "]";
 
-    result += "]";
-    return result;
+    return output.str();
 }
 
 mz::ftci::storage::index_range::index_range(const std::vector<int64_t>& lower_bound, const std::vector<int64_t>& upper_bound): lower_bound(lower_bound), upper_bound(upper_bound) {}
@@ -25,8 +25,10 @@ mz::ftci::storage::index_range::index_range(const torch::Tensor& data): index_ra
 
 mz::ftci::storage::index_range::index_range(const std::initializer_list<int64_t>& lower_bound, const std::initializer_list<int64_t>& upper_bound): lower_bound(lower_bound), upper_bound(upper_bound) {}
 
-void mz::ftci::storage::index_range::dump() const {
-    std::cout << "{" << serialize(lower_bound) << ", " << serialize(upper_bound) << "}" << std::endl;
+std::string mz::ftci::storage::index_range::dump() const {
+    std::ostringstream output;
+    output << "{" << serialize(lower_bound) << ", " << serialize(upper_bound) << "}" << std::endl;
+    return output.str();
 }
 
 const std::vector<int64_t>& mz::ftci::storage::index_range::lb() const {

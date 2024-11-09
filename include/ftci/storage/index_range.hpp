@@ -14,7 +14,7 @@ namespace mz::ftci::storage {
             index_range(const torch::Tensor& data);
             ~index_range() = default;
 
-            void dump() const;
+            std::string dump() const;
 
             const std::vector<int64_t>& lb() const;
             const std::vector<int64_t>& ub() const;

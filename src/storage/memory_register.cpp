@@ -5,10 +5,12 @@ mz::ftci::storage::memory_register::memory_register(const torch::Tensor& memory,
 
 mz::ftci::storage::memory_register::memory_register(const memory_register& other): memory(other.memory.clone()), name(other.name), input_range(other.input_range) {}
 
-void mz::ftci::storage::memory_register::dump() const {
-	std::cout << std::format("# ------------------ {} ------------------ #", this->name) << std::endl;
-	std::cout << "RANGE: "; this->input_range.dump();
-	std::cout << "DATA: " << this->memory << std::endl;
+std::string mz::ftci::storage::memory_register::dump() const {
+	std::ostringstream output;
+	output << std::format("# ------------------ {} ------------------ #", this->name) << std::endl;
+	output << "RANGE: " << this->input_range.dump();
+	output << "DATA: " << this->memory << std::endl;
+	return output.str();
 }
 
 mz::ftci::storage::memory_register& mz::ftci::storage::memory_register::operator=(const torch::Tensor& data) {
