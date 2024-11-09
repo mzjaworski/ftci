@@ -8,6 +8,13 @@ mz::ftci::storage::register_group::register_group(const std::size_t number_of_re
     }
 }
 
+mz::ftci::storage::register_group::register_group(const register_group& other): registers(other.registers.cbegin(), other.registers.cend()) {}
+
+mz::ftci::storage::register_group& mz::ftci::storage::register_group::operator=(const register_group& other) {
+    registers = std::vector<memory_register>(other.registers.cbegin(), other.registers.cend());
+    return *this;
+}
+
 mz::ftci::storage::memory_register& mz::ftci::storage::register_group::operator[](const std::size_t index) {
     const std::size_t casted_index = index % registers.size();
     return registers[casted_index];

@@ -28,6 +28,7 @@ namespace mz::ftci::python {
 
         py::class_<mz::ftci::storage::memory_register>(m_storage, "memory_register")
             .def(py::init<torch::Tensor, std::string>(), py::arg("memory"), py::arg("name"))
+            .def(py::init<const mz::ftci::storage::memory_register&>(), py::arg("other"))
             .def("dump", &mz::ftci::storage::memory_register::dump)
             // for now we do not expose operator= in python
             .def("data", &mz::ftci::storage::memory_register::operator torch::Tensor)
@@ -38,6 +39,7 @@ namespace mz::ftci::python {
 
         py::class_<mz::ftci::storage::register_group>(m_storage, "register_group")
             .def(py::init<std::size_t, std::function<mz::ftci::storage::memory_register()>>(), py::arg(" number_of_registers"), py::arg("factory_function"))
+            .def(py::init<const mz::ftci::storage::register_group&>(), py::arg("other"))
             .def("__getitem__", [](mz::ftci::storage::register_group& self, const std::size_t index) -> mz::ftci::storage::memory_register& {
                 return self[index];
             }, py::return_value_policy::reference_internal)

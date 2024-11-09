@@ -13,6 +13,7 @@ namespace mz::ftci::python {
 
         py::class_<mz::ftci::msc::counter>(m_msc, "counter")
             .def(py::init<std::size_t>(), py::arg("value") = 0)
+            .def(py::init<const mz::ftci::msc::counter&>(), py::arg("other"))
             .def("__iadd__", &mz::ftci::msc::counter::operator+=, py::return_value_policy::reference)
             .def("__add__", [](const mz::ftci::msc::counter& lhs, const std::size_t rhs) { return lhs + rhs; })
             .def("__int__", [](const mz::ftci::msc::counter& c) { return static_cast<std::size_t>(c); })

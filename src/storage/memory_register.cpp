@@ -1,9 +1,9 @@
 #include "../../include/ftci/storage/memory_register.hpp"
 #include "../../include/ftci/utils/range.hpp"
 
-
-
 mz::ftci::storage::memory_register::memory_register(const torch::Tensor& memory, const std::string& name): memory(memory), name(name), input_range(mz::ftci::utils::range::full_span<int64_t>(memory)) {}
+
+mz::ftci::storage::memory_register::memory_register(const memory_register& other): memory(other.memory.clone()), name(other.name), input_range(other.input_range) {}
 
 void mz::ftci::storage::memory_register::dump() const {
 	std::cout << std::format("# ------------------ {} ------------------ #", this->name) << std::endl;

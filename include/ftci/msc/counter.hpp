@@ -11,6 +11,9 @@ namespace mz::ftci::msc {
 
         public:
             counter(size_t value = 0);
+            ~counter() = default;
+
+            counter(const counter& other);
 
             // allow incrementing
             counter& operator++();

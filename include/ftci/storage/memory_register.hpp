@@ -9,6 +9,7 @@ namespace mz::ftci::storage {
     class memory_register {
         public:
             memory_register(const torch::Tensor& memory, const std::string& name);
+            memory_register(const memory_register& other);
 
             /**
              * Prints memory content of the register
