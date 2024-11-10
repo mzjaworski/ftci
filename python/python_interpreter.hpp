@@ -38,7 +38,12 @@ namespace mz::ftci::python {
             .def_readwrite("sr", &mz::ftci::interpreter::program_state::sr)
             .def_readwrite("pc", &mz::ftci::interpreter::program_state::pc)
             .def_readwrite("ic", &mz::ftci::interpreter::program_state::ic)
-            .def("clone", [](const mz::ftci::interpreter::program_state& self) -> std::shared_ptr<mz::ftci::interpreter::program_state> { return std::make_shared<mz::ftci::interpreter::program_state>(self); });
+            .def("clone", [](const mz::ftci::interpreter::program_state& self) -> std::shared_ptr<mz::ftci::interpreter::program_state> { return std::make_shared<mz::ftci::interpreter::program_state>(self); })
+            .def("reset", [](mz::ftci::interpreter::program_state& self) -> void {
+                self.sr = {false};
+                self.pc = mz::ftci::msc::counter(0);
+                self.ic = mz::ftci::msc::counter(0);
+            });
 
         py::class_<mz::ftci::interpreter::context, std::shared_ptr<mz::ftci::interpreter::context>>(m_interpreter, "context")
             .def(py::init<const int32_t, const int32_t, const int32_t>(), py::arg("ir_count") = 1, py::arg("or_count") = 1, py::arg("gpr_count") = 8)
