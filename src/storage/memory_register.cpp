@@ -42,8 +42,11 @@ mz::ftci::storage::memory_register& mz::ftci::storage::memory_register::set_data
 	if (!mz::ftci::utils::range::contained<int64_t>(mz::ftci::utils::range::full_span<int64_t>(memory), bounds))
 		throw std::invalid_argument("cannot set data due to non-overlapping indices!");
 
-	// ReSharper disable once CppExpressionWithoutSideEffects
-	memory.index(mz::ftci::utils::range::to_slices<int64_t>(bounds)).copy_(data);
+	// more complex than just calling _copy, but it allows us to track gradients correctly
+	auto memory_copy = memory.clone();
+	memory_copy.index(mz::ftci::utils::range::to_slices<int64_t>(bounds)) = data;
+	memory = memory_copy;
+
 	return *this;
 }
 
