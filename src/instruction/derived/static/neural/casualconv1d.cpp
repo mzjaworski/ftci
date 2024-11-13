@@ -6,8 +6,8 @@ mz::ftci::instruction::CASUALCONV1D::CASUALCONV1D(const std::size_t in_reg, cons
 
 void mz::ftci::instruction::CASUALCONV1D::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     // compute kernel size and dilation
-    const std::size_t kernel_size = std::max(static_cast<std::size_t>(opcodes[0]) % (max_kernel + 1), static_cast<std::size_t>(3));
-    const std::size_t dilation = std::max(std::min(static_cast<std::size_t>(opcodes[1]) % static_cast<std::size_t>(std::floor((kernel_size - 1) / stride)), max_dilation), static_cast<std::size_t>(1));
+    const std::size_t kernel_size = std::max(static_cast<std::size_t>(std::abs(opcodes[0])) % (max_kernel + 1), static_cast<std::size_t>(3));
+    const std::size_t dilation = std::max(std::min(static_cast<std::size_t>(std::abs(opcodes[1])) % static_cast<std::size_t>(std::floor((kernel_size - 1) / stride)), max_dilation), static_cast<std::size_t>(1));
     const std::size_t padding = (kernel_size - 1) * dilation;
 
     // use this information to shape parameter tensor correctly
@@ -42,8 +42,8 @@ void mz::ftci::instruction::CASUALCONV1D::update_index_range(std::shared_ptr<mz:
     ranges.reserve(in_reg);
 
     // compute kernel size and dilation
-    const std::size_t kernel_size = std::max(static_cast<std::size_t>(opcodes[0]) % (max_kernel + 1), static_cast<std::size_t>(3));
-    const std::size_t dilation = std::max(std::min(static_cast<std::size_t>(opcodes[1]) % static_cast<std::size_t>(std::floor((kernel_size - 1) / stride)), max_dilation), static_cast<std::size_t>(1));
+    const std::size_t kernel_size = std::max(static_cast<std::size_t>(std::abs(opcodes[0])) % (max_kernel + 1), static_cast<std::size_t>(3));
+    const std::size_t dilation = std::max(std::min(static_cast<std::size_t>(std::abs(opcodes[1])) % static_cast<std::size_t>(std::floor((kernel_size - 1) / stride)), max_dilation), static_cast<std::size_t>(1));
     const std::size_t padding = (kernel_size - 1) * dilation;
 
     for (std::size_t i = 0; i < in_reg; ++i)

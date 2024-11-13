@@ -1,6 +1,8 @@
 #ifndef FTCI_INSTRUCTIONS_HPP
 #define FTCI_INSTRUCTIONS_HPP
 
+// ----------------------------------------------- static instructions ---------------------------------------------- //
+
 // activation function instructions
 #include "instruction/derived/static/activation/celu.hpp"
 #include "instruction/derived/static/activation/elu.hpp"
@@ -101,5 +103,27 @@
 #include "instruction/derived/static/argmin.hpp"
 #include "instruction/derived/static/max.hpp"
 #include "instruction/derived/static/min.hpp"
+
+// ---------------------------------------------- dynamic instructions ---------------------------------------------- //
+
+// activation function instructions
+#include "instruction/derived/dynamic/activation/drelu.hpp"
+#include "instruction/derived/dynamic/activation/dsigmoid.hpp"
+
+// core instructions required by the system to operate effectively
+#include "instruction/derived/dynamic/core/daccin.hpp"
+#include "instruction/derived/dynamic/core/daccout.hpp"
+#include "instruction/derived/dynamic/core/dmovgp.hpp"
+#include "instruction/derived/dynamic/core/dmovin.hpp"
+
+// neural instructions
+#include "instruction/derived/dynamic/neural/dcasualconv1d.hpp"
+#include "instruction/derived/dynamic/neural/dgru.hpp"
+#include "instruction/derived/dynamic/neural/dlinear.hpp"
+#include "instruction/derived/dynamic/neural/dlstm.hpp"
+#include "instruction/derived/dynamic/neural/drnn.hpp"
+
+// trigonometric instructions
+#include "instruction/derived/dynamic/trigonometric/dtanh.hpp"
 
 #endif

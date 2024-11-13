@@ -9,8 +9,8 @@ mz::ftci::instruction::LSTM::LSTM(const std::size_t in_reg, const std::size_t ou
 void mz::ftci::instruction::LSTM::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
 
     // compute history size and layer count
-    const std::size_t history_size = std::max(static_cast<std::size_t>(opcodes[0]) % (max_history + 1), static_cast<std::size_t>(1));
-    const std::size_t layer_count = std::max(static_cast<std::size_t>(opcodes[1]) % (max_layers + 1), static_cast<std::size_t>(1));
+    const std::size_t history_size = std::max(static_cast<std::size_t>(std::abs(opcodes[0])) % (max_history + 1), static_cast<std::size_t>(1));
+    const std::size_t layer_count = std::max(static_cast<std::size_t>(std::abs(opcodes[1])) % (max_layers + 1), static_cast<std::size_t>(1));
 
     // retrieve memory
     const torch::Tensor memory = ps->_dst.get_data().index({static_cast<long>(static_cast<std::size_t>(ps->ic) - 1), torch::indexing::Slice()});
@@ -91,7 +91,7 @@ void mz::ftci::instruction::LSTM::update_index_range(std::shared_ptr<mz::ftci::i
     ranges.reserve(in_reg);
 
     // retrieve history size
-    const std::size_t history_size = std::max(static_cast<std::size_t>(opcodes[0]) % (max_history + 1), static_cast<std::size_t>(1));
+    const std::size_t history_size = std::max(static_cast<std::size_t>(std::abs(opcodes[0])) % (max_history + 1), static_cast<std::size_t>(1));
 
     for (std::size_t i = 0; i < in_reg; ++i)
         ranges.push_back(ps->_gpr[opcodes[out_reg + i + 2]].get_range());
