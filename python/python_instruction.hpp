@@ -535,6 +535,11 @@ namespace mz::ftci::python {
             .def("execute", &mz::ftci::instruction::DMOVIN::execute, py::arg("ps"), py::arg("opcodes"))
             .def("update_index_range", &mz::ftci::instruction::DMOVIN::update_index_range, py::arg("ps"), py::arg("opcodes"));
 
+        py::class_<mz::ftci::instruction::DMOVOUT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DMOVOUT>>(m_instruction, "DMOVOUT")
+            .def(py::init<const std::size_t>(), py::arg("max_ins") = 1)
+            .def("execute", &mz::ftci::instruction::DMOVOUT::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::DMOVOUT::update_index_range, py::arg("ps"), py::arg("opcodes"));
+
         // neural instructions
         py::class_<mz::ftci::instruction::DLINEAR, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DLINEAR>>(m_instruction, "DLINEAR")
             .def(py::init<const std::size_t, const std::size_t>(), py::arg("max_in_reg") = 2, py::arg("max_out_reg") = 2)

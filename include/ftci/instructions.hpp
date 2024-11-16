@@ -115,6 +115,7 @@
 #include "instruction/derived/dynamic/core/daccout.hpp"
 #include "instruction/derived/dynamic/core/dmovgp.hpp"
 #include "instruction/derived/dynamic/core/dmovin.hpp"
+#include "instruction/derived/dynamic/core/dmovout.hpp"
 
 // neural instructions
 #include "instruction/derived/dynamic/neural/dcasualconv1d.hpp"
