@@ -3,6 +3,7 @@
 
 #include "../include/ftci/interpreter/context.hpp"
 #include "../include/ftci/interpreter/instruction_set.hpp"
+#include "../include/ftci/interpreter/statistics.hpp"
 #include "../include/ftci/interpreter/program_state.hpp"
 
 #include <pybind11/pybind11.h>
@@ -30,6 +31,19 @@ namespace mz::ftci::python {
                 return self[index];
             });
 
+        py::enum_<mz::ftci::interpreter::statistics::type>(m_interpreter, "type")
+            .value("operations_performed", mz::ftci::interpreter::statistics::type::operations_performed)
+            .value("external_memory_accesses", mz::ftci::interpreter::statistics::type::external_memory_accesses)
+            .value("input_register_accesses ", mz::ftci::interpreter::statistics::type::input_register_accesses )
+            .value("output_register_accesses", mz::ftci::interpreter::statistics::type::output_register_accesses);
+
+        py::class_<mz::ftci::interpreter::statistics>(m_interpreter, "statistics")
+            .def(py::init<>())
+            .def("__setitem__", &mz::ftci::interpreter::statistics::set)
+            .def("increment", &mz::ftci::interpreter::statistics::increment)
+            .def("__getitem__", &mz::ftci::interpreter::statistics::get)
+            .def("dump", &mz::ftci::interpreter::statistics::dump);
+
         py::class_<mz::ftci::interpreter::program_state, std::shared_ptr<mz::ftci::interpreter::program_state>>(m_interpreter, "program_state")
             .def_readwrite("_ir", &mz::ftci::interpreter::program_state::_ir)
             .def_readwrite("_or", &mz::ftci::interpreter::program_state::_or)
@@ -37,12 +51,12 @@ namespace mz::ftci::python {
             .def_readwrite("_dst", &mz::ftci::interpreter::program_state::_dst)
             .def_readwrite("sr", &mz::ftci::interpreter::program_state::sr)
             .def_readwrite("pc", &mz::ftci::interpreter::program_state::pc)
-            .def_readwrite("ic", &mz::ftci::interpreter::program_state::ic)
+            .def_readwrite("stats", &mz::ftci::interpreter::program_state::stats)
             .def("clone", [](const mz::ftci::interpreter::program_state& self) -> std::shared_ptr<mz::ftci::interpreter::program_state> { return std::make_shared<mz::ftci::interpreter::program_state>(self); })
             .def("reset", [](mz::ftci::interpreter::program_state& self) -> void {
                 self.sr = {false};
                 self.pc = mz::ftci::msc::counter(0);
-                self.ic = mz::ftci::msc::counter(0);
+                self.stats = mz::ftci::interpreter::statistics();
             });
 
         py::class_<mz::ftci::interpreter::context, std::shared_ptr<mz::ftci::interpreter::context>>(m_interpreter, "context")

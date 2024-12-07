@@ -8,24 +8,29 @@ void mz::ftci::instruction::instruction::execute(std::shared_ptr<mz::ftci::inter
 }
 
 void mz::ftci::instruction::instruction::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state>, const std::span<const float>&) {
-    // by default we do nothing
+    // on default, we do nothing
 }
 
 void mz::ftci::instruction::instruction::update_codomain(std::shared_ptr<mz::ftci::interpreter::program_state>, const std::span<const float>&) {
     // TODO add support of interval arithmetic
 }
 
+void mz::ftci::instruction::instruction::update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+    // on default, we track nothing
+}
+
 void mz::ftci::instruction::instruction::safe_execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     // store initial program counter
     const std::size_t current_program_counter = ps->pc;
-
-    // increment instruction counter
-    ps->ic += 1;
 
     // execute instruction
     this->update_codomain(ps, opcodes);
     this->update_index_range(ps, opcodes);
     this->execute(ps, opcodes);
+    this->update_statistics(ps, opcodes);
+
+    // increment instruction counter
+    ps->stats.increment(mz::ftci::interpreter::statistics::type::operations_performed);
 
     // check if users touched program counter if yes we are in inconsistent state
     if (ps->pc != current_program_counter)

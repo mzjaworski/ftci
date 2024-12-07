@@ -1,0 +1,36 @@
+#ifndef FTCI_STATISTICS_HPP
+#define FTCI_STATISTICS_HPP
+
+#include <string>
+#include <array>
+
+namespace mz::ftci::interpreter {
+
+    class statistics {
+        public:
+            // statistic types that cna be tracked
+            enum class type: char8_t {
+                operations_performed = 0,
+                external_memory_accesses = 1,
+                input_register_accesses = 2,
+                output_register_accesses = 3,
+                LAST_UNUSED = 4,
+            };
+
+        public:
+            statistics();
+
+            void set(type key, double value);
+            void increment(type key, double amount = 1.0);
+
+            double get(type key) const;
+            std::string dump() const;
+
+        private:
+            // Store statistics as a fixed-size array for efficiency
+            std::array<double, static_cast<size_t>(type::LAST_UNUSED)> stats;
+    };
+
+}
+
+#endif

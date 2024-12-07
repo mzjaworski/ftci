@@ -11,7 +11,7 @@ void mz::ftci::instruction::DLINEAR::execute(std::shared_ptr<mz::ftci::interpret
     const std::size_t out_reg = std::max(static_cast<std::size_t>(std::abs(opcodes[1])) % (max_out_reg + 1), static_cast<std::size_t>(1));
     const std::size_t bias_start_offset = in_reg * out_reg;
 
-    const torch::Tensor memory = ps->_dst.get_data().index(at::indexing::TensorIndex{static_cast<long>(static_cast<std::size_t>(ps->ic) - 1)});
+    const torch::Tensor memory = ps->_dst.get_data().index(at::indexing::TensorIndex{static_cast<long>(ps->stats.get(mz::ftci::interpreter::statistics::type::operations_performed))});
     const torch::Tensor weight = memory.narrow(0, 0, static_cast<long>(bias_start_offset)).view({static_cast<long>(out_reg), static_cast<long>(in_reg)});
     const torch::Tensor bias = memory.narrow(0, static_cast<long>(bias_start_offset), static_cast<long>(out_reg));
 

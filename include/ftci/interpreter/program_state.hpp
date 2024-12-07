@@ -4,6 +4,7 @@
 #include "../storage/register_group.hpp"
 #include "../storage/status_registers.hpp"
 #include "../msc/counter.hpp"
+#include "statistics.hpp"
 
 namespace mz::ftci::interpreter {
 
@@ -12,9 +13,9 @@ namespace mz::ftci::interpreter {
         mz::ftci::storage::register_group _or; // output registers
         mz::ftci::storage::register_group _gpr; // general purpose registers
         mz::ftci::storage::memory_register _dst; // data store (any useful data not related to input data)
-        mz::ftci::storage::status_registers sr;
-        mz::ftci::msc::counter pc;
-        mz::ftci::msc::counter ic;
+        mz::ftci::storage::status_registers sr; // status registers with flags (eg. handling conditionals)
+        mz::ftci::msc::counter pc; // program counter
+        mz::ftci::interpreter::statistics stats; // statistic tracking
     };
 
 }

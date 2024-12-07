@@ -112,7 +112,8 @@ std::shared_ptr<mz::ftci::interpreter::program_state> mz::ftci::interpreter::con
         mz::ftci::storage::register_group(gpr_count, or_gpr_factory("GPR")),
         dst_factory(),
         mz::ftci::storage::status_registers(),
-        0, 0
+        0,
+        mz::ftci::interpreter::statistics()
     );
 
     return interpret(opcodes, ps);

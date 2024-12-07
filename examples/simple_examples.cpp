@@ -4,7 +4,6 @@
 
 void print_state(const std::shared_ptr<mz::ftci::interpreter::program_state>& ps) {
     std::cout << "PC = " << ps->pc << std::endl;
-    std::cout << "IC = " << ps->ic << std::endl;
     std::cout << ps->_ir.dump() << std::endl;
     std::cout << ps->_gpr.dump() << std::endl;
     std::cout << ps->_or.dump() << std::endl;

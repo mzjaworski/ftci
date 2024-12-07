@@ -58,6 +58,13 @@ namespace mz::ftci::instruction {
             */
             virtual void update_codomain(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes);
 
+            /**
+            * Updates statistics of the currently ran program (eg. number of executed instructions or number of memory accesses)
+            * @param ps
+            * @param opcodes
+            */
+            virtual void update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes);
+
         protected:
             size_t _opcode_budget; // maximum allowed opcode count that can be consumed during execution of this instruction
 

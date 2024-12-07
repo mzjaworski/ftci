@@ -3,7 +3,6 @@ import py_ftci
 
 def print_state(ps):
     print(f"PC = {ps.pc}")
-    print(f"IC = {ps.ic}")
     print(ps._ir.dump())
     print(ps._gpr.dump())
     print(ps._or.dump())
