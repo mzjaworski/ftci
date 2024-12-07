@@ -20,3 +20,8 @@ void mz::ftci::instruction::MOVOUT::update_index_range(std::shared_ptr<mz::ftci:
         ps->_or[destination].set_range(ps->_gpr[source].get_range());
     }
 }
+
+void mz::ftci::instruction::MOVOUT::update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>&) {
+    const std::size_t ins_count = this->opcode_budget() / instruction_size;
+    ps->stats.increment(mz::ftci::interpreter::statistics::type::output_register_access, static_cast<double>(ins_count));
+}

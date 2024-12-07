@@ -10,5 +10,5 @@ void mz::ftci::instruction::control_flow_instruction::safe_execute(std::shared_p
     this->update_statistics(ps, opcodes);
 
     // increment instruction counter
-    ps->stats.increment(mz::ftci::interpreter::statistics::type::operations_performed);
+    ps->stats.increment(mz::ftci::interpreter::statistics::type::instructions_executed);
 }

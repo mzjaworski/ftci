@@ -3,7 +3,7 @@
 #include <iostream>
 #include <sstream>
 
-mz::ftci::interpreter::statistics::statistics() { stats.fill(0.0); }
+mz::ftci::interpreter::statistics::statistics(): stats() { stats.fill(0.0); }
 
 void mz::ftci::interpreter::statistics::set(type key, double value) {
     stats[static_cast<size_t>(key)] += static_cast<double>(value);

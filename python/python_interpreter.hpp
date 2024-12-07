@@ -32,10 +32,10 @@ namespace mz::ftci::python {
             });
 
         py::enum_<mz::ftci::interpreter::statistics::type>(m_interpreter, "type")
-            .value("operations_performed", mz::ftci::interpreter::statistics::type::operations_performed)
-            .value("external_memory_accesses", mz::ftci::interpreter::statistics::type::external_memory_accesses)
-            .value("input_register_accesses ", mz::ftci::interpreter::statistics::type::input_register_accesses )
-            .value("output_register_accesses", mz::ftci::interpreter::statistics::type::output_register_accesses);
+            .value("instructions_executed", mz::ftci::interpreter::statistics::type::instructions_executed)
+            .value("external_memory_access", mz::ftci::interpreter::statistics::type::external_memory_access)
+            .value("input_register_access", mz::ftci::interpreter::statistics::type::input_register_access)
+            .value("output_register_access", mz::ftci::interpreter::statistics::type::output_register_access);
 
         py::class_<mz::ftci::interpreter::statistics>(m_interpreter, "statistics")
             .def(py::init<>())

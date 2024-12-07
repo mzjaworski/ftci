@@ -56,3 +56,8 @@ void mz::ftci::instruction::MOVIN::update_index_range(std::shared_ptr<mz::ftci::
         }
     }
 }
+
+void mz::ftci::instruction::MOVIN::update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>&) {
+    const std::size_t ins_count = this->opcode_budget() / instruction_size;
+    ps->stats.increment(mz::ftci::interpreter::statistics::type::input_register_access, static_cast<double>(ins_count));
+}

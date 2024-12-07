@@ -7,7 +7,7 @@ mz::ftci::instruction::LINEAR::LINEAR(const std::size_t in_reg, const std::size_
 }
 
 void mz::ftci::instruction::LINEAR::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
-    const torch::Tensor memory = ps->_dst.get_data().index(at::indexing::TensorIndex{static_cast<long>(ps->stats.get(mz::ftci::interpreter::statistics::type::operations_performed))});
+    const torch::Tensor memory = ps->_dst.get_data().index(at::indexing::TensorIndex{static_cast<long>(ps->stats.get(mz::ftci::interpreter::statistics::type::instructions_executed))});
     const torch::Tensor weight = memory.narrow(0, 0, static_cast<long>(bias_start_offset)).view({static_cast<long>(out_reg), static_cast<long>(in_reg)});
     const torch::Tensor bias = memory.narrow(0, static_cast<long>(bias_start_offset), static_cast<long>(out_reg));
 

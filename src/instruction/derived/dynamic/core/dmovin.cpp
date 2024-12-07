@@ -56,3 +56,8 @@ void mz::ftci::instruction::DMOVIN::update_index_range(std::shared_ptr<mz::ftci:
         }
     }
 }
+
+void mz::ftci::instruction::DMOVIN::update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+    const std::size_t ins_count = std::max(static_cast<std::size_t>(std::abs(opcodes[0])) % (max_ins + 1), static_cast<std::size_t>(1));
+    ps->stats.increment(mz::ftci::interpreter::statistics::type::input_register_access, static_cast<double>(ins_count));
+}

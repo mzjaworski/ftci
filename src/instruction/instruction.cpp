@@ -15,7 +15,7 @@ void mz::ftci::instruction::instruction::update_codomain(std::shared_ptr<mz::ftc
     // TODO add support of interval arithmetic
 }
 
-void mz::ftci::instruction::instruction::update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+void mz::ftci::instruction::instruction::update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state>, const std::span<const float>&) {
     // on default, we track nothing
 }
 
@@ -30,7 +30,7 @@ void mz::ftci::instruction::instruction::safe_execute(std::shared_ptr<mz::ftci::
     this->update_statistics(ps, opcodes);
 
     // increment instruction counter
-    ps->stats.increment(mz::ftci::interpreter::statistics::type::operations_performed);
+    ps->stats.increment(mz::ftci::interpreter::statistics::type::instructions_executed);
 
     // check if users touched program counter if yes we are in inconsistent state
     if (ps->pc != current_program_counter)

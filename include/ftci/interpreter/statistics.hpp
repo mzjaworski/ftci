@@ -10,10 +10,10 @@ namespace mz::ftci::interpreter {
         public:
             // statistic types that cna be tracked
             enum class type: char8_t {
-                operations_performed = 0,
-                external_memory_accesses = 1,
-                input_register_accesses = 2,
-                output_register_accesses = 3,
+                instructions_executed = 0,
+                external_memory_access = 1,
+                input_register_access = 2,
+                output_register_access = 3,
                 LAST_UNUSED = 4,
             };
 

@@ -13,7 +13,7 @@ void mz::ftci::instruction::RNN::execute(std::shared_ptr<mz::ftci::interpreter::
     const std::size_t layer_count = std::max(static_cast<std::size_t>(std::abs(opcodes[1])) % (max_layers + 1), static_cast<std::size_t>(1));
 
     // retrieve memory
-    const torch::Tensor memory = ps->_dst.get_data().index({static_cast<long>(ps->stats.get(mz::ftci::interpreter::statistics::type::operations_performed)), torch::indexing::Slice()});
+    const torch::Tensor memory = ps->_dst.get_data().index({static_cast<long>(ps->stats.get(mz::ftci::interpreter::statistics::type::instructions_executed)), torch::indexing::Slice()});
 
     // assemble data tensor
     std::vector<torch::Tensor> data; data.reserve(in_reg);
