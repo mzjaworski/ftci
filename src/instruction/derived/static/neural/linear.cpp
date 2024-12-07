@@ -37,6 +37,11 @@ void mz::ftci::instruction::LINEAR::update_index_range(std::shared_ptr<mz::ftci:
         ps->_gpr[opcodes[i]].set_range(intersection);
 }
 
+void mz::ftci::instruction::LINEAR::update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>&) {
+    const std::size_t total_memory = (in_reg * out_reg) + out_reg;
+    ps->stats.increment(mz::ftci::interpreter::statistics::type::external_memory_access, static_cast<double>(total_memory));
+}
+
 std::size_t mz::ftci::instruction::LINEAR::memory_budget() const {
     return (in_reg * out_reg) + out_reg;
 }

@@ -61,6 +61,14 @@ void mz::ftci::instruction::CASUALCONV1D::update_index_range(std::shared_ptr<mz:
         ps->_gpr[opcodes[i + 2]].set_range(intersection);
 }
 
+void mz::ftci::instruction::CASUALCONV1D::update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+    const std::size_t kernel_size = std::max(static_cast<std::size_t>(std::abs(opcodes[0])) % (max_kernel + 1), static_cast<std::size_t>(3));
+
+    const std::size_t total_memory = (in_reg * out_reg * kernel_size) + out_reg;
+
+    ps->stats.increment(mz::ftci::interpreter::statistics::type::external_memory_access, static_cast<double>(total_memory));
+}
+
 std::size_t mz::ftci::instruction::CASUALCONV1D::memory_budget() const {
     return (in_reg * out_reg * max_kernel) + out_reg;
 }

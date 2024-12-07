@@ -427,30 +427,35 @@ namespace mz::ftci::python {
             .def(py::init<const std::size_t, const std::size_t>(), py::arg("in_reg") = 2, py::arg("out_reg") = 2)
             .def("execute", &mz::ftci::instruction::LINEAR::execute, py::arg("ps"), py::arg("opcodes"))
             .def("update_index_range", &mz::ftci::instruction::LINEAR::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::LINEAR::update_statistics, py::arg("ps"), py::arg("opcodes"))
             .def("memory_budget", &mz::ftci::instruction::LINEAR::memory_budget);
 
         py::class_<mz::ftci::instruction::CASUALCONV1D, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::CASUALCONV1D>>(m_instruction, "CASUALCONV1D")
             .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t>(), py::arg("in_reg") = 2, py::arg("out_reg") = 2, py::arg("max_kernel") = 100, py::arg("max_dilation") = 10)
             .def("execute", &mz::ftci::instruction::CASUALCONV1D::execute, py::arg("ps"), py::arg("opcodes"))
             .def("update_index_range", &mz::ftci::instruction::CASUALCONV1D::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::CASUALCONV1D::update_statistics, py::arg("ps"), py::arg("opcodes"))
             .def("memory_budget", &mz::ftci::instruction::CASUALCONV1D::memory_budget);
 
         py::class_<mz::ftci::instruction::LSTM, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::LSTM>>(m_instruction, "LSTM")
             .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t>(), py::arg("in_reg") = 2, py::arg("out_reg") = 2, py::arg("max_history") = 100, py::arg("max_layers") = 3, py::arg("max_batch_size") = 5120)
             .def("execute", &mz::ftci::instruction::LSTM::execute, py::arg("ps"), py::arg("opcodes"))
             .def("update_index_range", &mz::ftci::instruction::LSTM::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::LSTM::update_statistics, py::arg("ps"), py::arg("opcodes"))
             .def("memory_budget", &mz::ftci::instruction::LSTM::memory_budget);
 
         py::class_<mz::ftci::instruction::GRU, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::GRU>>(m_instruction, "GRU")
             .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t>(), py::arg("in_reg") = 2, py::arg("out_reg") = 2, py::arg("max_history") = 100, py::arg("max_layers") = 3, py::arg("max_batch_size") = 5120)
             .def("execute", &mz::ftci::instruction::GRU::execute, py::arg("ps"), py::arg("opcodes"))
             .def("update_index_range", &mz::ftci::instruction::GRU::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::GRU::update_statistics, py::arg("ps"), py::arg("opcodes"))
             .def("memory_budget", &mz::ftci::instruction::GRU::memory_budget);
 
         py::class_<mz::ftci::instruction::RNN, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::RNN>>(m_instruction, "RNN")
             .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t>(), py::arg("in_reg") = 2, py::arg("out_reg") = 2, py::arg("max_history") = 100, py::arg("max_layers") = 3, py::arg("max_batch_size") = 5120)
             .def("execute", &mz::ftci::instruction::RNN::execute, py::arg("ps"), py::arg("opcodes"))
             .def("update_index_range", &mz::ftci::instruction::RNN::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::RNN::update_statistics, py::arg("ps"), py::arg("opcodes"))
             .def("memory_budget", &mz::ftci::instruction::RNN::memory_budget);
 
         // trigonometric instructions
@@ -553,30 +558,35 @@ namespace mz::ftci::python {
             .def(py::init<const std::size_t, const std::size_t>(), py::arg("max_in_reg") = 2, py::arg("max_out_reg") = 2)
             .def("execute", &mz::ftci::instruction::DLINEAR::execute, py::arg("ps"), py::arg("opcodes"))
             .def("update_index_range", &mz::ftci::instruction::DLINEAR::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::DLINEAR::update_statistics, py::arg("ps"), py::arg("opcodes"))
             .def("memory_budget", &mz::ftci::instruction::DLINEAR::memory_budget);
 
         py::class_<mz::ftci::instruction::DCASUALCONV1D, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DCASUALCONV1D>>(m_instruction, "DCASUALCONV1D")
             .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t>(), py::arg("max_in_reg") = 2, py::arg("max_out_reg") = 2, py::arg("max_kernel") = 100, py::arg("max_dilation") = 10)
             .def("execute", &mz::ftci::instruction::DCASUALCONV1D::execute, py::arg("ps"), py::arg("opcodes"))
             .def("update_index_range", &mz::ftci::instruction::DCASUALCONV1D::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::DCASUALCONV1D::update_statistics, py::arg("ps"), py::arg("opcodes"))
             .def("memory_budget", &mz::ftci::instruction::DCASUALCONV1D::memory_budget);
 
         py::class_<mz::ftci::instruction::DLSTM, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DLSTM>>(m_instruction, "DLSTM")
             .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t>(), py::arg("max_in_reg") = 2, py::arg("max_out_reg") = 2, py::arg("max_history") = 100, py::arg("max_layers") = 3, py::arg("max_batch_size") = 5120)
             .def("execute", &mz::ftci::instruction::DLSTM::execute, py::arg("ps"), py::arg("opcodes"))
             .def("update_index_range", &mz::ftci::instruction::DLSTM::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::DLSTM::update_statistics, py::arg("ps"), py::arg("opcodes"))
             .def("memory_budget", &mz::ftci::instruction::DLSTM::memory_budget);
 
         py::class_<mz::ftci::instruction::DGRU, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DGRU>>(m_instruction, "DGRU")
             .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t>(), py::arg("max_in_reg") = 2, py::arg("max_out_reg") = 2, py::arg("max_history") = 100, py::arg("max_layers") = 3, py::arg("max_batch_size") = 5120)
             .def("execute", &mz::ftci::instruction::DGRU::execute, py::arg("ps"), py::arg("opcodes"))
             .def("update_index_range", &mz::ftci::instruction::DGRU::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::DGRU::update_statistics, py::arg("ps"), py::arg("opcodes"))
             .def("memory_budget", &mz::ftci::instruction::DGRU::memory_budget);
 
         py::class_<mz::ftci::instruction::DRNN, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DRNN>>(m_instruction, "DRNN")
             .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t>(), py::arg("max_in_reg") = 2, py::arg("max_out_reg") = 2, py::arg("max_history") = 100, py::arg("max_layers") = 3, py::arg("max_batch_size") = 5120)
             .def("execute", &mz::ftci::instruction::DRNN::execute, py::arg("ps"), py::arg("opcodes"))
             .def("update_index_range", &mz::ftci::instruction::DRNN::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::DRNN::update_statistics, py::arg("ps"), py::arg("opcodes"))
             .def("memory_budget", &mz::ftci::instruction::DRNN::memory_budget);
 
         // trigonometric instructions
