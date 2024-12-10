@@ -113,6 +113,7 @@
 // core instructions required by the system to operate effectively
 #include "instruction/derived/dynamic/core/daccin.hpp"
 #include "instruction/derived/dynamic/core/daccout.hpp"
+#include "instruction/derived/dynamic/core/dlinearin.hpp"
 #include "instruction/derived/dynamic/core/dmovgp.hpp"
 #include "instruction/derived/dynamic/core/dmovin.hpp"
 #include "instruction/derived/dynamic/core/dmovout.hpp"
