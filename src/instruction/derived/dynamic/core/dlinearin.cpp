@@ -19,8 +19,8 @@ void mz::ftci::instruction::DLINEARIN::execute(std::shared_ptr<mz::ftci::interpr
     data_tensors.reserve(in_reg);
 
     for (std::size_t i = 0; i < in_reg; ++i) {
-        const long source = opcodes[2 + (i * 2)];
-        const long input_line = std::round(std::abs(opcodes[2 + (i * 2) + 1]));
+        const long source = opcodes[2 + out_reg + (i * 2)];
+        const long input_line = std::round(std::abs(opcodes[2 + out_reg + (i * 2) + 1]));
 
         // fetch input matrix mapped to the specified index
         const torch::Tensor& input_matrix = ps->_ir[source];
@@ -43,7 +43,7 @@ void mz::ftci::instruction::DLINEARIN::execute(std::shared_ptr<mz::ftci::interpr
     data = torch::nn::functional::linear(data, weight, bias).transpose_(0, 1);
 
     for (std::size_t i = 0; i < out_reg; ++i)
-        ps->_gpr[opcodes[2 + (in_reg * 2) + i]].set_data(data[static_cast<long>(i)]);
+        ps->_gpr[opcodes[2 + i]].set_data(data[static_cast<long>(i)]);
 }
 
 void mz::ftci::instruction::DLINEARIN::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
@@ -56,7 +56,7 @@ void mz::ftci::instruction::DLINEARIN::update_index_range(std::shared_ptr<mz::ft
     ranges.reserve(in_reg);
 
     for (std::size_t i = 0; i < in_reg; ++i) {
-        const auto source = opcodes[2 + (i * 2)];
+        const auto source = opcodes[2 + out_reg + (i * 2)];
 
         // fetch tensor shape
         const auto input_shape = ps->_ir[source].get_data().sizes();
@@ -79,7 +79,7 @@ void mz::ftci::instruction::DLINEARIN::update_index_range(std::shared_ptr<mz::ft
     const storage::index_range intersection = mz::ftci::utils::range::intersection(ranges);
 
     for (std::size_t i = 0; i < out_reg; ++i) {
-        const auto destination = opcodes[2 + (in_reg * 2) + i];
+        const auto destination = opcodes[2 + i];
         ps->_gpr[destination].set_range(intersection);
     }
 }

@@ -541,7 +541,14 @@ namespace mz::ftci::python {
             .def("execute", &mz::ftci::instruction::DLINEARIN::execute, py::arg("ps"), py::arg("opcodes"))
             .def("update_index_range", &mz::ftci::instruction::DLINEARIN::update_index_range, py::arg("ps"), py::arg("opcodes"))
             .def("update_statistics", &mz::ftci::instruction::DLINEARIN::update_statistics, py::arg("ps"), py::arg("opcodes"))
-            .def("memory_budget", &mz::ftci::instruction::DLINEARIN::memory_budget);;
+            .def("memory_budget", &mz::ftci::instruction::DLINEARIN::memory_budget);
+
+        py::class_<mz::ftci::instruction::DLINEAROUT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DLINEAROUT>>(m_instruction, "DLINEAROUT")
+            .def(py::init<const std::size_t, const std::size_t>(), py::arg("max_in_reg") = 2, py::arg("max_out_reg") = 2)
+            .def("execute", &mz::ftci::instruction::DLINEAROUT::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::DLINEAROUT::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::DLINEAROUT::update_statistics, py::arg("ps"), py::arg("opcodes"))
+            .def("memory_budget", &mz::ftci::instruction::DLINEAROUT::memory_budget);
 
         py::class_<mz::ftci::instruction::DMOVGP, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DMOVGP>>(m_instruction, "DMOVGP")
             .def(py::init<const std::size_t>(), py::arg("max_ins") = 1)
