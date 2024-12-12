@@ -53,10 +53,10 @@ void mz::ftci::instruction::DLSTM::execute(std::shared_ptr<mz::ftci::interpreter
         torch::Tensor b_hh = memory.narrow(0, offset, static_cast<int64_t>(4 * out_reg));
         offset += static_cast<int64_t>(4 * out_reg);
 
-        parameters[std::format("weight_ih_l{}", i)] = w_ih;
-        parameters[std::format("weight_hh_l{}", i)] = w_hh;
-        parameters[std::format("bias_ih_l{}", i)] = b_ih;
-        parameters[std::format("bias_hh_l{}", i)] = b_hh;
+        parameters[std::format("weight_ih_l{}", i)].data().copy_(w_ih);
+        parameters[std::format("weight_hh_l{}", i)].data().copy_(w_hh);
+        parameters[std::format("bias_ih_l{}", i)].data().copy_(b_ih);
+        parameters[std::format("bias_hh_l{}", i)].data().copy_(b_hh);
     }
 
     // force parameters to reside in contiguous memory
