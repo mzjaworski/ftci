@@ -46,8 +46,8 @@ namespace mz::ftci::python {
 
         py::class_<mz::ftci::interpreter::program_state, std::shared_ptr<mz::ftci::interpreter::program_state>>(m_interpreter, "program_state")
             .def_readwrite("_ir", &mz::ftci::interpreter::program_state::_ir)
-            .def_readwrite("_or", &mz::ftci::interpreter::program_state::_or)
             .def_readwrite("_gpr", &mz::ftci::interpreter::program_state::_gpr)
+            .def_readwrite("_or", &mz::ftci::interpreter::program_state::_or)
             .def_readwrite("_dst", &mz::ftci::interpreter::program_state::_dst)
             .def_readwrite("sr", &mz::ftci::interpreter::program_state::sr)
             .def_readwrite("pc", &mz::ftci::interpreter::program_state::pc)
@@ -60,7 +60,7 @@ namespace mz::ftci::python {
             });
 
         py::class_<mz::ftci::interpreter::context, std::shared_ptr<mz::ftci::interpreter::context>>(m_interpreter, "context")
-            .def(py::init<const int32_t, const int32_t, const int32_t>(), py::arg("ir_count") = 1, py::arg("or_count") = 1, py::arg("gpr_count") = 8)
+            .def(py::init<const int32_t, const int32_t>(), py::arg("gpr_count") = 8, py::arg("or_count") = 1)
             .def("add_instruction", &mz::ftci::interpreter::context::add_instruction, py::arg("instruction"))
             .def("get_instructions", &mz::ftci::interpreter::context::get_instructions)
             .def("interpret", [](const mz::ftci::interpreter::context& self, const std::vector<float>& opcodes, const std::shared_ptr<mz::ftci::interpreter::program_state>& program_state)

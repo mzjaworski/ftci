@@ -10,7 +10,7 @@ void print_state(const std::shared_ptr<mz::ftci::interpreter::program_state>& ps
 }
 
 void test_1d() {
-    mz::ftci::interpreter::context ctx(1, 1, 8);
+    mz::ftci::interpreter::context ctx(8, 1);
 
     ctx.add_instruction(std::make_shared<mz::ftci::instruction::NOOP>())
         .add_instruction(std::make_shared<mz::ftci::instruction::MOVIN>())
@@ -39,7 +39,7 @@ void test_1d() {
     };
 
     // example input data
-    torch::Tensor input = torch::arange(1, 11).to(torch::kFloat64);
+    torch::Tensor input = torch::arange(1, 11).to(torch::kFloat64).unsqueeze(0);
     auto state = ctx.interpret(opcodes, input);
 
     std::cout << "1D CASE" << std::endl;
@@ -47,7 +47,7 @@ void test_1d() {
 }
 
 void test_2d() {
-    mz::ftci::interpreter::context ctx(1, 1, 8);
+    mz::ftci::interpreter::context ctx(8, 1);
 
     ctx.add_instruction(std::make_shared<mz::ftci::instruction::NOOP>())
         .add_instruction(std::make_shared<mz::ftci::instruction::MOVIN>())
@@ -88,7 +88,7 @@ void test_2d() {
 }
 
 void test_3d() {
-    mz::ftci::interpreter::context ctx(1, 1, 8);
+    mz::ftci::interpreter::context ctx(8, 1);
 
     ctx.add_instruction(std::make_shared<mz::ftci::instruction::NOOP>())
         .add_instruction(std::make_shared<mz::ftci::instruction::MOVIN>())
@@ -131,7 +131,7 @@ void test_3d() {
 }
 
 void test_jumps() {
-    mz::ftci::interpreter::context ctx(1, 1, 8);
+    mz::ftci::interpreter::context ctx(8, 1);
 
     ctx.add_instruction(std::make_shared<mz::ftci::instruction::NOOP>())      // 0
         .add_instruction(std::make_shared<mz::ftci::instruction::MOVIN>())    // 1
@@ -163,7 +163,7 @@ void test_jumps() {
     };
 
     // example input data
-    torch::Tensor input = torch::arange(1, 11).to(torch::kFloat64);
+    torch::Tensor input = torch::arange(1, 11).to(torch::kFloat64).unsqueeze(0);
     auto state = ctx.interpret(opcodes, input);
 
     std::cout << "JUMP TEST" << std::endl;
@@ -171,7 +171,7 @@ void test_jumps() {
 }
 
 void test_2d_cuda() {
-    mz::ftci::interpreter::context ctx(1, 1, 8);
+    mz::ftci::interpreter::context ctx(8, 1);
 
     ctx.add_instruction(std::make_shared<mz::ftci::instruction::NOOP>())
         .add_instruction(std::make_shared<mz::ftci::instruction::MOVIN>())
@@ -212,7 +212,7 @@ void test_2d_cuda() {
 }
 
 void test_jumps_cuda() {
-    mz::ftci::interpreter::context ctx(1, 1, 8);
+    mz::ftci::interpreter::context ctx(8, 1);
 
     ctx.add_instruction(std::make_shared<mz::ftci::instruction::NOOP>())      // 0
         .add_instruction(std::make_shared<mz::ftci::instruction::MOVIN>())    // 1
@@ -244,7 +244,7 @@ void test_jumps_cuda() {
     };
 
     // example input data
-    torch::Tensor input = torch::arange(1, 11).to(torch::kFloat64).to(torch::device(torch::kCUDA));
+    torch::Tensor input = torch::arange(1, 11).to(torch::kFloat64).unsqueeze(0).to(torch::device(torch::kCUDA));
     auto state = ctx.interpret(opcodes, input);
 
     std::cout << "JUMP TEST CUDA" << std::endl;
@@ -278,7 +278,7 @@ void test_1d_rolling_window_metric() {
         }
     };
 
-    mz::ftci::interpreter::context ctx(1, 1, 8);
+    mz::ftci::interpreter::context ctx(8, 1);
 
     ctx.add_instruction(std::make_shared<mz::ftci::instruction::NOOP>())
         .add_instruction(std::make_shared<mz::ftci::instruction::MOVIN>())
@@ -311,7 +311,7 @@ void test_1d_rolling_window_metric() {
     };
 
     // example input data
-    torch::Tensor input = torch::arange(1, 11).to(torch::kFloat64);
+    torch::Tensor input = torch::arange(1, 11).to(torch::kFloat64).unsqueeze(0);
     auto state = ctx.interpret(opcodes, input);
 
     std::cout << "1D CASE" << std::endl;

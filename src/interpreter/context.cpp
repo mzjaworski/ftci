@@ -1,7 +1,7 @@
 #include "../../include/ftci/interpreter/context.hpp"
 #include "../../include/ftci/exception/program_halted.hpp"
 
-mz::ftci::interpreter::context::context(const int32_t ir_count, const int32_t or_count, const int32_t gpr_count): ir_count(ir_count), or_count(or_count), gpr_count(gpr_count) {}
+mz::ftci::interpreter::context::context(const int32_t gpr_count, const int32_t or_count): gpr_count(gpr_count), or_count(or_count) {}
 
 mz::ftci::interpreter::context& mz::ftci::interpreter::context::add_instruction(const std::shared_ptr<mz::ftci::instruction::instruction>& instruction) {
     is.add_instruction(instruction);
@@ -75,42 +75,27 @@ std::shared_ptr<mz::ftci::interpreter::program_state> mz::ftci::interpreter::con
 
 std::shared_ptr<mz::ftci::interpreter::program_state> mz::ftci::interpreter::context::interpret(const std::vector<float>& opcodes, const torch::Tensor& input, const std::optional<torch::Tensor>& data) const {
 
-    // define factory functions
-    const auto& ir_factory = [input, counter = 0]() mutable -> mz::ftci::storage::memory_register {
-        return {input.clone(), std::format("IR[{}]", counter++)};
-    };
+    // query for input data information
+    const auto input_type = input.scalar_type();
+    const auto device = input.device();
 
-    const auto& or_gpr_factory = [&input](const std::string& name) -> auto {
-        const c10::Device device = input.device();
-        const auto input_size = input.sizes();
-        const auto input_type = input.scalar_type();
+    // fetch passed external memory data
+    const torch::Tensor external_memory = data.value_or(torch::zeros({1, 1}, at::TensorOptions{}.dtype(input_type).device(device)));
 
-        // input must be at least 1D
-        if (input_size == 0)
-            throw std::invalid_argument("input tensor must be at least 1D");
-
-        std::vector register_size(input_size.begin(), input_size.end());
-
-        // if it's more than 1D, drop first dimension
-        if (input_size.size() > 1) {
-            register_size.erase(register_size.begin());
-        }
-
+    // define factory function
+    const auto& register_group_factory = [](const torch::Tensor& input, const std::string& name) -> auto {
         return [=, counter = 0]() mutable -> mz::ftci::storage::memory_register {
-            return {torch::zeros(register_size).to(input_type).to(device), std::format("{}[{}]", name, counter++)};
+            const torch::Tensor data = input[counter % input.sizes().front()];
+            return {data, std::format("{}[{}]", name, counter++)};
         };
-    };
-
-    const auto& dst_factory = [&data, & input]() -> mz::ftci::storage::memory_register {
-        return {data.value_or(torch::zeros({0}).to(input.scalar_type()).to(input.device())), "DT"};
     };
 
     // initialize program state
     auto ps = std::make_shared<program_state>(
-        mz::ftci::storage::register_group(ir_count, ir_factory),
-        mz::ftci::storage::register_group(or_count, or_gpr_factory("OR")),
-        mz::ftci::storage::register_group(gpr_count, or_gpr_factory("GPR")),
-        dst_factory(),
+        mz::ftci::storage::register_group(input.sizes().front(), register_group_factory(input, "IR")),
+        mz::ftci::storage::register_group(gpr_count, register_group_factory(torch::zeros_like(input, at::TensorOptions{}.dtype(input_type).device(device)), "GPR")),
+        mz::ftci::storage::register_group(or_count, register_group_factory(torch::zeros_like(input, at::TensorOptions{}.dtype(input_type).device(device)), "OR")),
+        mz::ftci::storage::register_group(external_memory.sizes().front(), register_group_factory(external_memory, "DST")),
         mz::ftci::storage::status_registers(),
         0,
         mz::ftci::interpreter::statistics()

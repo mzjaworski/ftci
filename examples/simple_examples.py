@@ -8,7 +8,7 @@ def print_state(ps):
     print(ps._or.dump())
 
 def test_1d():
-    ctx = py_ftci.interpreter.context(1, 1, 8)
+    ctx = py_ftci.interpreter.context(8, 1)
     ctx.add_instruction(py_ftci.instruction.NOOP())          \
         .add_instruction(py_ftci.instruction.MOVIN())        \
         .add_instruction(py_ftci.instruction.MOVOUT())       \
@@ -34,14 +34,14 @@ def test_1d():
         8, 0, 0, 0          # HALT
     ]
 
-    input = torch.arange(1, 11).to(torch.float64)
+    input = torch.arange(1, 11).to(torch.float64).unsqueeze(0)
     state = ctx.interpret(opcodes, input)
 
     print("1D CASE")
     print_state(state)
 
 def test_jumps():
-    ctx = py_ftci.interpreter.context(1, 1, 8)
+    ctx = py_ftci.interpreter.context(8, 1)
     ctx.add_instruction(py_ftci.instruction.NOOP())        \
         .add_instruction(py_ftci.instruction.MOVIN())      \
         .add_instruction(py_ftci.instruction.MOVOUT())     \
@@ -70,7 +70,7 @@ def test_jumps():
         8, 0, 0, 0          # HALT
     ]
 
-    input = torch.arange(1, 11).to(torch.float64)
+    input = torch.arange(1, 11).to(torch.float64).unsqueeze(0)
     state = ctx.interpret(opcodes, torch.arange(1, 11))
 
     print("JUMP TEST")
@@ -93,7 +93,7 @@ def test_custom_instruction():
             source = opcodes[1]
             ps._gpr[destination].set_range(ps._gpr[source].get_range())
 
-    ctx = py_ftci.interpreter.context(1, 1, 8)
+    ctx = py_ftci.interpreter.context(8, 1)
     ctx.add_instruction(py_ftci.instruction.NOOP())        \
         .add_instruction(py_ftci.instruction.MOVIN())      \
         .add_instruction(py_ftci.instruction.MOVOUT())     \
@@ -121,7 +121,7 @@ def test_custom_instruction():
         8, 0, 0, 0          # HALT
     ]
 
-    input = torch.arange(1, 11).to(torch.float64)
+    input = torch.arange(1, 11).to(torch.float64).unsqueeze(0)
     state = ctx.interpret(opcodes, input)
 
     print("CUSTOM INSTRUCTION CASE")

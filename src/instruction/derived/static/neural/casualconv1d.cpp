@@ -11,7 +11,7 @@ void mz::ftci::instruction::CASUALCONV1D::execute(std::shared_ptr<mz::ftci::inte
     const std::size_t padding = (kernel_size - 1) * dilation;
 
     // use this information to shape parameter tensor correctly
-    const torch::Tensor memory = ps->_dst.get_data().index({static_cast<long>(ps->stats.get(mz::ftci::interpreter::statistics::type::instructions_executed)), torch::indexing::Slice()});
+    const torch::Tensor memory = ps->_dst[ps->stats.get(mz::ftci::interpreter::statistics::type::instructions_executed)];
     const std::size_t weights_end = (in_reg * out_reg * kernel_size);
 
     // extract weights and parameters of the convolution

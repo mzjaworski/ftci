@@ -8,7 +8,7 @@ namespace mz::ftci::interpreter {
 
     class context {
         public:
-            context(const int32_t ir_count, const int32_t or_count, const int32_t gpr_count);
+            context(const int32_t gpr_count, const int32_t or_count);
 
             /**
             * Registers new instruction valid within this context
@@ -32,9 +32,8 @@ namespace mz::ftci::interpreter {
 
         private:
             instruction_set is;
-            int32_t ir_count;
-            int32_t or_count;
             int32_t gpr_count;
+            int32_t or_count;
 
     };
 
