@@ -2,7 +2,7 @@
 #include "../../../../../include/ftci/utils/range.hpp"
 
 mz::ftci::instruction::CASUALCONV1D::CASUALCONV1D(const std::size_t in_reg, const std::size_t out_reg, const std::size_t max_kernel, const std::size_t max_dilation):
-    instruction(in_reg + out_reg + 2), in_reg(in_reg), out_reg(out_reg), max_kernel(max_kernel), max_dilation(max_dilation), stride(1) {}
+    instruction(in_reg + out_reg + 3), in_reg(in_reg), out_reg(out_reg), max_kernel(max_kernel), max_dilation(max_dilation), stride(1) {}
 
 void mz::ftci::instruction::CASUALCONV1D::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     // compute kernel size and dilation
@@ -11,7 +11,7 @@ void mz::ftci::instruction::CASUALCONV1D::execute(std::shared_ptr<mz::ftci::inte
     const std::size_t padding = (kernel_size - 1) * dilation;
 
     // use this information to shape parameter tensor correctly
-    const torch::Tensor memory = ps->_dst[ps->stats.get(mz::ftci::interpreter::statistics::type::instructions_executed)];
+    const torch::Tensor memory = ps->_dst[opcodes[2]];
     const std::size_t weights_end = (in_reg * out_reg * kernel_size);
 
     // extract weights and parameters of the convolution
@@ -23,7 +23,7 @@ void mz::ftci::instruction::CASUALCONV1D::execute(std::shared_ptr<mz::ftci::inte
     data.reserve(in_reg);
 
     for (std::size_t i = 0; i < in_reg; ++i)
-        data.push_back(ps->_gpr[opcodes[out_reg + i + 2]].get_data());
+        data.push_back(ps->_gpr[opcodes[out_reg + i + 3]].get_data());
 
     torch::Tensor data_tensor = torch::stack(data).unsqueeze_(0);
 
@@ -34,7 +34,7 @@ void mz::ftci::instruction::CASUALCONV1D::execute(std::shared_ptr<mz::ftci::inte
 
     // write data back into correct registers
     for (std::size_t i = 0; i < out_reg; ++i)
-        ps->_gpr[opcodes[i + 2]].set_data(data_tensor[static_cast<long>(i)]);
+        ps->_gpr[opcodes[i + 3]].set_data(data_tensor[static_cast<long>(i)]);
 }
 
 void mz::ftci::instruction::CASUALCONV1D::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
@@ -47,7 +47,7 @@ void mz::ftci::instruction::CASUALCONV1D::update_index_range(std::shared_ptr<mz:
     const std::size_t padding = (kernel_size - 1) * dilation;
 
     for (std::size_t i = 0; i < in_reg; ++i)
-        ranges.push_back(ps->_gpr[opcodes[out_reg + i + 2]].get_range());
+        ranges.push_back(ps->_gpr[opcodes[out_reg + i + 3]].get_range());
 
     storage::index_range intersection = mz::ftci::utils::range::intersection(ranges);
 
@@ -58,7 +58,7 @@ void mz::ftci::instruction::CASUALCONV1D::update_index_range(std::shared_ptr<mz:
     intersection = intersection + storage::index_range(lower_bound, upper_bound);
 
     for (std::size_t i = 0; i < out_reg; ++i)
-        ps->_gpr[opcodes[i + 2]].set_range(intersection);
+        ps->_gpr[opcodes[i + 3]].set_range(intersection);
 }
 
 void mz::ftci::instruction::CASUALCONV1D::update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {

@@ -3,7 +3,7 @@
 #include <torch/torch.h>
 
 mz::ftci::instruction::DLSTM::DLSTM(const std::size_t max_in_reg, const std::size_t max_out_reg, const std::size_t max_history, const std::size_t max_layers, const std::size_t max_batch_size):
-    instruction(max_in_reg + max_out_reg + 4), max_in_reg(max_in_reg), max_out_reg(max_out_reg), max_history(std::max(max_history, static_cast<std::size_t>(1))),
+    instruction(max_in_reg + max_out_reg + 5), max_in_reg(max_in_reg), max_out_reg(max_out_reg), max_history(std::max(max_history, static_cast<std::size_t>(1))),
     max_layers(std::max(max_layers, static_cast<std::size_t>(1))), max_batch_size(std::max(max_batch_size, static_cast<std::size_t>(1))) {}
 
 void mz::ftci::instruction::DLSTM::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
@@ -15,13 +15,13 @@ void mz::ftci::instruction::DLSTM::execute(std::shared_ptr<mz::ftci::interpreter
     const std::size_t layer_count = std::max(static_cast<std::size_t>(std::abs(opcodes[3])) % (max_layers + 1), static_cast<std::size_t>(1));
 
     // retrieve memory
-    const torch::Tensor memory = ps->_dst[ps->stats.get(mz::ftci::interpreter::statistics::type::instructions_executed)];
+    const torch::Tensor memory = ps->_dst[opcodes[4]];
 
     // assemble data tensor
     std::vector<torch::Tensor> data; data.reserve(in_reg);
 
     for (std::size_t i = 0; i < in_reg; ++i)
-        data.push_back(ps->_gpr[opcodes[out_reg + i + 4]].get_data());
+        data.push_back(ps->_gpr[opcodes[out_reg + i + 5]].get_data());
 
     torch::Tensor data_tensor = torch::stack(data);
     data_tensor = torch::nn::functional::pad(data_tensor, torch::nn::functional::PadFuncOptions({static_cast<long>(history_size - 1), 0}));
@@ -85,7 +85,7 @@ void mz::ftci::instruction::DLSTM::execute(std::shared_ptr<mz::ftci::interpreter
 
     // write data back
     for (std::size_t i = 0; i < out_reg; ++i)
-        ps->_gpr[opcodes[i + 4]].set_data(final[static_cast<long>(i)]);
+        ps->_gpr[opcodes[i + 5]].set_data(final[static_cast<long>(i)]);
 }
 
 void mz::ftci::instruction::DLSTM::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
@@ -99,7 +99,7 @@ void mz::ftci::instruction::DLSTM::update_index_range(std::shared_ptr<mz::ftci::
     ranges.reserve(in_reg);
 
     for (std::size_t i = 0; i < in_reg; ++i)
-        ranges.push_back(ps->_gpr[opcodes[out_reg + i + 4]].get_range());
+        ranges.push_back(ps->_gpr[opcodes[out_reg + i + 5]].get_range());
 
     // compute range intersection
     storage::index_range intersection = mz::ftci::utils::range::intersection(ranges);
@@ -111,7 +111,7 @@ void mz::ftci::instruction::DLSTM::update_index_range(std::shared_ptr<mz::ftci::
     intersection = intersection + storage::index_range(lower_bound, upper_bound);
 
     for (std::size_t i = 0; i < out_reg; ++i)
-        ps->_gpr[opcodes[i + 4]].set_range(intersection);
+        ps->_gpr[opcodes[i + 5]].set_range(intersection);
 }
 
 void mz::ftci::instruction::DLSTM::update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {

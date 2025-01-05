@@ -3,7 +3,7 @@
 #include <torch/torch.h>
 
 mz::ftci::instruction::RNN::RNN(const std::size_t in_reg, const std::size_t out_reg, const std::size_t max_history, const std::size_t max_layers, const std::size_t max_batch_size):
-    instruction(in_reg + out_reg + 2), in_reg(in_reg), out_reg(out_reg), max_history(std::max(max_history, static_cast<std::size_t>(1))),
+    instruction(in_reg + out_reg + 3), in_reg(in_reg), out_reg(out_reg), max_history(std::max(max_history, static_cast<std::size_t>(1))),
     max_layers(std::max(max_layers, static_cast<std::size_t>(1))), max_batch_size(std::max(max_batch_size, static_cast<std::size_t>(1))) {}
 
 void mz::ftci::instruction::RNN::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
@@ -13,13 +13,13 @@ void mz::ftci::instruction::RNN::execute(std::shared_ptr<mz::ftci::interpreter::
     const std::size_t layer_count = std::max(static_cast<std::size_t>(std::abs(opcodes[1])) % (max_layers + 1), static_cast<std::size_t>(1));
 
     // retrieve memory
-    const torch::Tensor memory = ps->_dst[ps->stats.get(mz::ftci::interpreter::statistics::type::instructions_executed)];
+    const torch::Tensor memory = ps->_dst[opcodes[2]];
 
     // assemble data tensor
     std::vector<torch::Tensor> data; data.reserve(in_reg);
 
     for (std::size_t i = 0; i < in_reg; ++i)
-        data.push_back(ps->_gpr[opcodes[out_reg + i + 2]].get_data());
+        data.push_back(ps->_gpr[opcodes[out_reg + i + 3]].get_data());
 
     torch::Tensor data_tensor = torch::stack(data);
     data_tensor = torch::nn::functional::pad(data_tensor, torch::nn::functional::PadFuncOptions({static_cast<long>(history_size - 1), 0}));
@@ -82,7 +82,7 @@ void mz::ftci::instruction::RNN::execute(std::shared_ptr<mz::ftci::interpreter::
 
     // write data back
     for (std::size_t i = 0; i < out_reg; ++i)
-        ps->_gpr[opcodes[i + 2]].set_data(final[static_cast<long>(i)]);
+        ps->_gpr[opcodes[i + 3]].set_data(final[static_cast<long>(i)]);
 }
 
 void mz::ftci::instruction::RNN::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
@@ -93,7 +93,7 @@ void mz::ftci::instruction::RNN::update_index_range(std::shared_ptr<mz::ftci::in
     const std::size_t history_size = std::max(static_cast<std::size_t>(std::abs(opcodes[0])) % (max_history + 1), static_cast<std::size_t>(1));
 
     for (std::size_t i = 0; i < in_reg; ++i)
-        ranges.push_back(ps->_gpr[opcodes[out_reg + i + 2]].get_range());
+        ranges.push_back(ps->_gpr[opcodes[out_reg + i + 3]].get_range());
 
     // compute range intersection
     storage::index_range intersection = mz::ftci::utils::range::intersection(ranges);
@@ -105,7 +105,7 @@ void mz::ftci::instruction::RNN::update_index_range(std::shared_ptr<mz::ftci::in
     intersection = intersection + storage::index_range(lower_bound, upper_bound);
 
     for (std::size_t i = 0; i < out_reg; ++i)
-        ps->_gpr[opcodes[i + 2]].set_range(intersection);
+        ps->_gpr[opcodes[i + 3]].set_range(intersection);
 }
 
 void mz::ftci::instruction::RNN::update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
