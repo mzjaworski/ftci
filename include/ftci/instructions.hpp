@@ -114,7 +114,9 @@
 #include "instruction/derived/dynamic/core/daccin.hpp"
 #include "instruction/derived/dynamic/core/daccout.hpp"
 #include "instruction/derived/dynamic/core/dlinearin.hpp"
+#include "instruction/derived/dynamic/core/dtlinearin.hpp"
 #include "instruction/derived/dynamic/core/dlinearout.hpp"
+#include "instruction/derived/dynamic/core/dtlinearout.hpp"
 #include "instruction/derived/dynamic/core/dmovgp.hpp"
 #include "instruction/derived/dynamic/core/dmovin.hpp"
 #include "instruction/derived/dynamic/core/dmovout.hpp"
@@ -123,6 +125,7 @@
 #include "instruction/derived/dynamic/neural/dcasualconv1d.hpp"
 #include "instruction/derived/dynamic/neural/dgru.hpp"
 #include "instruction/derived/dynamic/neural/dlinear.hpp"
+#include "instruction/derived/dynamic/neural/dtlinear.hpp"
 #include "instruction/derived/dynamic/neural/dlstm.hpp"
 #include "instruction/derived/dynamic/neural/drnn.hpp"
 
