@@ -550,6 +550,13 @@ namespace mz::ftci::python {
             .def("update_statistics", &mz::ftci::instruction::DTLINEARIN::update_statistics, py::arg("ps"), py::arg("opcodes"))
             .def("memory_budget", &mz::ftci::instruction::DTLINEARIN::memory_budget);
 
+        py::class_<mz::ftci::instruction::DRLINEARIN, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DRLINEARIN>>(m_instruction, "DRLINEARIN")
+            .def(py::init<const std::size_t, const std::size_t>(), py::arg("max_in_reg") = 2, py::arg("max_out_reg") = 2)
+            .def("execute", &mz::ftci::instruction::DRLINEARIN::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::DRLINEARIN::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::DRLINEARIN::update_statistics, py::arg("ps"), py::arg("opcodes"))
+            .def("memory_budget", &mz::ftci::instruction::DRLINEARIN::memory_budget);
+
         py::class_<mz::ftci::instruction::DLINEAROUT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DLINEAROUT>>(m_instruction, "DLINEAROUT")
             .def(py::init<const std::size_t, const std::size_t>(), py::arg("max_in_reg") = 2, py::arg("max_out_reg") = 2)
             .def("execute", &mz::ftci::instruction::DLINEAROUT::execute, py::arg("ps"), py::arg("opcodes"))
@@ -563,6 +570,13 @@ namespace mz::ftci::python {
             .def("update_index_range", &mz::ftci::instruction::DTLINEAROUT::update_index_range, py::arg("ps"), py::arg("opcodes"))
             .def("update_statistics", &mz::ftci::instruction::DTLINEAROUT::update_statistics, py::arg("ps"), py::arg("opcodes"))
             .def("memory_budget", &mz::ftci::instruction::DTLINEAROUT::memory_budget);
+
+        py::class_<mz::ftci::instruction::DRLINEAROUT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DRLINEAROUT>>(m_instruction, "DRLINEAROUT")
+            .def(py::init<const std::size_t, const std::size_t>(), py::arg("max_in_reg") = 2, py::arg("max_out_reg") = 2)
+            .def("execute", &mz::ftci::instruction::DRLINEAROUT::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::DRLINEAROUT::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::DRLINEAROUT::update_statistics, py::arg("ps"), py::arg("opcodes"))
+            .def("memory_budget", &mz::ftci::instruction::DRLINEAROUT::memory_budget);
 
         py::class_<mz::ftci::instruction::DMOVGP, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DMOVGP>>(m_instruction, "DMOVGP")
             .def(py::init<const std::size_t>(), py::arg("max_ins") = 1)
@@ -595,6 +609,13 @@ namespace mz::ftci::python {
             .def("update_index_range", &mz::ftci::instruction::DTLINEAR::update_index_range, py::arg("ps"), py::arg("opcodes"))
             .def("update_statistics", &mz::ftci::instruction::DTLINEAR::update_statistics, py::arg("ps"), py::arg("opcodes"))
             .def("memory_budget", &mz::ftci::instruction::DTLINEAR::memory_budget);
+
+        py::class_<mz::ftci::instruction::DRLINEAR, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DRLINEAR>>(m_instruction, "DRLINEAR")
+            .def(py::init<const std::size_t, const std::size_t>(), py::arg("max_in_reg") = 2, py::arg("max_out_reg") = 2)
+            .def("execute", &mz::ftci::instruction::DRLINEAR::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::DRLINEAR::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::DRLINEAR::update_statistics, py::arg("ps"), py::arg("opcodes"))
+            .def("memory_budget", &mz::ftci::instruction::DRLINEAR::memory_budget);
 
         py::class_<mz::ftci::instruction::DCASUALCONV1D, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DCASUALCONV1D>>(m_instruction, "DCASUALCONV1D")
             .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t>(), py::arg("max_in_reg") = 2, py::arg("max_out_reg") = 2, py::arg("max_kernel") = 100, py::arg("max_dilation") = 10)
