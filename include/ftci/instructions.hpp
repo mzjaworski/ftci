@@ -113,6 +113,9 @@
 // core instructions required by the system to operate effectively
 #include "instruction/derived/dynamic/core/daccin.hpp"
 #include "instruction/derived/dynamic/core/daccout.hpp"
+#include "instruction/derived/dynamic/core/dbilinearin.hpp"
+#include "instruction/derived/dynamic/core/dtbilinearin.hpp"
+#include "instruction/derived/dynamic/core/drbilinearin.hpp"
 #include "instruction/derived/dynamic/core/dlinearin.hpp"
 #include "instruction/derived/dynamic/core/dtlinearin.hpp"
 #include "instruction/derived/dynamic/core/drlinearin.hpp"
