@@ -32,9 +32,9 @@ void mz::ftci::instruction::DBILINEARIN::execute(std::shared_ptr<mz::ftci::inter
         data_tensors_2.push_back(ps->_gpr[source]);
     }
 
-    torch::Tensor data_1 = torch::stack(data_tensors_1).transpose_(0, 1);
-    torch::Tensor data_2 = torch::stack(data_tensors_2).transpose_(0, 1);
-    torch::Tensor output = torch::nn::functional::bilinear(data_1, data_2, weight, bias).transpose_(0, 1);
+    torch::Tensor data_1 = torch::stack(data_tensors_1).transpose(0, 1);
+    torch::Tensor data_2 = torch::stack(data_tensors_2).transpose(0, 1);
+    torch::Tensor output = torch::nn::functional::bilinear(data_1, data_2, weight, bias).transpose(0, 1);
 
     for (std::size_t i = 0; i < out_reg; ++i) {
         const auto source = 4 + i;

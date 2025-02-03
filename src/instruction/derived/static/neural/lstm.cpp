@@ -23,7 +23,7 @@ void mz::ftci::instruction::LSTM::execute(std::shared_ptr<mz::ftci::interpreter:
 
     torch::Tensor data_tensor = torch::stack(data);
     data_tensor = torch::nn::functional::pad(data_tensor, torch::nn::functional::PadFuncOptions({static_cast<long>(history_size - 1), 0}));
-    data_tensor = data_tensor.transpose_(0, 1).unfold(0, static_cast<int64_t>(history_size), 1).transpose_(1, 2);
+    data_tensor = data_tensor.transpose(0, 1).unfold(0, static_cast<int64_t>(history_size), 1).transpose(1, 2);
 
     // spawn LSTM module
     torch::nn::LSTM lstm = torch::nn::LSTM(torch::nn::LSTMOptions(static_cast<int64_t>(in_reg), static_cast<int64_t>(out_reg)).num_layers(static_cast<int64_t>(layer_count)).batch_first(true).dropout(0.0));
@@ -78,7 +78,7 @@ void mz::ftci::instruction::LSTM::execute(std::shared_ptr<mz::ftci::interpreter:
             outputs.push_back(batch_output.index({torch::indexing::Slice(), -1}));
         }
 
-        final = torch::cat(outputs, 0).transpose_(0, 1);
+        final = torch::cat(outputs, 0).transpose(0, 1);
     }
 
     // write data back

@@ -17,8 +17,8 @@ void mz::ftci::instruction::LINEAR::execute(std::shared_ptr<mz::ftci::interprete
     for (std::size_t i = 0; i < in_reg; ++i)
         data_tensors.push_back(ps->_gpr[opcodes[out_reg + i + 1]].get_data());
 
-    torch::Tensor data = torch::stack(data_tensors).transpose_(0, 1);
-    data = torch::nn::functional::linear(data, weight, bias).transpose_(0, 1);
+    torch::Tensor data = torch::stack(data_tensors).transpose(0, 1);
+    data = torch::nn::functional::linear(data, weight, bias).transpose(0, 1);
 
     for (std::size_t i = 0; i < out_reg; ++i)
         ps->_gpr[opcodes[i + 1]].set_data(data[static_cast<long>(i)]);
