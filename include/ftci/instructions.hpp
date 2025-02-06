@@ -109,17 +109,22 @@
 // activation function instructions
 #include "instruction/derived/dynamic/activation/drelu.hpp"
 #include "instruction/derived/dynamic/activation/dsigmoid.hpp"
+#include "instruction/derived/dynamic/activation/dsselu.hpp"
+#include "instruction/derived/dynamic/activation/dsrelu.hpp"
+#include "instruction/derived/dynamic/activation/dssigmoid.hpp"
 
 // core instructions required by the system to operate effectively
 #include "instruction/derived/dynamic/core/daccin.hpp"
 #include "instruction/derived/dynamic/core/daccout.hpp"
 #include "instruction/derived/dynamic/core/dbilinearin.hpp"
+#include "instruction/derived/dynamic/core/dsbilinearin.hpp"
 #include "instruction/derived/dynamic/core/dtbilinearin.hpp"
 #include "instruction/derived/dynamic/core/drbilinearin.hpp"
 #include "instruction/derived/dynamic/core/dlinearin.hpp"
 #include "instruction/derived/dynamic/core/dtlinearin.hpp"
 #include "instruction/derived/dynamic/core/drlinearin.hpp"
 #include "instruction/derived/dynamic/core/dlinearout.hpp"
+#include "instruction/derived/dynamic/core/dslinearout.hpp"
 #include "instruction/derived/dynamic/core/dtlinearout.hpp"
 #include "instruction/derived/dynamic/core/drlinearout.hpp"
 #include "instruction/derived/dynamic/core/dmovgp.hpp"
@@ -129,7 +134,9 @@
 // neural instructions
 #include "instruction/derived/dynamic/neural/dcasualconv1d.hpp"
 #include "instruction/derived/dynamic/neural/dgru.hpp"
+#include "instruction/derived/dynamic/neural/dsgru.hpp"
 #include "instruction/derived/dynamic/neural/dlinear.hpp"
+#include "instruction/derived/dynamic/neural/dslinear.hpp"
 #include "instruction/derived/dynamic/neural/dtlinear.hpp"
 #include "instruction/derived/dynamic/neural/drlinear.hpp"
 #include "instruction/derived/dynamic/neural/dlstm.hpp"
@@ -137,5 +144,6 @@
 
 // trigonometric instructions
 #include "instruction/derived/dynamic/trigonometric/dtanh.hpp"
+#include "instruction/derived/dynamic/trigonometric/dstanh.hpp"
 
 #endif
