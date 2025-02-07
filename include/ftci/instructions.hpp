@@ -107,6 +107,8 @@
 // ---------------------------------------------- dynamic instructions ---------------------------------------------- //
 
 // activation function instructions
+#include "instruction/derived/dynamic/activation/dmish.hpp"
+#include "instruction/derived/dynamic/activation/dsmish.hpp"
 #include "instruction/derived/dynamic/activation/drelu.hpp"
 #include "instruction/derived/dynamic/activation/dsigmoid.hpp"
 #include "instruction/derived/dynamic/activation/dsselu.hpp"
@@ -118,6 +120,7 @@
 #include "instruction/derived/dynamic/core/daccout.hpp"
 #include "instruction/derived/dynamic/core/dbilinearin.hpp"
 #include "instruction/derived/dynamic/core/dsbilinearin.hpp"
+#include "instruction/derived/dynamic/core/dsmbilinearin.hpp"
 #include "instruction/derived/dynamic/core/dtbilinearin.hpp"
 #include "instruction/derived/dynamic/core/drbilinearin.hpp"
 #include "instruction/derived/dynamic/core/dlinearin.hpp"
@@ -137,6 +140,7 @@
 #include "instruction/derived/dynamic/neural/dsgru.hpp"
 #include "instruction/derived/dynamic/neural/dlinear.hpp"
 #include "instruction/derived/dynamic/neural/dslinear.hpp"
+#include "instruction/derived/dynamic/neural/dsmlinear.hpp"
 #include "instruction/derived/dynamic/neural/dtlinear.hpp"
 #include "instruction/derived/dynamic/neural/drlinear.hpp"
 #include "instruction/derived/dynamic/neural/dlstm.hpp"
