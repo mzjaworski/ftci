@@ -599,6 +599,20 @@ namespace mz::ftci::python {
             .def("update_statistics", &mz::ftci::instruction::DLINEARIN::update_statistics, py::arg("ps"), py::arg("opcodes"))
             .def("memory_budget", &mz::ftci::instruction::DLINEARIN::memory_budget);
 
+        py::class_<mz::ftci::instruction::DSLINEARIN, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DSLINEARIN>>(m_instruction, "DSLINEARIN")
+            .def(py::init<const std::size_t, const std::size_t>(), py::arg("max_in_reg") = 2, py::arg("max_out_reg") = 2)
+            .def("execute", &mz::ftci::instruction::DSLINEARIN::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::DSLINEARIN::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::DSLINEARIN::update_statistics, py::arg("ps"), py::arg("opcodes"))
+            .def("memory_budget", &mz::ftci::instruction::DSLINEARIN::memory_budget);
+
+        py::class_<mz::ftci::instruction::DSMLINEARIN, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DSMLINEARIN>>(m_instruction, "DSMLINEARIN")
+            .def(py::init<const std::size_t, const std::size_t>(), py::arg("max_in_reg") = 2, py::arg("max_out_reg") = 2)
+            .def("execute", &mz::ftci::instruction::DSMLINEARIN::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::DSMLINEARIN::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::DSMLINEARIN::update_statistics, py::arg("ps"), py::arg("opcodes"))
+            .def("memory_budget", &mz::ftci::instruction::DSMLINEARIN::memory_budget);
+
         py::class_<mz::ftci::instruction::DTLINEARIN, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DTLINEARIN>>(m_instruction, "DTLINEARIN")
             .def(py::init<const std::size_t, const std::size_t>(), py::arg("max_in_reg") = 2, py::arg("max_out_reg") = 2)
             .def("execute", &mz::ftci::instruction::DTLINEARIN::execute, py::arg("ps"), py::arg("opcodes"))

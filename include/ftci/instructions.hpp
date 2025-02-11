@@ -124,6 +124,8 @@
 #include "instruction/derived/dynamic/core/dtbilinearin.hpp"
 #include "instruction/derived/dynamic/core/drbilinearin.hpp"
 #include "instruction/derived/dynamic/core/dlinearin.hpp"
+#include "instruction/derived/dynamic/core/dslinearin.hpp"
+#include "instruction/derived/dynamic/core/dsmlinearin.hpp"
 #include "instruction/derived/dynamic/core/dtlinearin.hpp"
 #include "instruction/derived/dynamic/core/drlinearin.hpp"
 #include "instruction/derived/dynamic/core/dlinearout.hpp"
