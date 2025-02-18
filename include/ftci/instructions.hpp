@@ -147,6 +147,8 @@
 
 // neural instructions
 #include "instruction/derived/dynamic/neural/dcasualconv1d.hpp"
+#include "instruction/derived/dynamic/neural/dscasualconv1d.hpp"
+#include "instruction/derived/dynamic/neural/dsmcasualconv1d.hpp"
 #include "instruction/derived/dynamic/neural/dgru.hpp"
 #include "instruction/derived/dynamic/neural/dsgru.hpp"
 #include "instruction/derived/dynamic/neural/dlinear.hpp"
@@ -155,7 +157,9 @@
 #include "instruction/derived/dynamic/neural/dtlinear.hpp"
 #include "instruction/derived/dynamic/neural/drlinear.hpp"
 #include "instruction/derived/dynamic/neural/dlstm.hpp"
+#include "instruction/derived/dynamic/neural/dslstm.hpp"
 #include "instruction/derived/dynamic/neural/drnn.hpp"
+#include "instruction/derived/dynamic/neural/dsrnn.hpp"
 
 // trigonometric instructions
 #include "instruction/derived/dynamic/trigonometric/dscos.hpp"
