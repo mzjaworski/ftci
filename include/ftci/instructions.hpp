@@ -109,11 +109,20 @@
 // activation function instructions
 #include "instruction/derived/dynamic/activation/dmish.hpp"
 #include "instruction/derived/dynamic/activation/dsmish.hpp"
+#include "instruction/derived/dynamic/activation/dsheaviside.hpp"
 #include "instruction/derived/dynamic/activation/drelu.hpp"
 #include "instruction/derived/dynamic/activation/dsigmoid.hpp"
 #include "instruction/derived/dynamic/activation/dsselu.hpp"
 #include "instruction/derived/dynamic/activation/dsrelu.hpp"
 #include "instruction/derived/dynamic/activation/dssigmoid.hpp"
+#include "instruction/derived/dynamic/activation/dssoftsign.hpp"
+
+// arithmetic function instructions
+#include "instruction/derived/dynamic/arithmetic/dsabs.hpp"
+#include "instruction/derived/dynamic/arithmetic/dsbisymlog.hpp"
+#include "instruction/derived/dynamic/arithmetic/dsgaussian.hpp"
+#include "instruction/derived/dynamic/arithmetic/dsmulinv.hpp"
+#include "instruction/derived/dynamic/arithmetic/dsneg.hpp"
 
 // core instructions required by the system to operate effectively
 #include "instruction/derived/dynamic/core/daccin.hpp"
@@ -149,6 +158,8 @@
 #include "instruction/derived/dynamic/neural/drnn.hpp"
 
 // trigonometric instructions
+#include "instruction/derived/dynamic/trigonometric/dscos.hpp"
+#include "instruction/derived/dynamic/trigonometric/dssin.hpp"
 #include "instruction/derived/dynamic/trigonometric/dtanh.hpp"
 #include "instruction/derived/dynamic/trigonometric/dstanh.hpp"
 

@@ -527,6 +527,10 @@ namespace mz::ftci::python {
             .def("execute", &mz::ftci::instruction::DRELU::execute, py::arg("ps"), py::arg("opcodes"))
             .def("update_index_range", &mz::ftci::instruction::DRELU::update_index_range, py::arg("ps"), py::arg("opcodes"));
 
+        py::class_<mz::ftci::instruction::DSHEAVISIDE, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DSHEAVISIDE>>(m_instruction, "DSHEAVISIDE")
+            .def(py::init<const std::size_t>(), py::arg("max_ins") = 1)
+            .def("execute", &mz::ftci::instruction::DSHEAVISIDE::execute, py::arg("ps"), py::arg("opcodes"));
+
         py::class_<mz::ftci::instruction::DSIGMOID, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DSIGMOID>>(m_instruction, "DSIGMOID")
             .def(py::init<const std::size_t>(), py::arg("max_ins") = 1)
             .def("execute", &mz::ftci::instruction::DSIGMOID::execute, py::arg("ps"), py::arg("opcodes"))
@@ -543,6 +547,31 @@ namespace mz::ftci::python {
         py::class_<mz::ftci::instruction::DSSIGMOID, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DSSIGMOID>>(m_instruction, "DSSIGMOID")
             .def(py::init<const std::size_t>(), py::arg("max_ins") = 1)
             .def("execute", &mz::ftci::instruction::DSSIGMOID::execute, py::arg("ps"), py::arg("opcodes"));
+
+        py::class_<mz::ftci::instruction::DSSOFTSIGN, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DSSOFTSIGN>>(m_instruction, "DSSOFTSIGN")
+            .def(py::init<const std::size_t>(), py::arg("max_ins") = 1)
+            .def("execute", &mz::ftci::instruction::DSSOFTSIGN::execute, py::arg("ps"), py::arg("opcodes"));
+
+        // arithmetic instructions
+        py::class_<mz::ftci::instruction::DSABS, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DSABS>>(m_instruction, "DSABS")
+            .def(py::init<const std::size_t>(), py::arg("max_ins") = 1)
+            .def("execute", &mz::ftci::instruction::DSABS::execute, py::arg("ps"), py::arg("opcodes"));
+
+        py::class_<mz::ftci::instruction::DSBISYMLOG, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DSBISYMLOG>>(m_instruction, "DSBISYMLOG")
+            .def(py::init<const std::size_t>(), py::arg("max_ins") = 1)
+            .def("execute", &mz::ftci::instruction::DSBISYMLOG::execute, py::arg("ps"), py::arg("opcodes"));
+
+        py::class_<mz::ftci::instruction::DSGAUSSIAN, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DSGAUSSIAN>>(m_instruction, "DSGAUSSIAN")
+            .def(py::init<const std::size_t>(), py::arg("max_ins") = 1)
+            .def("execute", &mz::ftci::instruction::DSGAUSSIAN::execute, py::arg("ps"), py::arg("opcodes"));
+
+        py::class_<mz::ftci::instruction::DSMULINV, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DSMULINV>>(m_instruction, "DSMULINV")
+            .def(py::init<const std::size_t>(), py::arg("max_ins") = 1)
+            .def("execute", &mz::ftci::instruction::DSMULINV::execute, py::arg("ps"), py::arg("opcodes"));
+
+        py::class_<mz::ftci::instruction::DSNEG, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DSNEG>>(m_instruction, "DSNEG")
+            .def(py::init<const std::size_t>(), py::arg("max_ins") = 1)
+            .def("execute", &mz::ftci::instruction::DSNEG::execute, py::arg("ps"), py::arg("opcodes"));
 
         // core instructions required by the system to operate effectively
         py::class_<mz::ftci::instruction::DACCIN, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DACCIN>>(m_instruction, "DACCIN")
@@ -744,6 +773,14 @@ namespace mz::ftci::python {
             .def("memory_budget", &mz::ftci::instruction::DRNN::memory_budget);
 
         // trigonometric instructions
+        py::class_<mz::ftci::instruction::DSCOS, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DSCOS>>(m_instruction, "DSCOS")
+            .def(py::init<const std::size_t>(), py::arg("max_ins") = 1)
+            .def("execute", &mz::ftci::instruction::DSCOS::execute, py::arg("ps"), py::arg("opcodes"));
+
+        py::class_<mz::ftci::instruction::DSSIN, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DSSIN>>(m_instruction, "DSSIN")
+            .def(py::init<const std::size_t>(), py::arg("max_ins") = 1)
+            .def("execute", &mz::ftci::instruction::DSSIN::execute, py::arg("ps"), py::arg("opcodes"));
+
         py::class_<mz::ftci::instruction::DTANH, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DTANH>>(m_instruction, "DTANH")
             .def(py::init<const std::size_t>(), py::arg("max_ins") = 1)
             .def("execute", &mz::ftci::instruction::DTANH::execute, py::arg("ps"), py::arg("opcodes"))
@@ -751,8 +788,7 @@ namespace mz::ftci::python {
 
         py::class_<mz::ftci::instruction::DSTANH, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DSTANH>>(m_instruction, "DSTANH")
             .def(py::init<const std::size_t>(), py::arg("max_ins") = 1)
-            .def("execute", &mz::ftci::instruction::DSTANH::execute, py::arg("ps"), py::arg("opcodes"))
-            .def("update_index_range", &mz::ftci::instruction::DSTANH::update_index_range, py::arg("ps"), py::arg("opcodes"));
+            .def("execute", &mz::ftci::instruction::DSTANH::execute, py::arg("ps"), py::arg("opcodes"));
 
     }
 
