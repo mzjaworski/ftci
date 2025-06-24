@@ -142,6 +142,8 @@
 #include "instruction/derived/dynamic/core/dtbilinearin.hpp"
 #include "instruction/derived/dynamic/core/drbilinearin.hpp"
 #include "instruction/derived/dynamic/core/dbimlinearin.hpp"
+#include "instruction/derived/dynamic/core/dbimcasualconv1din.hpp"
+#include "instruction/derived/dynamic/core/dbirnnin.hpp"
 #include "instruction/derived/dynamic/core/dlinearin.hpp"
 #include "instruction/derived/dynamic/core/dslinearin.hpp"
 #include "instruction/derived/dynamic/core/dsmlinearin.hpp"
