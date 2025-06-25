@@ -661,6 +661,27 @@ namespace mz::ftci::python {
             .def("update_statistics", &mz::ftci::instruction::DBIRNNIN::update_statistics, py::arg("ps"), py::arg("opcodes"))
             .def("memory_budget", &mz::ftci::instruction::DBIRNNIN::memory_budget);
 
+        py::class_<mz::ftci::instruction::DBIMLINEARINACCOUT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DBIMLINEARINACCOUT>>(m_instruction, "DBIMLINEARINACCOUT")
+            .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t>(), py::arg("max_in_reg_1") = 2, py::arg("max_in_reg_2") = 2, py::arg("max_out_reg_1") = 2, py::arg("max_out_reg_2") = 2)
+            .def("execute", &mz::ftci::instruction::DBIMLINEARINACCOUT::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::DBIMLINEARINACCOUT::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::DBIMLINEARINACCOUT::update_statistics, py::arg("ps"), py::arg("opcodes"))
+            .def("memory_budget", &mz::ftci::instruction::DBIMLINEARINACCOUT::memory_budget);
+
+        py::class_<mz::ftci::instruction::DBIMCASUALCONV1DINACCOUT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DBIMCASUALCONV1DINACCOUT>>(m_instruction, "DBIMCASUALCONV1DINACCOUT")
+            .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t>(), py::arg("max_in_reg_1") = 2, py::arg("max_in_reg_2") = 2, py::arg("max_out_reg_1") = 2, py::arg("max_out_reg_2") = 2, py::arg("max_kernel") = 100, py::arg("max_dilation") = 10)
+            .def("execute", &mz::ftci::instruction::DBIMCASUALCONV1DINACCOUT::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::DBIMCASUALCONV1DINACCOUT::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::DBIMCASUALCONV1DINACCOUT::update_statistics, py::arg("ps"), py::arg("opcodes"))
+            .def("memory_budget", &mz::ftci::instruction::DBIMCASUALCONV1DINACCOUT::memory_budget);
+
+        py::class_<mz::ftci::instruction::DBIRNNINACCOUT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DBIRNNINACCOUT>>(m_instruction, "DBIRNNINACCOUT")
+            .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t>(), py::arg("max_in_reg_1") = 2, py::arg("max_in_reg_2") = 2, py::arg("max_out_reg_1") = 2, py::arg("max_out_reg_2") = 2, py::arg("max_history") = 100, py::arg("max_layers") = 3, py::arg("max_batch_size") = 5120)
+            .def("execute", &mz::ftci::instruction::DBIRNNINACCOUT::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::DBIRNNINACCOUT::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::DBIRNNINACCOUT::update_statistics, py::arg("ps"), py::arg("opcodes"))
+            .def("memory_budget", &mz::ftci::instruction::DBIRNNINACCOUT::memory_budget);
+
         py::class_<mz::ftci::instruction::DSBILINEARIN, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DSBILINEARIN>>(m_instruction, "DSBILINEARIN")
             .def(py::init<const std::size_t, const std::size_t, const std::size_t>(), py::arg("max_in_reg_1") = 2, py::arg("max_in_reg_2") = 2, py::arg("max_out_reg") = 2)
             .def("execute", &mz::ftci::instruction::DSBILINEARIN::execute, py::arg("ps"), py::arg("opcodes"))
