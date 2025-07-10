@@ -45,7 +45,7 @@ void mz::ftci::instruction::DBIMCASUALCONV1DIN::execute(std::shared_ptr<mz::ftci
     // compute convolutions
     data_tensor = torch::nn::functional::pad(data_tensor, torch::nn::functional::PadFuncOptions({static_cast<long>(padding), 0}));
     data_tensor = torch::nn::functional::conv1d(data_tensor, weights, torch::nn::functional::Conv1dFuncOptions().bias(bias).dilation(static_cast<long>(dilation)).stride(static_cast<long>(stride)));
-    data_tensor = data_tensor.squeeze_(0);
+    data_tensor = torch::mish(data_tensor).squeeze_(0);
 
     // write data back into correct registers
     for (std::size_t i = 0; i < out_reg; ++i)

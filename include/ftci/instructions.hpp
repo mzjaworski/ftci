@@ -146,6 +146,8 @@
 #include "instruction/derived/dynamic/core/dbirnnin.hpp"
 #include "instruction/derived/dynamic/core/dbimlinearinaccout.hpp"
 #include "instruction/derived/dynamic/core/dbimcasualconv1dinaccout.hpp"
+#include "instruction/derived/dynamic/core/dbitlinearinaccout.hpp"
+#include "instruction/derived/dynamic/core/dbitcasualconv1dinaccout.hpp"
 #include "instruction/derived/dynamic/core/dbirnninaccout.hpp"
 #include "instruction/derived/dynamic/core/dlinearin.hpp"
 #include "instruction/derived/dynamic/core/dslinearin.hpp"
