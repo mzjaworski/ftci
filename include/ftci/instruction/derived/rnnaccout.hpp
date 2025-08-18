@@ -15,7 +15,7 @@ namespace mz::ftci::instruction {
             std::size_t memory_budget() const override;
 
         private:
-            std::string activation_function;
+            torch::nn::RNNOptions::nonlinearity_t activation_function;
             std::size_t max_in_reg_1;
             std::size_t max_in_reg_2;
             std::size_t max_out_reg_1;

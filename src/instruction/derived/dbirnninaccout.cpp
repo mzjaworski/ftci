@@ -3,11 +3,11 @@
 #include <torch/torch.h>
 
 mz::ftci::instruction::RNNACCOUT::RNNACCOUT(const std::size_t max_in_reg_1, const std::size_t max_in_reg_2, const std::size_t max_out_reg_1, const std::size_t max_out_reg_2, const std::size_t max_history, const std::size_t max_layers, const std::size_t max_batch_size, const std::string& activation_function):
-    instruction(7 + max_out_reg_2 + max_out_reg_1 + max_in_reg_2 + max_in_reg_1), activation_function("tanh"), max_in_reg_1(max_in_reg_1), max_in_reg_2(max_in_reg_2), max_out_reg_1(max_out_reg_1), max_out_reg_2(max_out_reg_2), max_history(std::max(max_history, static_cast<std::size_t>(1))),
+    instruction(7 + max_out_reg_2 + max_out_reg_1 + max_in_reg_2 + max_in_reg_1), activation_function(torch::enumtype::kTanh{}), max_in_reg_1(max_in_reg_1), max_in_reg_2(max_in_reg_2), max_out_reg_1(max_out_reg_1), max_out_reg_2(max_out_reg_2), max_history(std::max(max_history, static_cast<std::size_t>(1))),
     max_layers(std::max(max_layers, static_cast<std::size_t>(1))), max_batch_size(std::max(max_batch_size, static_cast<std::size_t>(1))) {
-    if (activation_function != "tanh" && activation_function != "relu")
+    if (activation_function == "tanh") { this->activation_function = torch::enumtype::kTanh{}; } else
+    if (activation_function == "relu") { this->activation_function = torch::enumtype::kReLU{}; } else
         throw std::runtime_error(std::format("unsupported activation function {} passed to RNNACCOUT", activation_function));
-    this->activation_function = activation_function;
 }
 
 void mz::ftci::instruction::RNNACCOUT::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
@@ -46,7 +46,7 @@ void mz::ftci::instruction::RNNACCOUT::execute(std::shared_ptr<mz::ftci::interpr
     data = data.transpose(0, 1).unfold(0, static_cast<int64_t>(history_size), 1).transpose(1, 2);
 
     // spawn LSTM module
-    torch::nn::RNN rnn = torch::nn::RNN(torch::nn::RNNOptions(static_cast<int64_t>(in_reg_1 + in_reg_2), static_cast<int64_t>(out_reg_1 + out_reg_2)).num_layers(static_cast<int64_t>(layer_count)).batch_first(true).dropout(0.0));
+    torch::nn::RNN rnn = torch::nn::RNN(torch::nn::RNNOptions(static_cast<int64_t>(in_reg_1 + in_reg_2), static_cast<int64_t>(out_reg_1 + out_reg_2)).num_layers(static_cast<int64_t>(layer_count)).batch_first(true).dropout(0.0).nonlinearity(activation_function));
 
     // move it to correct device and ensure it has correct type
     rnn->to(data.scalar_type());
