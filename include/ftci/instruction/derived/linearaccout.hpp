@@ -1,7 +1,7 @@
 #ifndef FTCI_LINEARACCOUT_HPP
 #define FTCI_LINEARACCOUT_HPP
 
-#include "../../utils/mapper.hpp"
+#include "../../utils/activation_function.hpp"
 #include "../instruction.hpp"
 
 namespace mz::ftci::instruction {

@@ -3,6 +3,7 @@
 
 #include "instruction/derived/casualconv1daccout.hpp"
 #include "instruction/derived/linearaccout.hpp"
+#include "instruction/derived/slinearaccout.hpp"
 #include "instruction/derived/rnnaccout.hpp"
 
 #endif
