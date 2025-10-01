@@ -15,7 +15,7 @@ void mz::ftci::instruction::BLINEARACCOUT::execute(std::shared_ptr<mz::ftci::int
     // early return if there are no input/output nodes
     if ((in_reg + gpr_reg == 0) || (out_reg + gpr_reg == 0))  return;
 
-    const torch::Tensor memory = ps->_dst[ps->stats.get(mz::ftci::interpreter::statistics::type::instructions_executed)];
+    const torch::Tensor memory = ps->_dst[static_cast<float>(ps->stats.get(mz::ftci::interpreter::statistics::type::instructions_executed))];
     const torch::Tensor weight = memory.narrow(0, 0, static_cast<long>(bias_start_offset)).view({static_cast<long>(out_reg + gpr_reg), static_cast<long>(in_reg + gpr_reg)});
     const torch::Tensor bias = memory.narrow(0, static_cast<long>(bias_start_offset), static_cast<long>(out_reg + gpr_reg));
 
@@ -93,9 +93,9 @@ void mz::ftci::instruction::BLINEARACCOUT::update_statistics(std::shared_ptr<mz:
     // early return if there are no input/output nodes
     if ((in_reg + gpr_reg == 0) || (out_reg + gpr_reg == 0))  return;
 
-    ps->stats.increment(mz::ftci::interpreter::statistics::type::input_register_access, static_cast<double>(in_reg));
-    ps->stats.increment(mz::ftci::interpreter::statistics::type::output_register_access, static_cast<double>(out_reg));
-    ps->stats.increment(mz::ftci::interpreter::statistics::type::external_memory_access, static_cast<double>(total_memory));
+    ps->stats.increment(mz::ftci::interpreter::statistics::type::input_register_access, static_cast<float>(in_reg));
+    ps->stats.increment(mz::ftci::interpreter::statistics::type::output_register_access, static_cast<float>(out_reg));
+    ps->stats.increment(mz::ftci::interpreter::statistics::type::external_memory_access, static_cast<float>(total_memory));
 }
 
 std::size_t mz::ftci::instruction::BLINEARACCOUT::memory_budget() const {

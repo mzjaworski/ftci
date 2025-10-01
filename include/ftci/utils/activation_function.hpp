@@ -11,7 +11,7 @@ namespace mz::ftci::utils::activation_function {
 
     using value_type = torch::Tensor(*)(const torch::Tensor&);
 
-    inline value_type lookup(const std::size_t& index) {
+    inline value_type lookup(const std::size_t index) {
         static const std::unordered_map<std::size_t, value_type> table = {
             {0, [](const torch::Tensor& data) -> torch::Tensor { return data; }},
             {1, [](const torch::Tensor& data) -> torch::Tensor { return torch::relu(data); }},

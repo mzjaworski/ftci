@@ -123,6 +123,27 @@ namespace mz::ftci::python {
             .def("update_statistics", &mz::ftci::instruction::RNNACCOUT::update_statistics, py::arg("ps"), py::arg("opcodes"))
             .def("memory_budget", &mz::ftci::instruction::RNNACCOUT::memory_budget);
 
+        py::class_<mz::ftci::instruction::STATICCASUALCONV1DACCOUT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::STATICCASUALCONV1DACCOUT>>(m_instruction, "STATICCASUALCONV1DACCOUT")
+            .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::string>(), py::arg("ir_in") = 2, py::arg("gpr_in") = 2, py::arg("or_out") = 2, py::arg("gpr_out") = 2, py::arg("max_kernel") = 100, py::arg("max_dilation") = 10, py::arg("activation_function") = "tanh")
+            .def("execute", &mz::ftci::instruction::STATICCASUALCONV1DACCOUT::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::STATICCASUALCONV1DACCOUT::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::STATICCASUALCONV1DACCOUT::update_statistics, py::arg("ps"), py::arg("opcodes"))
+            .def("memory_budget", &mz::ftci::instruction::STATICCASUALCONV1DACCOUT::memory_budget);
+
+        py::class_<mz::ftci::instruction::STATICLINEARACCOUT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::STATICLINEARACCOUT>>(m_instruction, "STATICLINEARACCOUT")
+            .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::string>(), py::arg("ir_in") = 2, py::arg("gpr_in") = 2, py::arg("or_out") = 2, py::arg("gpr_out") = 2, py::arg("activation_function") = "tanh")
+            .def("execute", &mz::ftci::instruction::STATICLINEARACCOUT::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::STATICLINEARACCOUT::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::STATICLINEARACCOUT::update_statistics, py::arg("ps"), py::arg("opcodes"))
+            .def("memory_budget", &mz::ftci::instruction::STATICLINEARACCOUT::memory_budget);
+
+        py::class_<mz::ftci::instruction::STATICRNNACCOUT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::STATICRNNACCOUT>>(m_instruction, "STATICRNNACCOUT")
+            .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::string>(), py::arg("ir_in") = 2, py::arg("gpr_in") = 2, py::arg("or_out") = 2, py::arg("gpr_out") = 2, py::arg("max_history") = 100, py::arg("max_layers") = 3, py::arg("max_batch_size") = 5120, py::arg("activation_function") = "tanh")
+            .def("execute", &mz::ftci::instruction::STATICRNNACCOUT::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::STATICRNNACCOUT::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::STATICRNNACCOUT::update_statistics, py::arg("ps"), py::arg("opcodes"))
+            .def("memory_budget", &mz::ftci::instruction::STATICRNNACCOUT::memory_budget);
+
     }
 
 }

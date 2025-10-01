@@ -106,9 +106,9 @@ void mz::ftci::instruction::SLINEARACCOUT::update_statistics(std::shared_ptr<mz:
     // early return if there are no input/output nodes
     if ((in_reg_1 + in_reg_2 == 0) || (out_reg_1 + out_reg_2 == 0))  return;
 
-    ps->stats.increment(mz::ftci::interpreter::statistics::type::input_register_access, static_cast<double>(in_reg_1));
-    ps->stats.increment(mz::ftci::interpreter::statistics::type::output_register_access, static_cast<double>(out_reg_1));
-    ps->stats.increment(mz::ftci::interpreter::statistics::type::external_memory_access, static_cast<double>(total_memory));
+    ps->stats.increment(mz::ftci::interpreter::statistics::type::input_register_access, static_cast<float>(in_reg_1));
+    ps->stats.increment(mz::ftci::interpreter::statistics::type::output_register_access, static_cast<float>(out_reg_1));
+    ps->stats.increment(mz::ftci::interpreter::statistics::type::external_memory_access, static_cast<float>(total_memory));
 }
 
 std::size_t mz::ftci::instruction::SLINEARACCOUT::memory_budget() const {

@@ -84,7 +84,7 @@ void mz::ftci::instruction::RNNACCOUT::execute(std::shared_ptr<mz::ftci::interpr
     torch::Tensor final;
     {
         const std::size_t entry_count = static_cast<std::size_t>(data.size(0));
-        std::vector<torch::Tensor> outputs; outputs.reserve(std::ceil(static_cast<double>(entry_count) / static_cast<double>(max_batch_size)));
+        std::vector<torch::Tensor> outputs; outputs.reserve(std::ceil(static_cast<float>(entry_count) / static_cast<float>(max_batch_size)));
 
         for (std::size_t i = 0; i < entry_count; i += max_batch_size) {
             const std::size_t batch_size = std::min(max_batch_size, entry_count - i);
@@ -172,9 +172,9 @@ void mz::ftci::instruction::RNNACCOUT::update_statistics(std::shared_ptr<mz::ftc
     // early return if there are no input/output nodes
     if ((in_reg_1 + in_reg_2 == 0) || (out_reg_1 + out_reg_2 == 0))  return;
 
-    ps->stats.increment(mz::ftci::interpreter::statistics::type::input_register_access, static_cast<double>(in_reg_1));
-    ps->stats.increment(mz::ftci::interpreter::statistics::type::output_register_access, static_cast<double>(out_reg_1));
-    ps->stats.increment(mz::ftci::interpreter::statistics::type::external_memory_access, static_cast<double>(total_memory));
+    ps->stats.increment(mz::ftci::interpreter::statistics::type::input_register_access, static_cast<float>(in_reg_1));
+    ps->stats.increment(mz::ftci::interpreter::statistics::type::output_register_access, static_cast<float>(out_reg_1));
+    ps->stats.increment(mz::ftci::interpreter::statistics::type::external_memory_access, static_cast<float>(total_memory));
 }
 
 std::size_t mz::ftci::instruction::RNNACCOUT::memory_budget() const {

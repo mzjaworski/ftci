@@ -18,19 +18,16 @@ namespace mz::ftci::storage {
             register_group& operator=(const register_group& other);
 
             /**
-             * Fetches register mapped to given index
+             * Fetches register mapped to given index - uses ordinary indexing
              * @param index
              */
             memory_register& operator[](const size_t index);
 
             /**
-             * Fetches register mapped to given index
+             * Fetches register mapped to given index - uses sparse-quantized indexing
              * @param index
              */
-            memory_register& operator[](const std::floating_point auto index) {
-                const size_t casted_index = std::round(std::abs(index));
-                return (*this)[casted_index];
-            }
+            memory_register& operator[](const float index);
 
             /**
              * Returns all managed registers
@@ -44,6 +41,7 @@ namespace mz::ftci::storage {
 
         protected:
             std::vector<memory_register> registers;
+            std::optional<memory_register> null_register;
 
     };
 
