@@ -25,6 +25,11 @@ mz::ftci::storage::memory_register::operator torch::Tensor() const {
 	return get_data();
 }
 
+void mz::ftci::storage::memory_register::clear() {
+	set_range(mz::ftci::utils::range::full_span<int64_t>(memory));
+	memory *= 0.0;
+}
+
 torch::Tensor mz::ftci::storage::memory_register::get_data(const std::optional<mz::ftci::storage::index_range>& range) const {
 	const mz::ftci::storage::index_range& bounds = range.value_or(mz::ftci::utils::range::full_span<int64_t>(memory));
 

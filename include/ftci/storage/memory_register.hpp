@@ -34,6 +34,11 @@ namespace mz::ftci::storage {
             operator torch::Tensor() const;
 
             /**
+             * Clears register content and resets valid index range
+             */
+            void clear();
+
+            /**
              * Getter for torch::Tensor (memory) data
              */
             torch::Tensor get_data(const std::optional<mz::ftci::storage::index_range>& range = {}) const;

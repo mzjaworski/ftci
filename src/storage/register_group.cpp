@@ -50,7 +50,7 @@ mz::ftci::storage::memory_register& mz::ftci::storage::register_group::operator[
 
     // is it finite? - no means we map to temporary register full of zeros
     if (mz::ftci::utils::has_fraction<float, float>(quantized)) {
-        null_register.value() = torch::zeros_like(null_register.value()); // this way externally we will always see zeros
+        null_register.value().clear(); // this way externally we will always see zeros
         return null_register.value();
     }
 
