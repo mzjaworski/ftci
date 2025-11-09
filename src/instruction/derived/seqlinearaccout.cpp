@@ -12,14 +12,47 @@ void mz::ftci::instruction::SEQLINEARACCOUT::execute(std::shared_ptr<mz::ftci::i
     const std::size_t out_reg_1 = static_cast<std::size_t>(std::abs(opcodes[2])) % (max_out_reg_1 + 1);
     const std::size_t out_reg_2 = static_cast<std::size_t>(std::abs(opcodes[3])) % (max_out_reg_2 + 1);
     const std::size_t window_length = std::max(static_cast<std::size_t>(std::abs(opcodes[4])) % (max_window + 1), static_cast<std::size_t>(1));
-    const std::size_t bias_start_offset = (in_reg_1 + in_reg_2) * (out_reg_1 + out_reg_2) * window_length;
+    const std::size_t bias_start_offset = (max_in_reg_1 + max_in_reg_2) * (max_out_reg_1 + max_out_reg_2) * max_window;
 
     // early return if there are no input/output nodes
     if ((in_reg_1 + in_reg_2 == 0) || (out_reg_1 + out_reg_2 == 0))  return;
 
     const torch::Tensor memory = ps->_dst[opcodes[5]];
-    const torch::Tensor weight = memory.narrow(0, 0, static_cast<long>(bias_start_offset)).view({static_cast<long>(out_reg_1 + out_reg_2), static_cast<long>((in_reg_1 + in_reg_2) * window_length)});
-    const torch::Tensor bias = memory.narrow(0, static_cast<long>(bias_start_offset), static_cast<long>(out_reg_1 + out_reg_2));
+
+    // fetch memory from global offsets
+    torch::Tensor weight = memory.narrow(0, 0, static_cast<long>(bias_start_offset)).view({static_cast<long>(max_out_reg_1 + max_out_reg_2), static_cast<long>((max_in_reg_1 + max_in_reg_2) * max_window)});
+    torch::Tensor bias = memory.narrow(0, static_cast<long>(bias_start_offset), static_cast<long>(max_out_reg_1 + max_out_reg_2));
+
+    // fetch activated entries
+    {
+        std::vector<int64_t> out_indices;
+        out_indices.reserve(static_cast<size_t>(out_reg_1 + out_reg_2));
+        for (int64_t i = 0; i < static_cast<int64_t>(out_reg_1); ++i) out_indices.push_back(i);
+        for (int64_t i = 0; i < static_cast<int64_t>(out_reg_2); ++i) out_indices.push_back(i + static_cast<int64_t>(max_out_reg_1));
+
+        std::vector<int64_t> in_indices;
+        in_indices.reserve(static_cast<size_t>((in_reg_1 + in_reg_2) * window_length));
+
+        // in_reg_1
+        for (int64_t i = 0; i < static_cast<int64_t>(in_reg_1); ++i)
+            for (int64_t w = 0; w < static_cast<int64_t>(window_length); ++w)
+                in_indices.push_back(i * static_cast<int64_t>(max_window) + w);
+
+        // in_reg_2
+        for (int64_t i = 0; i < static_cast<int64_t>(in_reg_2); ++i)
+            for (int64_t w = 0; w < static_cast<int64_t>(window_length); ++w)
+                in_indices.push_back((i + static_cast<int64_t>(max_in_reg_1)) * static_cast<int64_t>(max_window) + w);
+
+        const auto out_idx = torch::tensor(out_indices, torch::TensorOptions().dtype(torch::kLong)).to(memory.device());
+        const auto in_idx = torch::tensor(in_indices,  torch::TensorOptions().dtype(torch::kLong)).to(memory.device());
+
+        weight = weight.index_select(0, out_idx)
+                       .index_select(1, in_idx)
+                       .contiguous();
+
+        bias = bias.index_select(0, out_idx)
+                   .contiguous();
+    }
 
     std::vector<torch::Tensor> data_tensors;
     data_tensors.reserve(in_reg_1 + in_reg_2);
