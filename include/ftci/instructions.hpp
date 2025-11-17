@@ -4,6 +4,7 @@
 #include "instruction/derived/casualconv1daccout.hpp"
 #include "instruction/derived/linearaccout.hpp"
 #include "instruction/derived/seqlinearaccout.hpp"
+#include "instruction/derived/lseqlinearaccout.hpp"
 #include "instruction/derived/blinearaccout.hpp"
 #include "instruction/derived/slinearaccout.hpp"
 #include "instruction/derived/rnnaccout.hpp"
