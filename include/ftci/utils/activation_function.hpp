@@ -16,7 +16,8 @@ namespace mz::ftci::utils::activation_function {
             {0, [](const torch::Tensor& data) -> torch::Tensor { return data; }},
             {1, [](const torch::Tensor& data) -> torch::Tensor { return torch::relu(data); }},
             {2, [](const torch::Tensor& data) -> torch::Tensor { return torch::tanh(data); }},
-            {3, [](const torch::Tensor& data) -> torch::Tensor { return torch::mish(data); }}
+            {3, [](const torch::Tensor& data) -> torch::Tensor { return torch::mish(data); }},
+            {4, [](const torch::Tensor& data) -> torch::Tensor { const auto weight = torch::tensor(0.25, data.options()); return torch::prelu(data, weight); }}
         };
 
         const auto it = table.find(index);
@@ -29,7 +30,8 @@ namespace mz::ftci::utils::activation_function {
             {"none", 0},
             {"relu", 1},
             {"tanh", 2},
-            {"mish", 3}
+            {"mish", 3},
+            {"prelu", 4}
         };
 
         const auto it = table.find(name);
