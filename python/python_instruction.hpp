@@ -109,6 +109,18 @@ namespace mz::ftci::python {
             .def("update_statistics", &mz::ftci::instruction::LSEQLINEARACCOUT::update_statistics, py::arg("ps"), py::arg("opcodes"))
             .def("memory_budget", &mz::ftci::instruction::LSEQLINEARACCOUT::memory_budget);
 
+
+
+
+        py::class_<mz::ftci::instruction::DLSEQLINEARACCOUT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::DLSEQLINEARACCOUT>>(m_instruction, "DLSEQLINEARACCOUT")
+            .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::string, const std::string>(), py::arg("max_in_reg_1") = 2, py::arg("max_in_reg_2") = 2, py::arg("max_out_reg_1") = 2, py::arg("max_out_reg_2") = 2, py::arg("max_window") = 2, py::arg("gpr_activation_function") = "tanh", py::arg("or_activation_function") = "tanh")
+            .def("execute", &mz::ftci::instruction::DLSEQLINEARACCOUT::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::DLSEQLINEARACCOUT::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::DLSEQLINEARACCOUT::update_statistics, py::arg("ps"), py::arg("opcodes"))
+            .def("memory_budget", &mz::ftci::instruction::DLSEQLINEARACCOUT::memory_budget);
+
+
+
         py::class_<mz::ftci::instruction::SEQLINEARACCOUT, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::SEQLINEARACCOUT>>(m_instruction, "SEQLINEARACCOUT")
             .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::string>(), py::arg("max_in_reg_1") = 2, py::arg("max_in_reg_2") = 2, py::arg("max_out_reg_1") = 2, py::arg("max_out_reg_2") = 2, py::arg("max_window") = 2, py::arg("activation_function") = "tanh")
             .def("execute", &mz::ftci::instruction::SEQLINEARACCOUT::execute, py::arg("ps"), py::arg("opcodes"))
