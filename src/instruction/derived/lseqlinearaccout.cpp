@@ -1,8 +1,8 @@
 #include "../../../include/ftci/instruction/derived/lseqlinearaccout.hpp"
 #include "../../../include/ftci/utils/range.hpp"
 
-mz::ftci::instruction::LSEQLINEARACCOUT::LSEQLINEARACCOUT(const std::size_t max_in_reg_1, const std::size_t max_in_reg_2, const std::size_t max_out_reg_1, const std::size_t max_out_reg_2, const std::size_t max_window, const std::string& activation_function):
-    instruction(5 + max_out_reg_2 + max_out_reg_1 + max_in_reg_2 + max_in_reg_1), activation_function(mz::ftci::utils::activation_function::lookup(activation_function)), max_window(max_window), max_in_reg_1(max_in_reg_1), max_in_reg_2(max_in_reg_2), max_out_reg_1(max_out_reg_1), max_out_reg_2(max_out_reg_2) {}
+mz::ftci::instruction::LSEQLINEARACCOUT::LSEQLINEARACCOUT(const std::size_t max_in_reg_1, const std::size_t max_in_reg_2, const std::size_t max_out_reg_1, const std::size_t max_out_reg_2, const std::size_t max_window, const double dropout, const std::string& activation_function):
+    instruction(5 + max_out_reg_2 + max_out_reg_1 + max_in_reg_2 + max_in_reg_1), activation_function(mz::ftci::utils::activation_function::lookup(activation_function)), dropout(dropout), max_window(max_window), max_in_reg_1(max_in_reg_1), max_in_reg_2(max_in_reg_2), max_out_reg_1(max_out_reg_1), max_out_reg_2(max_out_reg_2) {}
 
 void mz::ftci::instruction::LSEQLINEARACCOUT::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
 
@@ -57,6 +57,7 @@ void mz::ftci::instruction::LSEQLINEARACCOUT::execute(std::shared_ptr<mz::ftci::
     std::vector<torch::Tensor> data_tensors;
     data_tensors.reserve(in_reg_1 + in_reg_2);
 
+    // load data
     for (std::size_t i = 0; i < in_reg_1; ++i) {
         const auto source = opcodes[5 + max_out_reg_2 + max_out_reg_1 + max_in_reg_2 + i];
         data_tensors.push_back(ps->_ir[source]);
@@ -68,12 +69,20 @@ void mz::ftci::instruction::LSEQLINEARACCOUT::execute(std::shared_ptr<mz::ftci::
     }
 
     torch::Tensor data = torch::stack(data_tensors);
+
+    // conditionally apply dropout
+    if (dropout > 0.0) {
+        data = torch::dropout(data, dropout, true);
+    }
+
+    // perform transformation
     data = torch::nn::functional::pad(data, torch::nn::functional::PadFuncOptions({static_cast<long>(window_length - 1), 0}));
     data = data.transpose(0, 1);
     data = data.unfold(0, static_cast<int64_t>(window_length), 1);
     data = data.reshape({-1, static_cast<long>(window_length * (in_reg_1 + in_reg_2))});
     data = activation_function(torch::nn::functional::linear(data, weight, bias)).transpose(0, 1);
 
+    // write back
     for (std::size_t i = 0; i < out_reg_1; ++i) {
         const auto destination = opcodes[5 + max_out_reg_2 + i];
         const long source = i;
