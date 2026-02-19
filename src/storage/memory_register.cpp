@@ -1,3 +1,10 @@
+//
+// Copyright (C) 2026 Mateusz Jaworski
+//
+// Licensed under the GNU General Public License v3.0 (GPLv3),
+// which can be found in the LICENSE.txt file.
+//
+
 #include "../../include/ftci/storage/memory_register.hpp"
 #include "../../include/ftci/utils/range.hpp"
 

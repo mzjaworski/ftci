@@ -1,3 +1,10 @@
+//
+// Copyright (C) 2026 Mateusz Jaworski
+//
+// Licensed under the GNU General Public License v3.0 (GPLv3),
+// which can be found in the LICENSE.txt file.
+//
+
 #include "../../include/ftci/storage/register_group.hpp"
 
 mz::ftci::storage::register_group::register_group(const std::size_t number_of_registers, const std::function<memory_register()>& factory_function) {

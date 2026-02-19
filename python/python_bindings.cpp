@@ -1,3 +1,10 @@
+//
+// Copyright (C) 2026 Mateusz Jaworski
+//
+// Licensed under the GNU General Public License v3.0 (GPLv3),
+// which can be found in the LICENSE.txt file.
+//
+
 #include "../libs/pytorch_bindings/workaround.hpp"
 #include "type_casters/span.hpp"
 #include "python_utils.hpp"
