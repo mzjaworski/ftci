@@ -20,12 +20,10 @@ include(FetchContent)
 include(libs/cmake_utilities/configure_pytorch.cmake)
 
 option(BUILD_EXAMPLES "Specify whenever to build examples" ON)
-option(BUILD_TESTS "Specify whenever to build tests" OFF)
 option(BUILD_PYBIND11 "Specify whenever to build PYBIND11 version of the binaries" OFF)
 
-# disable tests/examples and python bridge if ftci is included in some other project
+# Disable examples and Python bindings when FTCI is included in another project.
 if (NOT PROJECT_IS_TOP_LEVEL)
-    set(BUILD_TESTS OFF)
     set(BUILD_EXAMPLES OFF)
     set(BUILD_PYBIND11 OFF)
 endif()
@@ -42,7 +40,6 @@ cmake_language(CALL configure_pytorch)
 # print build options
 message("# ------------------- ${PROJECT_NAME} build options ------------------- #")
 message("-- BUILD_EXAMPLES: ${BUILD_EXAMPLES}")
-message("-- BUILD_TESTS: ${BUILD_TESTS}")
 message("-- BUILD_PYBIND11: ${BUILD_PYBIND11}")
 
 # Set libraries to link against
@@ -102,10 +99,4 @@ if (BUILD_EXAMPLES)
         set(SOURCE_FLAGS "")
 
     endforeach(SOURCE_PATH ${FTCI_EXAMPLES})
-endif()
-
-# build tests
-if (BUILD_TESTS)
-    file(GLOB FTCI_TESTS tests/*.cpp)
-    # TODO
 endif()
