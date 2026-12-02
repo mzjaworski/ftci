@@ -34,7 +34,7 @@ make -j 6
 The build produces `libftci.so` and the `py_ftci` Python extension in the
 repository root. Start a Python shell there to run the example below. Add the
 repository root to `PYTHONPATH` when running scripts from other directories.
-To build just the C++ library, configure with `-DBUILD_PYBIND11=OFF`.
+To build without the Python extension, configure with `-DBUILD_PYBIND11=OFF`.
 
 ## Run a program in Python
 
@@ -106,6 +106,28 @@ to the base constructor, and override `execute()`. Register a `std::shared_ptr`
 to your instruction with `mz::ftci::interpreter::context::add_instruction()`.
 Add the repository's `include/` directory to your include path and use
 `#include <ftci/ftci.hpp>`.
+
+## Examples
+
+The examples in `examples/python/` and `examples/cpp/` use the same small tensors.
+
+- `chain_linear` passes an intermediate result between two linear instructions.
+- `custom_op` runs a custom instruction followed by a linear instruction.
+- `fit_linear` prints the loss as it fits a weight and bias with backpropagation.
+- `rank_programs` tries different offsets and ranks them by prediction error.
+
+After building the Python extension, run a script from the repository root.
+
+```sh
+PYTHONPATH=. python examples/python/chain_linear.py
+```
+
+The C++ examples build by default. After building from the repository root, run
+an executable from `ftci/bin/`.
+
+```sh
+./ftci/bin/chain_linear
+```
 
 ## Licenses
 

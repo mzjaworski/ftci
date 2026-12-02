@@ -69,13 +69,14 @@ endif()
 
 # build examples
 if (BUILD_EXAMPLES)
-    file(GLOB FTCI_EXAMPLES examples/*.cpp)
+    file(GLOB FTCI_EXAMPLES examples/cpp/*.cpp)
     foreach(SOURCE_PATH ${FTCI_EXAMPLES})
 
         get_filename_component(EXECUTABLE_NAME ${SOURCE_PATH} NAME_WE)
 
         add_executable(${EXECUTABLE_NAME} ${SOURCE_PATH})
         target_compile_features(${EXECUTABLE_NAME} PRIVATE cxx_std_20)
+        target_include_directories(${EXECUTABLE_NAME} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
         target_link_libraries(${EXECUTABLE_NAME} ${LINK_AGAINST_LIBRARIES} ${LINK_AGAINST_MODULES})
 
         set_target_properties(${EXECUTABLE_NAME}
