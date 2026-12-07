@@ -103,6 +103,12 @@ instructions, pad shorter operand lists with zeros up to the largest
 `opcode_budget()` in the context. `LINEARACCOUT` adds its result to the output
 register, so running `opcodes * 2` gives `[6, 10, 14]`.
 
+If the program ends before the selected instruction has all its operands,
+FTCI stops before executing that instruction. `interpret()` returns normally
+with the state left by the completed instructions. For example, running
+`opcodes + opcodes[:-1]` leaves `[3, 5, 7]` in the first output register because
+only the first instruction runs.
+
 ### Register a custom instruction
 
 Define a Python instruction by subclassing `instruction.instruction` and
