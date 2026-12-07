@@ -5,6 +5,9 @@
 // which can be found in the LICENSE.txt file.
 //
 
+// use five examples of y = 2x + 1 to learn the weight and bias.
+// start both at zero and adjust them until the predictions are close.
+
 #include <ftci/ftci.hpp>
 #include <torch/torch.h>
 
@@ -28,19 +31,21 @@ int main() {
     torch::optim::SGD optimizer({parameters}, torch::optim::SGDOptions(0.2));
     constexpr int steps = 30;
 
-    // keep the opcodes fixed and update the parameter tensor with autograd
+    // run the same program with the current weight and bias on every pass.
     for (int step = 0; step < steps; ++step) {
-        optimizer.zero_grad();
+        optimizer.zero_grad();  // clear old gradients before computing new ones
         const auto state = context.interpret(opcodes, inputs, parameters);
         const auto prediction = state->_or[0].get_data();
         const auto loss = (prediction - target).square().mean();
         if (step % 10 == 0) {
             std::cout << "step " << step << " loss " << loss.item<float>() << '\n';
         }
+        // find how the weight and bias affect the loss, then update both.
         loss.backward();
         optimizer.step();
     }
 
+    // run once more with the learned values to see how close we got.
     torch::NoGradGuard no_grad;
     const auto state = context.interpret(opcodes, inputs, parameters);
     const auto prediction = state->_or[0].get_data();

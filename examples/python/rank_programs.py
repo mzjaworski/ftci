@@ -5,6 +5,9 @@
 # which can be found in the LICENSE.txt file.
 #
 
+# which number can we add to [1, 2, 3] to get [3, 4, 5]?
+# try 0, 3, and 2 and compare each result with that target.
+
 import torch
 from py_ftci import instruction, interpreter
 
@@ -23,14 +26,16 @@ context.add_instruction(add_offset())
 inputs = torch.tensor([[1.0, 2.0, 3.0]])
 target = torch.tensor([3.0, 4.0, 5.0])
 
-# try three programs that differ only in the amount they add
 scores = []
 for offset in (0.0, 3.0, 2.0):
-    opcodes = [0.0, offset]  # select add_offset and pass the amount
+    # 0 calls add_offset. the second number is how much to add.
+    opcodes = [0.0, offset]
     state = context.interpret(opcodes, input=inputs)
     prediction = state._or[0].get_data()
+    # average how far each result is from its target. zero means an exact match.
     error = (prediction - target).abs().mean().item()
     scores.append((error, offset))
 
+# sort by error so the closest answer comes first.
 for error, offset in sorted(scores):
     print(f"add {offset:g}, mean absolute error {error:g}")

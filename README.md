@@ -1,20 +1,32 @@
 # FTCI
 
-FloaT Code Interpreter (FTCI) is a C++20 library with Python bindings for running
-linear genetic programs encoded as sequences of floats. It uses PyTorch tensors
-for inputs, working registers, outputs, and parameters. Built-in instructions
-include linear transformations, causal 1D convolutions, and recurrent operations.
+FloaT Code Interpreter (FTCI) is a C++20 library with Python bindings for
+executing linear genetic programs on PyTorch tensors. A sequence of floating
+point values specifies which instructions to run and which registers they
+read and write. Working registers let later instructions reuse earlier results.
+
+Program instructions and tensor parameters are supplied separately. You can
+compare candidate programs on the same inputs or use PyTorch autograd to fit
+the weights and biases of a fixed program. FTCI includes linear transformations,
+causal 1D convolutions, and recurrent operations. You can also register custom
+instructions in C++ or Python.
 
 ## Build from source on Linux
 
-You need Git with SSH access to GitHub for the submodules, CMake 3.29 or newer,
-Make, and a C++20 toolchain with `std::format` support. Use a Python environment
-with development headers and libraries. Install PyTorch in that environment
-using the [PyTorch installation guide](https://pytorch.org/get-started/locally/).
-If you use a CUDA-enabled PyTorch build, make its compatible CUDA toolkit
-available to CMake.
+The build requires CMake 3.29 or newer, Make, and a C++20 toolchain with
+`std::format` support. Git needs SSH access to GitHub to fetch the submodules.
 
-Clone the repository and initialize its submodules.
+Install PyTorch in the Python environment you use for the build. That
+environment must provide Python development headers and libraries. If you use
+a CUDA build of PyTorch, CMake also needs a compatible CUDA toolkit.
+[PyTorch installation guide](https://pytorch.org/get-started/locally/)
+
+Tested with Python 3.11.11, PyTorch 2.8.0+cu126, CMake 4.2.1, GCC 15.2.1,
+and CUDA Toolkit 12.9.
+
+### Configure and compile
+
+Clone the repository with its submodules.
 
 ```sh
 git clone --recurse-submodules git@github.com:mzjaworski/ftci.git
@@ -24,7 +36,7 @@ cd ftci
 For an existing checkout, run `git submodule update --init --recursive` from the
 repository root.
 
-Activate your Python environment and run these commands from the repository root.
+Activate the Python environment with PyTorch and build from the repository root.
 
 ```sh
 cmake . -DBUILD_PYBIND11=ON
@@ -32,15 +44,26 @@ make -j 6
 ```
 
 The build produces `libftci.so` and the `py_ftci` Python extension in the
-repository root. Start a Python shell there to run the example below. Add the
-repository root to `PYTHONPATH` when running scripts from other directories.
-To build without the Python extension, configure with `-DBUILD_PYBIND11=OFF`.
+repository root. To build without the Python extension, configure with
+`-DBUILD_PYBIND11=OFF`.
+
+### Check the build
+
+With the Python extension built, run the example from the repository root.
+
+```sh
+PYTHONPATH=. python examples/python/chain_linear.py
+```
+
+The example passes an intermediate result between two instructions and ends
+with `output tensor([10., 16., 22.])`. Add the repository root to `PYTHONPATH`
+when running the scripts from another directory.
 
 ## Run a program in Python
 
-Create an interpreter context, register an instruction, and pass the program
-and its tensors to `interpret()`. This example uses `LINEARACCOUT` to apply
-`2x + 1` to three input values.
+Start a Python shell from the repository root and run the snippets in order.
+The context defines the available instructions and the number of working and
+output registers. Here, `LINEARACCOUT` applies `2x + 1` to three input values.
 
 ```python
 import torch
@@ -58,8 +81,8 @@ context.add_instruction(linear)
 
 opcodes = [
     0.0,                 # select the first registered instruction
-    1.0, 0.0, 1.0, 0.0,  # register counts in the same order as the limits above
-    0.0, 0.0, 0.0,       # data store, output, and input register indices
+    1.0, 0.0, 1.0, 0.0,  # read one input register and write one output register
+    0.0, 0.0, 0.0,       # parameter row, output destination, and input source
 ]
 inputs = torch.tensor([[1.0, 2.0, 3.0]])
 parameters = torch.tensor([[2.0, 1.0]])
@@ -68,28 +91,30 @@ state = context.interpret(opcodes, input=inputs, data=parameters)
 print(state._or[0].get_data())  # tensor([3., 5., 7.])
 ```
 
-Each row of `inputs` is an input register. Here, `inputs[0]` holds three samples.
-Each row of `parameters` is a data store register. For this instruction,
-`parameters[0]` holds the weight followed by the bias. The result is a PyTorch
-tensor in output register `0`, read from the returned state with `get_data()`.
+Each row of `inputs` becomes an input register, and each row of `parameters`
+becomes a data store register. The instruction reads three values from
+`inputs[0]` and uses the weight `2` and bias `1` from `parameters[0]`.
+`interpret()` returns the program state. In the last line, `state._or[0]`
+selects the first output register and `get_data()` reads its tensor.
 
-Each instruction in a program has a selector followed by its operands. When
-combining instructions, pad shorter operand lists with zeros up to the largest
-`opcode_budget()` in the context. `LINEARACCOUT` adds to the selected output
-register, so running `opcodes * 2` as the program gives `tensor([6., 10., 14.])`.
+Each step starts with an instruction selector followed by its operands. The
+order of registration determines the instruction indices. When combining
+instructions, pad shorter operand lists with zeros up to the largest
+`opcode_budget()` in the context. `LINEARACCOUT` adds its result to the output
+register, so running `opcodes * 2` gives `[6, 10, 14]`.
 
 ### Register a custom instruction
 
-In Python, subclass `instruction.instruction`, give it an operand count, and
-implement `execute()`. Register the instance with `add_instruction()` just as
-you would `LINEARACCOUT`. This example reuses `inputs` from above and
-takes the scale factor directly from the program.
+Define a Python instruction by subclassing `instruction.instruction` and
+passing its operand count to the base constructor. Implement `execute()` to
+read the current state and operands, then register an instance with
+`add_instruction()`. Here, the single operand is the scale factor, and the
+program reuses `inputs` from the first example.
 
 ```python
 class scale_input(instruction.instruction):
     def __init__(self):
         super().__init__(opcode_budget=1)
-
     def execute(self, state, operands):
         values = state._ir[0].get_data()
         state._or[0].set_data(values * operands[0])
@@ -102,28 +127,23 @@ print(state._or[0].get_data())  # tensor([3., 6., 9.])
 ```
 
 In C++, derive from `mz::ftci::instruction::instruction`, pass the operand count
-to the base constructor, and override `execute()`. Register a `std::shared_ptr`
-to your instruction with `mz::ftci::interpreter::context::add_instruction()`.
-Add the repository's `include/` directory to your include path and use
-`#include <ftci/ftci.hpp>`.
+to the base constructor, and override `execute()`. Register the instruction as
+a `std::shared_ptr` with `mz::ftci::interpreter::context::add_instruction()`.
+Use `#include <ftci/ftci.hpp>` with the repository's `include/` directory on
+the compiler's include path.
 
 ## Examples
 
-The examples in `examples/python/` and `examples/cpp/` use the same small tensors.
+The examples in `examples/python/` and `examples/cpp/` use the same inputs and
+produce the same results.
 
-- `chain_linear` passes an intermediate result between two linear instructions.
-- `custom_op` runs a custom instruction followed by a linear instruction.
-- `fit_linear` prints the loss as it fits a weight and bias with backpropagation.
-- `rank_programs` tries different offsets and ranks them by prediction error.
+- `chain_linear` connects two linear instructions through a working register.
+- `custom_op` registers a scaling instruction and passes its result to a linear instruction.
+- `fit_linear` fits a weight and bias with backpropagation and reports the loss.
+- `rank_programs` compares programs that add different offsets, using mean absolute error.
 
-After building the Python extension, run a script from the repository root.
-
-```sh
-PYTHONPATH=. python examples/python/chain_linear.py
-```
-
-The C++ examples build by default. After building from the repository root, run
-an executable from `ftci/bin/`.
+CMake builds the C++ examples by default. The build above places their
+executables in `ftci/bin/`.
 
 ```sh
 ./ftci/bin/chain_linear
@@ -131,10 +151,10 @@ an executable from `ftci/bin/`.
 
 ## Licenses
 
-The original project code is licensed under the GNU General Public License v3.0.
-See [LICENSE.txt](LICENSE.txt) for the full text.
+The original FTCI code is licensed under the GNU General Public License v3.0.
+[LICENSE.txt](LICENSE.txt)
 
-Third-party licenses are available in the corresponding submodules.
+Each submodule contains its own license text.
 
 | Submodule | License |
 | --- | --- |

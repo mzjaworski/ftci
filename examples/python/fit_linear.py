@@ -5,6 +5,9 @@
 # which can be found in the LICENSE.txt file.
 #
 
+# use five examples of y = 2x + 1 to learn the weight and bias.
+# start both at zero and adjust them until the predictions are close.
+
 import torch
 from py_ftci import instruction, interpreter
 
@@ -24,21 +27,23 @@ opcodes = [
 
 inputs = torch.tensor([[-2.0, -1.0, 0.0, 1.0, 2.0]])
 target = 2.0 * inputs[0] + 1.0
-parameters = torch.nn.Parameter(torch.zeros(1, 2))  # weight and bias
+parameters = torch.nn.Parameter(torch.zeros(1, 2))
 optimizer = torch.optim.SGD([parameters], lr=0.2)
 steps = 30
 
-# keep the opcodes fixed and update the parameter tensor with autograd
+# run the same program with the current weight and bias on every pass.
 for step in range(steps):
-    optimizer.zero_grad()
+    optimizer.zero_grad()  # clear old gradients before computing new ones
     state = context.interpret(opcodes, input=inputs, data=parameters)
     prediction = state._or[0].get_data()
     loss = (prediction - target).square().mean()
     if step % 10 == 0:
         print(f"step {step} loss {loss.item():.6g}")
+    # find how the weight and bias affect the loss, then update both.
     loss.backward()
     optimizer.step()
 
+# run once more with the learned values to see how close we got.
 with torch.no_grad():
     state = context.interpret(opcodes, input=inputs, data=parameters)
     prediction = state._or[0].get_data()

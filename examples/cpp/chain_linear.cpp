@@ -5,6 +5,10 @@
 // which can be found in the LICENSE.txt file.
 //
 
+// start with [1, 2, 3]. double each number and add 1 to get [3, 5, 7].
+// save that result in a working register so the next step can use it.
+// multiply those numbers by 3 and add 1 to get [10, 16, 22].
+
 #include <ftci/ftci.hpp>
 #include <torch/torch.h>
 
@@ -22,24 +26,25 @@ int main() {
         "none"
     ));
 
-    // the register slots are working destination, output destination,
-    // working source, and input source, in that order
+    // both steps start with 0 because the linear instruction was added first.
+    // the last four numbers are the working and output registers to write,
+    // followed by the working and input registers to read.
     const std::vector<float> opcodes = {
         0.0f,                       // select the linear instruction
         1.0f, 0.0f, 0.0f, 1.0f,     // read one input and write one working register
-        0.0f,                       // parameter row
+        0.0f,                       // use weight 2 and bias 1 from row 0
         0.0f, 0.0f, 0.0f, 0.0f,     // register slots
 
         0.0f,                       // select the linear instruction
         0.0f, 1.0f, 1.0f, 0.0f,     // read one working register and write one output
-        1.0f,                       // parameter row
+        1.0f,                       // use weight 3 and bias 1 from row 1
         0.0f, 0.0f, 0.0f, 0.0f,     // register slots
     };
 
     const auto inputs = torch::tensor({{1.0f, 2.0f, 3.0f}});
     const auto parameters = torch::tensor({
-        {2.0f, 1.0f},  // weight and bias for the first step
-        {3.0f, 1.0f},  // weight and bias for the second step
+        {2.0f, 1.0f},
+        {3.0f, 1.0f},
     });
 
     const auto state = context.interpret(opcodes, inputs, parameters);

@@ -5,17 +5,20 @@
 # which can be found in the LICENSE.txt file.
 #
 
+# the custom instruction multiplies [1, 2, 3] by 3 to get [3, 6, 9].
+# the linear instruction takes that result and adds 2 to get [5, 8, 11].
+
 import torch
 from py_ftci import instruction, interpreter
 
 
 class scale_input(instruction.instruction):
     def __init__(self):
-        super().__init__(opcode_budget=1)
+        super().__init__(opcode_budget=1)  # one number to multiply by
 
     def execute(self, state, operands):
         values = state._ir[0].get_data()
-        state._gpr[0].set_data(values * operands[0])
+        state._gpr[0].set_data(values * operands[0])  # save this for the next step
 
 
 context = interpreter.context(gpr_count=1, or_count=1)
@@ -27,10 +30,12 @@ linear = instruction.LINEARACCOUT(
     max_out_reg_2=0,
     activation_function="none",
 )
+# adding scale first gives it number 0. adding linear next gives it number 1.
 context.add_instruction(scale)
 context.add_instruction(linear)
 
-# pad the scale step so the next selector follows a full operand block
+# the interpreter gives every step as much space as the longest one.
+# fill the space after [0, 3] with zeros so 1 starts the next step.
 padding = [0.0] * (linear.opcode_budget() - scale.opcode_budget())
 scale_step = [0.0, 3.0] + padding  # select scale and pass a factor of three
 linear_step = [
@@ -41,7 +46,7 @@ linear_step = [
 ]
 
 inputs = torch.tensor([[1.0, 2.0, 3.0]])
-parameters = torch.tensor([[1.0, 2.0]])  # weight and bias for the linear step
+parameters = torch.tensor([[1.0, 2.0]])  # multiply by 1, then add 2
 opcodes = scale_step + linear_step
 state = context.interpret(opcodes, input=inputs, data=parameters)
 print("output", state._or[0].get_data())  # tensor([5., 8., 11.])

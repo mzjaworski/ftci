@@ -5,6 +5,9 @@
 // which can be found in the LICENSE.txt file.
 //
 
+// which number can we add to [1, 2, 3] to get [3, 4, 5]?
+// try 0, 3, and 2 and compare each result with that target.
+
 #include <ftci/ftci.hpp>
 #include <torch/torch.h>
 
@@ -32,16 +35,18 @@ int main() {
     const auto inputs = torch::tensor({{1.0f, 2.0f, 3.0f}});
     const auto target = torch::tensor({3.0f, 4.0f, 5.0f});
 
-    // try three programs that differ only in the amount they add
     std::vector<std::pair<float, float>> scores;
     for (float offset : {0.0f, 3.0f, 2.0f}) {
-        const std::vector<float> opcodes = {0.0f, offset};  // select add_offset and pass the amount
+        // 0 calls add_offset. the second number is how much to add.
+        const std::vector<float> opcodes = {0.0f, offset};
         const auto state = context.interpret(opcodes, inputs);
         const auto prediction = state->_or[0].get_data();
+        // average how far each result is from its target. zero means an exact match.
         const float error = (prediction - target).abs().mean().item<float>();
         scores.emplace_back(error, offset);
     }
 
+    // sort by error so the closest answer comes first.
     std::sort(scores.begin(), scores.end());
     for (const auto& [error, offset] : scores) {
         std::cout << "add " << offset << ", mean absolute error " << error << '\n';
