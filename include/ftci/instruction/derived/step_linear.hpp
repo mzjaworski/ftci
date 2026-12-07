@@ -5,18 +5,17 @@
 // which can be found in the LICENSE.txt file.
 //
 
-#ifndef FTCI_SLINEARACCOUT_HPP
-#define FTCI_SLINEARACCOUT_HPP
+#ifndef FTCI_STEP_LINEAR_HPP
+#define FTCI_STEP_LINEAR_HPP
 
 #include "../../utils/activation_function.hpp"
 #include "../instruction.hpp"
 
 namespace mz::ftci::instruction {
 
-    struct SLINEARACCOUT: public instruction {
+    struct step_linear: public instruction {
         public:
-            explicit SLINEARACCOUT(const std::size_t max_in_reg_1 = 2, const std::size_t max_in_reg_2 = 2, const std::size_t max_out_reg_1 = 2,
-                const std::size_t max_out_reg_2 = 2, const std::string& activation_function = "tanh");
+            explicit step_linear(const std::size_t max_in_reg = 2, const std::size_t max_gpr_reg = 2, const std::size_t max_out_reg = 2, const std::string& activation_function = "tanh");
             void update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override;
             void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override;
             void update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override;
@@ -24,10 +23,9 @@ namespace mz::ftci::instruction {
 
         private:
             mz::ftci::utils::activation_function::value_type activation_function;
-            std::size_t max_in_reg_1;
-            std::size_t max_in_reg_2;
-            std::size_t max_out_reg_1;
-            std::size_t max_out_reg_2;
+            std::size_t max_in_reg;
+            std::size_t max_gpr_reg;
+            std::size_t max_out_reg;
     };
 
 }

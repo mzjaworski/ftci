@@ -12,7 +12,7 @@ import torch
 from py_ftci import instruction, interpreter
 
 context = interpreter.context(gpr_count=1, or_count=1)
-context.add_instruction(instruction.LINEARACCOUT(
+context.add_instruction(instruction.linear(
     max_in_reg_1=1,
     max_in_reg_2=0,
     max_out_reg_1=1,
@@ -20,9 +20,12 @@ context.add_instruction(instruction.LINEARACCOUT(
     activation_function="none",
 ))
 opcodes = [
-    0.0,                 # select the linear instruction
-    1.0, 0.0, 1.0, 0.0,  # read one input register and write one output register
-    0.0, 0.0, 0.0,       # parameter row, output destination, and input source
+    0.0,       # run instruction 0, the linear instruction
+    1.0, 0.0,  # read one input register and zero working registers
+    1.0, 0.0,  # write one output register and zero working registers
+    0.0,       # use row 0 for the weight and bias
+    0.0,       # write the predictions to output register 0
+    0.0,       # read the samples from input register 0
 ]
 
 inputs = torch.tensor([[-2.0, -1.0, 0.0, 1.0, 2.0]])
@@ -36,6 +39,7 @@ for step in range(steps):
     optimizer.zero_grad()  # clear old gradients before computing new ones
     state = context.interpret(opcodes, input=inputs, data=parameters)
     prediction = state._or[0].get_data()
+    # the loss is the average squared difference between prediction and target.
     loss = (prediction - target).square().mean()
     if step % 10 == 0:
         print(f"step {step} loss {loss.item():.6g}")

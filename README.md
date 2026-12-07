@@ -63,14 +63,14 @@ when running the scripts from another directory.
 
 Start a Python shell from the repository root and run the snippets in order.
 The context defines the available instructions and the number of working and
-output registers. Here, `LINEARACCOUT` applies `2x + 1` to three input values.
+output registers. Here, `linear` applies `2x + 1` to three input values.
 
 ```python
 import torch
 from py_ftci import instruction, interpreter
 
 context = interpreter.context(gpr_count=1, or_count=1)
-linear = instruction.LINEARACCOUT(
+linear = instruction.linear(
     max_in_reg_1=1,   # max input registers to read
     max_in_reg_2=0,   # max general purpose registers to read
     max_out_reg_1=1,  # max output registers to write
@@ -100,7 +100,7 @@ selects the first output register and `get_data()` reads its tensor.
 Each step starts with an instruction selector followed by its operands. The
 order of registration determines the instruction indices. When combining
 instructions, pad shorter operand lists with zeros up to the largest
-`opcode_budget()` in the context. `LINEARACCOUT` adds its result to the output
+`opcode_budget()` in the context. `linear` adds its result to the output
 register, so running `opcodes * 2` gives `[6, 10, 14]`.
 
 If the program ends before the selected instruction has all its operands,
@@ -138,6 +138,22 @@ a `std::shared_ptr` with `mz::ftci::interpreter::context::add_instruction()`.
 Use `#include <ftci/ftci.hpp>` with the repository's `include/` directory on
 the compiler's include path.
 
+## Built in instructions
+
+| Name | Behavior |
+| --- | --- |
+| `linear` | Applies a linear transform followed by a configurable activation (`tanh` by default). The operands select each register and the parameter row. |
+| `range_linear` | Selects consecutive registers by start and count. |
+| `step_linear` | Selects the parameter row by the number of instructions already executed. |
+| `window_linear` | Applies a linear transform over a trailing window of input samples. |
+| `step_window_linear` | Applies the same windowed transform and selects parameters by execution count. |
+| `split_window_linear` | Uses the same parameter rule as `step_window_linear`, with separate activations for working and output registers. |
+| `causal_conv1d` | Applies a causal 1D convolution with configurable dilation. |
+| `window_rnn` | Starts the RNN from a zero hidden state for each history window and uses the last output of that window. |
+
+These instructions add their results to output registers. Writes to working
+registers replace their contents.
+
 ## Examples
 
 The examples in `examples/python/` and `examples/cpp/` use the same inputs and
@@ -145,8 +161,11 @@ produce the same results.
 
 - `chain_linear` connects two linear instructions through a working register.
 - `custom_op` registers a scaling instruction and passes its result to a linear instruction.
+- `signal_gate` multiplies two input signals so one controls which samples pass through.
 - `fit_linear` fits a weight and bias with backpropagation and reports the loss.
 - `rank_programs` compares programs that add different offsets, using mean absolute error.
+- `causal_conv` shows a running sum over three samples using a causal 1D convolution.
+- `rnn_count` counts ones in a sequence and shows how the history window changes the result.
 
 CMake builds the C++ examples by default. The build above places their
 executables in `ftci/bin/`.

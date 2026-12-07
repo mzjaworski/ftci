@@ -30,12 +30,13 @@ scores = []
 for offset in (0.0, 3.0, 2.0):
     # 0 calls add_offset. the second number is how much to add.
     opcodes = [0.0, offset]
+    # passing the inputs starts each candidate with a fresh set of registers.
     state = context.interpret(opcodes, input=inputs)
     prediction = state._or[0].get_data()
     # average how far each result is from its target. zero means an exact match.
     error = (prediction - target).abs().mean().item()
     scores.append((error, offset))
 
-# sort by error so the closest answer comes first.
+# each pair starts with its error, so sorting puts the closest answer first.
 for error, offset in sorted(scores):
     print(f"add {offset:g}, mean absolute error {error:g}")

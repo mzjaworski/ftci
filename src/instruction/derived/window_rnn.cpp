@@ -5,19 +5,19 @@
 // which can be found in the LICENSE.txt file.
 //
 
-#include "../../../include/ftci/instruction/derived/rnnaccout.hpp"
+#include "../../../include/ftci/instruction/derived/window_rnn.hpp"
 #include "../../../include/ftci/utils/range.hpp"
 #include <torch/torch.h>
 
-mz::ftci::instruction::RNNACCOUT::RNNACCOUT(const std::size_t max_in_reg_1, const std::size_t max_in_reg_2, const std::size_t max_out_reg_1, const std::size_t max_out_reg_2, const std::size_t max_history, const std::size_t max_layers, const std::size_t max_batch_size, const std::string& activation_function):
+mz::ftci::instruction::window_rnn::window_rnn(const std::size_t max_in_reg_1, const std::size_t max_in_reg_2, const std::size_t max_out_reg_1, const std::size_t max_out_reg_2, const std::size_t max_history, const std::size_t max_layers, const std::size_t max_batch_size, const std::string& activation_function):
     instruction(7 + max_out_reg_2 + max_out_reg_1 + max_in_reg_2 + max_in_reg_1), activation_function(torch::enumtype::kTanh{}), max_in_reg_1(max_in_reg_1), max_in_reg_2(max_in_reg_2), max_out_reg_1(max_out_reg_1), max_out_reg_2(max_out_reg_2), max_history(std::max(max_history, static_cast<std::size_t>(1))),
     max_layers(std::max(max_layers, static_cast<std::size_t>(1))), max_batch_size(std::max(max_batch_size, static_cast<std::size_t>(1))) {
     if (activation_function == "tanh") { this->activation_function = torch::enumtype::kTanh{}; } else
     if (activation_function == "relu") { this->activation_function = torch::enumtype::kReLU{}; } else
-        throw std::runtime_error(std::format("unsupported activation function {} passed to RNNACCOUT", activation_function));
+        throw std::runtime_error(std::format("unsupported activation function {} for window_rnn", activation_function));
 }
 
-void mz::ftci::instruction::RNNACCOUT::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+void mz::ftci::instruction::window_rnn::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
 
     // compute parameters
     const std::size_t in_reg_1 = static_cast<std::size_t>(std::abs(opcodes[0])) % (max_in_reg_1 + 1);
@@ -52,7 +52,6 @@ void mz::ftci::instruction::RNNACCOUT::execute(std::shared_ptr<mz::ftci::interpr
     data = torch::nn::functional::pad(data, torch::nn::functional::PadFuncOptions({static_cast<long>(history_size - 1), 0}));
     data = data.transpose(0, 1).unfold(0, static_cast<int64_t>(history_size), 1).transpose(1, 2);
 
-    // spawn LSTM module
     torch::nn::RNN rnn = torch::nn::RNN(torch::nn::RNNOptions(static_cast<int64_t>(in_reg_1 + in_reg_2), static_cast<int64_t>(out_reg_1 + out_reg_2)).num_layers(static_cast<int64_t>(layer_count)).batch_first(true).dropout(0.0).nonlinearity(activation_function));
 
     // move it to correct device and ensure it has correct type
@@ -121,7 +120,7 @@ void mz::ftci::instruction::RNNACCOUT::execute(std::shared_ptr<mz::ftci::interpr
     }
 }
 
-void mz::ftci::instruction::RNNACCOUT::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+void mz::ftci::instruction::window_rnn::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
 
     // compute parameters
     const std::size_t in_reg_1 = static_cast<std::size_t>(std::abs(opcodes[0])) % (max_in_reg_1 + 1);
@@ -166,7 +165,7 @@ void mz::ftci::instruction::RNNACCOUT::update_index_range(std::shared_ptr<mz::ft
     }
 }
 
-void mz::ftci::instruction::RNNACCOUT::update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+void mz::ftci::instruction::window_rnn::update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const std::size_t in_reg_1 = static_cast<std::size_t>(std::abs(opcodes[0])) % (max_in_reg_1 + 1);
     const std::size_t in_reg_2 = static_cast<std::size_t>(std::abs(opcodes[1])) % (max_in_reg_2 + 1);
     const std::size_t out_reg_1 = static_cast<std::size_t>(std::abs(opcodes[2])) % (max_out_reg_1 + 1);
@@ -184,7 +183,7 @@ void mz::ftci::instruction::RNNACCOUT::update_statistics(std::shared_ptr<mz::ftc
     ps->stats.increment(mz::ftci::interpreter::statistics::type::external_memory_access, static_cast<double>(total_memory));
 }
 
-std::size_t mz::ftci::instruction::RNNACCOUT::memory_budget() const {
+std::size_t mz::ftci::instruction::window_rnn::memory_budget() const {
     return (((max_out_reg_1 + max_out_reg_2) * (max_in_reg_1 + max_in_reg_2)) + ((max_out_reg_1 + max_out_reg_2) * (max_out_reg_1 + max_out_reg_2)) + (2 * (max_out_reg_1 + max_out_reg_2)))
         + (max_layers - 1) * (2 * ((max_out_reg_1 + max_out_reg_2) * (max_out_reg_1 + max_out_reg_2)) + (2 * (max_out_reg_1 + max_out_reg_2)));
 }

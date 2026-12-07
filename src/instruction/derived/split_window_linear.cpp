@@ -5,13 +5,14 @@
 // which can be found in the LICENSE.txt file.
 //
 
-#include "../../../include/ftci/instruction/derived/seqlinearaccout.hpp"
+#include "../../../include/ftci/instruction/derived/split_window_linear.hpp"
 #include "../../../include/ftci/utils/range.hpp"
 
-mz::ftci::instruction::SEQLINEARACCOUT::SEQLINEARACCOUT(const std::size_t max_in_reg_1, const std::size_t max_in_reg_2, const std::size_t max_out_reg_1, const std::size_t max_out_reg_2, const std::size_t max_window, const double dropout, const std::string& activation_function):
-    instruction(6 + max_out_reg_2 + max_out_reg_1 + max_in_reg_2 + max_in_reg_1), activation_function(mz::ftci::utils::activation_function::lookup(activation_function)), dropout(dropout), max_window(max_window), max_in_reg_1(max_in_reg_1), max_in_reg_2(max_in_reg_2), max_out_reg_1(max_out_reg_1), max_out_reg_2(max_out_reg_2) {}
+mz::ftci::instruction::split_window_linear::split_window_linear(const std::size_t max_in_reg_1, const std::size_t max_in_reg_2, const std::size_t max_out_reg_1, const std::size_t max_out_reg_2, const std::size_t max_window, const double dropout, const std::string& gpr_activation_function, const std::string& or_activation_function):
+    instruction(5 + max_out_reg_2 + max_out_reg_1 + max_in_reg_2 + max_in_reg_1), gpr_activation_function(mz::ftci::utils::activation_function::lookup(gpr_activation_function)), or_activation_function(mz::ftci::utils::activation_function::lookup(or_activation_function)),
+    dropout(dropout), max_window(max_window), max_in_reg_1(max_in_reg_1), max_in_reg_2(max_in_reg_2), max_out_reg_1(max_out_reg_1), max_out_reg_2(max_out_reg_2) {}
 
-void mz::ftci::instruction::SEQLINEARACCOUT::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+void mz::ftci::instruction::split_window_linear::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
 
     // compute parameters
     const std::size_t in_reg_1 = static_cast<std::size_t>(std::abs(opcodes[0])) % (max_in_reg_1 + 1);
@@ -24,7 +25,7 @@ void mz::ftci::instruction::SEQLINEARACCOUT::execute(std::shared_ptr<mz::ftci::i
     // early return if there are no input/output nodes
     if ((in_reg_1 + in_reg_2 == 0) || (out_reg_1 + out_reg_2 == 0))  return;
 
-    const torch::Tensor memory = ps->_dst[opcodes[5]];
+    const torch::Tensor memory = ps->_dst[ps->stats.get(mz::ftci::interpreter::statistics::type::instructions_executed)];
 
     // fetch memory from global offsets
     torch::Tensor weight = memory.narrow(0, 0, static_cast<long>(bias_start_offset)).view({static_cast<long>(max_out_reg_1 + max_out_reg_2), static_cast<long>((max_in_reg_1 + max_in_reg_2) * max_window)});
@@ -66,12 +67,12 @@ void mz::ftci::instruction::SEQLINEARACCOUT::execute(std::shared_ptr<mz::ftci::i
 
     // load data
     for (std::size_t i = 0; i < in_reg_1; ++i) {
-        const auto source = opcodes[6 + max_out_reg_2 + max_out_reg_1 + max_in_reg_2 + i];
+        const auto source = opcodes[5 + max_out_reg_2 + max_out_reg_1 + max_in_reg_2 + i];
         data_tensors.push_back(ps->_ir[source]);
     }
 
     for (std::size_t i = 0; i < in_reg_2; ++i) {
-        const auto source = opcodes[6 + max_out_reg_2 + max_out_reg_1 + i];
+        const auto source = opcodes[5 + max_out_reg_2 + max_out_reg_1 + i];
         data_tensors.push_back(ps->_gpr[source]);
     }
 
@@ -87,23 +88,26 @@ void mz::ftci::instruction::SEQLINEARACCOUT::execute(std::shared_ptr<mz::ftci::i
     data = data.transpose(0, 1);
     data = data.unfold(0, static_cast<int64_t>(window_length), 1);
     data = data.reshape({-1, static_cast<long>(window_length * (in_reg_1 + in_reg_2))});
-    data = activation_function(torch::nn::functional::linear(data, weight, bias)).transpose(0, 1);
+    data = torch::nn::functional::linear(data, weight, bias).transpose(0, 1);
+
+    auto or_data = or_activation_function(data.index({torch::indexing::Slice(0, out_reg_1), torch::indexing::Slice()}));
+    auto gpr_data = gpr_activation_function(data.index({torch::indexing::Slice(out_reg_1, out_reg_1 + out_reg_2), torch::indexing::Slice()}));
 
     // write back
     for (std::size_t i = 0; i < out_reg_1; ++i) {
-        const auto destination = opcodes[6 + max_out_reg_2 + i];
+        const auto destination = opcodes[5 + max_out_reg_2 + i];
         const long source = i;
-        ps->_or[destination] = ps->_or[destination] + data[source];
+        ps->_or[destination] = ps->_or[destination] + or_data[source];
     }
 
     for (std::size_t i = 0; i < out_reg_2; ++i) {
-        const auto destination = opcodes[6 + i];
-        const long source = out_reg_1 + i;
-        ps->_gpr[destination].set_data(data[source]);
+        const auto destination = opcodes[5 + i];
+        const long source = i;
+        ps->_gpr[destination].set_data(gpr_data[source]);
     }
 }
 
-void mz::ftci::instruction::SEQLINEARACCOUT::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+void mz::ftci::instruction::split_window_linear::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     // compute parameters
     const std::size_t in_reg_1 = static_cast<std::size_t>(std::abs(opcodes[0])) % (max_in_reg_1 + 1);
     const std::size_t in_reg_2 = static_cast<std::size_t>(std::abs(opcodes[1])) % (max_in_reg_2 + 1);
@@ -118,12 +122,12 @@ void mz::ftci::instruction::SEQLINEARACCOUT::update_index_range(std::shared_ptr<
     ranges.reserve(in_reg_1 + in_reg_2);
 
     for (std::size_t i = 0; i < in_reg_1; ++i) {
-        const auto source = opcodes[6 + max_out_reg_2 + max_out_reg_1 + max_in_reg_2 + i];
+        const auto source = opcodes[5 + max_out_reg_2 + max_out_reg_1 + max_in_reg_2 + i];
         ranges.push_back(ps->_ir[source].get_range());
     }
 
     for (std::size_t i = 0; i < in_reg_2; ++i) {
-        const auto source = opcodes[6 + max_out_reg_2 + max_out_reg_1 + i];
+        const auto source = opcodes[5 + max_out_reg_2 + max_out_reg_1 + i];
         ranges.push_back(ps->_gpr[source].get_range());
     }
 
@@ -137,17 +141,17 @@ void mz::ftci::instruction::SEQLINEARACCOUT::update_index_range(std::shared_ptr<
     intersection = intersection + storage::index_range(lower_bound, upper_bound);
 
     for (std::size_t i = 0; i < out_reg_1; ++i) {
-        const auto destination = opcodes[6 + max_out_reg_2 + i];
+        const auto destination = opcodes[5 + max_out_reg_2 + i];
         ps->_or[destination].set_range(intersection);
     }
 
     for (std::size_t i = 0; i < out_reg_2; ++i) {
-        const auto destination = opcodes[6 + i];
+        const auto destination = opcodes[5 + i];
         ps->_gpr[destination].set_range(intersection);
     }
 }
 
-void mz::ftci::instruction::SEQLINEARACCOUT::update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+void mz::ftci::instruction::split_window_linear::update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const std::size_t in_reg_1 = static_cast<std::size_t>(std::abs(opcodes[0])) % (max_in_reg_1 + 1);
     const std::size_t in_reg_2 = static_cast<std::size_t>(std::abs(opcodes[1])) % (max_in_reg_2 + 1);
     const std::size_t out_reg_1 = static_cast<std::size_t>(std::abs(opcodes[2])) % (max_out_reg_1 + 1);
@@ -164,6 +168,6 @@ void mz::ftci::instruction::SEQLINEARACCOUT::update_statistics(std::shared_ptr<m
     ps->stats.increment(mz::ftci::interpreter::statistics::type::external_memory_access, static_cast<double>(total_memory));
 }
 
-std::size_t mz::ftci::instruction::SEQLINEARACCOUT::memory_budget() const {
+std::size_t mz::ftci::instruction::split_window_linear::memory_budget() const {
     return ((max_in_reg_1 + max_in_reg_2) * (max_out_reg_1 + max_out_reg_2) * max_window) + (max_out_reg_1 + max_out_reg_2);
 }

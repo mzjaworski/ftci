@@ -5,31 +5,32 @@
 // which can be found in the LICENSE.txt file.
 //
 
-#ifndef FTCI_RNNACCOUT_HPP
-#define FTCI_RNNACCOUT_HPP
+#ifndef FTCI_CAUSAL_CONV1D_HPP
+#define FTCI_CAUSAL_CONV1D_HPP
 
+#include "../../utils/activation_function.hpp"
 #include "../instruction.hpp"
 
 namespace mz::ftci::instruction {
 
-    struct RNNACCOUT: public instruction {
+    struct causal_conv1d: public instruction {
         public:
-            explicit RNNACCOUT(const std::size_t max_in_reg_1 = 2, const std::size_t max_in_reg_2 = 2, const std::size_t max_out_reg_1 = 2,
-                const std::size_t max_out_reg_2 = 2, const std::size_t max_history = 100, const std::size_t max_layers = 3, const std::size_t max_batch_size = 5120, const std::string& activation_function = "tanh");
+            explicit causal_conv1d(const std::size_t max_in_reg_1 = 2, const std::size_t max_in_reg_2 = 2, const std::size_t max_out_reg_1 = 2,
+                const std::size_t max_out_reg_2 = 2, const std::size_t max_kernel = 100, const std::size_t max_dilation = 10, const std::string& activation_function = "tanh");
             void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override;
             void update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override;
             void update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override;
             std::size_t memory_budget() const override;
 
         private:
-            torch::nn::RNNOptions::nonlinearity_t activation_function;
+            mz::ftci::utils::activation_function::value_type activation_function;
             std::size_t max_in_reg_1;
             std::size_t max_in_reg_2;
             std::size_t max_out_reg_1;
             std::size_t max_out_reg_2;
-            std::size_t max_history;
-            std::size_t max_layers;
-            std::size_t max_batch_size;
+            std::size_t max_kernel;
+            std::size_t max_dilation;
+            std::size_t stride;
     };
 
 }

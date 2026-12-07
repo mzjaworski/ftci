@@ -5,32 +5,31 @@
 // which can be found in the LICENSE.txt file.
 //
 
-#ifndef FTCI_CASUALCONV1DACCOUT_HPP
-#define FTCI_CASUALCONV1DACCOUT_HPP
+#ifndef FTCI_WINDOW_RNN_HPP
+#define FTCI_WINDOW_RNN_HPP
 
-#include "../../utils/activation_function.hpp"
 #include "../instruction.hpp"
 
 namespace mz::ftci::instruction {
 
-    struct CASUALCONV1DACCOUT: public instruction {
+    struct window_rnn: public instruction {
         public:
-            explicit CASUALCONV1DACCOUT(const std::size_t max_in_reg_1 = 2, const std::size_t max_in_reg_2 = 2, const std::size_t max_out_reg_1 = 2,
-                const std::size_t max_out_reg_2 = 2, const std::size_t max_kernel = 100, const std::size_t max_dilation = 10, const std::string& activation_function = "tanh");
+            explicit window_rnn(const std::size_t max_in_reg_1 = 2, const std::size_t max_in_reg_2 = 2, const std::size_t max_out_reg_1 = 2,
+                const std::size_t max_out_reg_2 = 2, const std::size_t max_history = 100, const std::size_t max_layers = 3, const std::size_t max_batch_size = 5120, const std::string& activation_function = "tanh");
             void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override;
             void update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override;
             void update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override;
             std::size_t memory_budget() const override;
 
         private:
-            mz::ftci::utils::activation_function::value_type activation_function;
+            torch::nn::RNNOptions::nonlinearity_t activation_function;
             std::size_t max_in_reg_1;
             std::size_t max_in_reg_2;
             std::size_t max_out_reg_1;
             std::size_t max_out_reg_2;
-            std::size_t max_kernel;
-            std::size_t max_dilation;
-            std::size_t stride;
+            std::size_t max_history;
+            std::size_t max_layers;
+            std::size_t max_batch_size;
     };
 
 }

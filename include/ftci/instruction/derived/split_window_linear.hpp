@@ -5,17 +5,17 @@
 // which can be found in the LICENSE.txt file.
 //
 
-#ifndef FTCI_DLSEQLINEARACCOUT_HPP
-#define FTCI_DLSEQLINEARACCOUT_HPP
+#ifndef FTCI_SPLIT_WINDOW_LINEAR_HPP
+#define FTCI_SPLIT_WINDOW_LINEAR_HPP
 
 #include "../../utils/activation_function.hpp"
 #include "../instruction.hpp"
 
 namespace mz::ftci::instruction {
 
-    struct DLSEQLINEARACCOUT: public instruction {
+    struct split_window_linear: public instruction {
         public:
-            explicit DLSEQLINEARACCOUT(const std::size_t max_in_reg_1 = 2, const std::size_t max_in_reg_2 = 2, const std::size_t max_out_reg_1 = 2,
+            explicit split_window_linear(const std::size_t max_in_reg_1 = 2, const std::size_t max_in_reg_2 = 2, const std::size_t max_out_reg_1 = 2,
                 const std::size_t max_out_reg_2 = 2, const std::size_t max_window = 2, const double dropout = 0.0, const std::string& gpr_activation_function = "tanh", const std::string& or_activation_function = "tanh");
             void update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override;
             void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override;

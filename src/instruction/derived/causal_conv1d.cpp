@@ -5,13 +5,13 @@
 // which can be found in the LICENSE.txt file.
 //
 
-#include "../../../include/ftci/instruction/derived/casualconv1daccout.hpp"
+#include "../../../include/ftci/instruction/derived/causal_conv1d.hpp"
 #include "../../../include/ftci/utils/range.hpp"
 
-mz::ftci::instruction::CASUALCONV1DACCOUT::CASUALCONV1DACCOUT(const std::size_t max_in_reg_1, const std::size_t max_in_reg_2, const std::size_t max_out_reg_1, const std::size_t max_out_reg_2, const std::size_t max_kernel, const std::size_t max_dilation, const std::string& activation_function):
+mz::ftci::instruction::causal_conv1d::causal_conv1d(const std::size_t max_in_reg_1, const std::size_t max_in_reg_2, const std::size_t max_out_reg_1, const std::size_t max_out_reg_2, const std::size_t max_kernel, const std::size_t max_dilation, const std::string& activation_function):
     instruction(7 + max_out_reg_2 + max_out_reg_1 + max_in_reg_2 + max_in_reg_1), activation_function(mz::ftci::utils::activation_function::lookup(activation_function)), max_in_reg_1(max_in_reg_1), max_in_reg_2(max_in_reg_2), max_out_reg_1(max_out_reg_1), max_out_reg_2(max_out_reg_2), max_kernel(max_kernel), max_dilation(max_dilation), stride(1) {}
 
-void mz::ftci::instruction::CASUALCONV1DACCOUT::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+void mz::ftci::instruction::causal_conv1d::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
 
     // compute parameters
     const std::size_t in_reg_1 = static_cast<std::size_t>(std::abs(opcodes[0])) % (max_in_reg_1 + 1);
@@ -69,7 +69,7 @@ void mz::ftci::instruction::CASUALCONV1DACCOUT::execute(std::shared_ptr<mz::ftci
     }
 }
 
-void mz::ftci::instruction::CASUALCONV1DACCOUT::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+void mz::ftci::instruction::causal_conv1d::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
 
     // compute parameters
     const std::size_t in_reg_1 = static_cast<std::size_t>(std::abs(opcodes[0])) % (max_in_reg_1 + 1);
@@ -113,7 +113,7 @@ void mz::ftci::instruction::CASUALCONV1DACCOUT::update_index_range(std::shared_p
     }
 }
 
-void mz::ftci::instruction::CASUALCONV1DACCOUT::update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+void mz::ftci::instruction::causal_conv1d::update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const std::size_t in_reg_1 = static_cast<std::size_t>(std::abs(opcodes[0])) % (max_in_reg_1 + 1);
     const std::size_t in_reg_2 = static_cast<std::size_t>(std::abs(opcodes[1])) % (max_in_reg_2 + 1);
     const std::size_t out_reg_1 = static_cast<std::size_t>(std::abs(opcodes[2])) % (max_out_reg_1 + 1);
@@ -130,6 +130,6 @@ void mz::ftci::instruction::CASUALCONV1DACCOUT::update_statistics(std::shared_pt
     ps->stats.increment(mz::ftci::interpreter::statistics::type::external_memory_access, static_cast<double>(total_memory));
 }
 
-std::size_t mz::ftci::instruction::CASUALCONV1DACCOUT::memory_budget() const {
+std::size_t mz::ftci::instruction::causal_conv1d::memory_budget() const {
     return ((max_in_reg_1 + max_in_reg_2) * (max_out_reg_1 + max_out_reg_2) * max_kernel) + (max_out_reg_1 + max_out_reg_2);
 }

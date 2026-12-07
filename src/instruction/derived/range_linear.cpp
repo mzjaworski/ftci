@@ -5,13 +5,13 @@
 // which can be found in the LICENSE.txt file.
 //
 
-#include "../../../include/ftci/instruction/derived/slinearaccout.hpp"
+#include "../../../include/ftci/instruction/derived/range_linear.hpp"
 #include "../../../include/ftci/utils/range.hpp"
 
-mz::ftci::instruction::SLINEARACCOUT::SLINEARACCOUT(const std::size_t max_in_reg_1, const std::size_t max_in_reg_2, const std::size_t max_out_reg_1, const std::size_t max_out_reg_2, const std::string& activation_function):
+mz::ftci::instruction::range_linear::range_linear(const std::size_t max_in_reg_1, const std::size_t max_in_reg_2, const std::size_t max_out_reg_1, const std::size_t max_out_reg_2, const std::string& activation_function):
     instruction(9), activation_function(mz::ftci::utils::activation_function::lookup(activation_function)), max_in_reg_1(max_in_reg_1), max_in_reg_2(max_in_reg_2), max_out_reg_1(max_out_reg_1), max_out_reg_2(max_out_reg_2) {}
 
-void mz::ftci::instruction::SLINEARACCOUT::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+void mz::ftci::instruction::range_linear::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
 
     // compute parameters
     const std::size_t in_reg_1 = static_cast<std::size_t>(std::abs(opcodes[0])) % (max_in_reg_1 + 1);
@@ -60,7 +60,7 @@ void mz::ftci::instruction::SLINEARACCOUT::execute(std::shared_ptr<mz::ftci::int
     }
 }
 
-void mz::ftci::instruction::SLINEARACCOUT::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+void mz::ftci::instruction::range_linear::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
 
     // compute parameters
     const std::size_t in_reg_1 = static_cast<std::size_t>(std::abs(opcodes[0])) % (max_in_reg_1 + 1);
@@ -102,7 +102,7 @@ void mz::ftci::instruction::SLINEARACCOUT::update_index_range(std::shared_ptr<mz
     }
 }
 
-void mz::ftci::instruction::SLINEARACCOUT::update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+void mz::ftci::instruction::range_linear::update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const std::size_t in_reg_1 = static_cast<std::size_t>(std::abs(opcodes[0])) % (max_in_reg_1 + 1);
     const std::size_t in_reg_2 = static_cast<std::size_t>(std::abs(opcodes[2])) % (max_in_reg_2 + 1);
     const std::size_t out_reg_1 = static_cast<std::size_t>(std::abs(opcodes[4])) % (max_out_reg_1 + 1);
@@ -118,6 +118,6 @@ void mz::ftci::instruction::SLINEARACCOUT::update_statistics(std::shared_ptr<mz:
     ps->stats.increment(mz::ftci::interpreter::statistics::type::external_memory_access, static_cast<double>(total_memory));
 }
 
-std::size_t mz::ftci::instruction::SLINEARACCOUT::memory_budget() const {
+std::size_t mz::ftci::instruction::range_linear::memory_budget() const {
     return ((max_in_reg_1 + max_in_reg_2) * (max_out_reg_1 + max_out_reg_2)) + (max_out_reg_1 + max_out_reg_2);
 }

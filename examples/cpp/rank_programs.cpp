@@ -39,6 +39,7 @@ int main() {
     for (float offset : {0.0f, 3.0f, 2.0f}) {
         // 0 calls add_offset. the second number is how much to add.
         const std::vector<float> opcodes = {0.0f, offset};
+        // passing the inputs starts each candidate with a fresh set of registers.
         const auto state = context.interpret(opcodes, inputs);
         const auto prediction = state->_or[0].get_data();
         // average how far each result is from its target. zero means an exact match.
@@ -46,7 +47,7 @@ int main() {
         scores.emplace_back(error, offset);
     }
 
-    // sort by error so the closest answer comes first.
+    // each pair starts with its error, so sorting puts the closest answer first.
     std::sort(scores.begin(), scores.end());
     for (const auto& [error, offset] : scores) {
         std::cout << "add " << offset << ", mean absolute error " << error << '\n';

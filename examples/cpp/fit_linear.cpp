@@ -17,12 +17,15 @@
 
 int main() {
     mz::ftci::interpreter::context context(1, 1);
-    context.add_instruction(std::make_shared<mz::ftci::instruction::LINEARACCOUT>(1, 0, 1, 0, "none"));
+    context.add_instruction(std::make_shared<mz::ftci::instruction::linear>(1, 0, 1, 0, "none"));
 
     const std::vector<float> opcodes = {
-        0.0f,                      // select the linear instruction
-        1.0f, 0.0f, 1.0f, 0.0f,    // read one input register and write one output
-        0.0f, 0.0f, 0.0f,          // parameter row, output destination, and input source
+        0.0f,        // run instruction 0, the linear instruction
+        1.0f, 0.0f,  // read one input register and zero working registers
+        1.0f, 0.0f,  // write one output register and zero working registers
+        0.0f,        // use row 0 for the weight and bias
+        0.0f,        // write the predictions to output register 0
+        0.0f,        // read the samples from input register 0
     };
 
     const auto inputs = torch::tensor({{-2.0f, -1.0f, 0.0f, 1.0f, 2.0f}});
@@ -36,6 +39,7 @@ int main() {
         optimizer.zero_grad();  // clear old gradients before computing new ones
         const auto state = context.interpret(opcodes, inputs, parameters);
         const auto prediction = state->_or[0].get_data();
+        // the loss is the average squared difference between prediction and target.
         const auto loss = (prediction - target).square().mean();
         if (step % 10 == 0) {
             std::cout << "step " << step << " loss " << loss.item<float>() << '\n';

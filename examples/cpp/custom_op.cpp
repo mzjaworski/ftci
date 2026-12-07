@@ -23,26 +23,28 @@ class scale_input : public mz::ftci::instruction::instruction {
         void execute(std::shared_ptr<mz::ftci::interpreter::program_state> state,
                     const std::span<const float>& operands) override {
             const auto values = state->_ir[0].get_data();
-            state->_gpr[0].set_data(values * operands[0]);  // save this for the next step
+            state->_gpr[0].set_data(values * operands[0]);  // save the scaled values for the linear step
         }
 };
 
 int main() {
     mz::ftci::interpreter::context context(1, 1);
-    const auto linear = std::make_shared<mz::ftci::instruction::LINEARACCOUT>(0, 1, 1, 0, "none");
+    const auto linear = std::make_shared<mz::ftci::instruction::linear>(0, 1, 1, 0, "none");
     // adding scale first gives it number 0. adding linear next gives it number 1.
     context.add_instruction(std::make_shared<scale_input>());
     context.add_instruction(linear);
 
-    // the interpreter gives every step as much space as the longest one.
-    // fill the space after [0, 3] with zeros so 1 starts the next step.
+    // every step gets the same number of places in the program.
+    // fill the unused places after [0, 3] so 1 starts the linear step.
     std::vector<float> opcodes = {0.0f, 3.0f};  // select scale and pass a factor of three
     opcodes.resize(1 + linear->opcode_budget(), 0.0f);
     opcodes.insert(opcodes.end(), {
-        1.0f,                       // select the linear instruction
-        0.0f, 1.0f, 1.0f, 0.0f,     // read one working register and write one output
-        0.0f,                       // parameter row
-        0.0f, 0.0f,                 // output destination and working source
+        1.0f,        // run the linear instruction
+        0.0f, 1.0f,  // read zero input registers and one working register
+        1.0f, 0.0f,  // write one output register and zero working registers
+        0.0f,        // use row 0 for the weight and bias
+        0.0f,        // write the result to output register 0
+        0.0f,        // read the scaled values from working register 0
     });
 
     const auto inputs = torch::tensor({{1.0f, 2.0f, 3.0f}});

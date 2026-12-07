@@ -18,12 +18,12 @@ class scale_input(instruction.instruction):
 
     def execute(self, state, operands):
         values = state._ir[0].get_data()
-        state._gpr[0].set_data(values * operands[0])  # save this for the next step
+        state._gpr[0].set_data(values * operands[0])  # save the scaled values for the linear step
 
 
 context = interpreter.context(gpr_count=1, or_count=1)
 scale = scale_input()
-linear = instruction.LINEARACCOUT(
+linear = instruction.linear(
     max_in_reg_1=0,
     max_in_reg_2=1,
     max_out_reg_1=1,
@@ -34,15 +34,17 @@ linear = instruction.LINEARACCOUT(
 context.add_instruction(scale)
 context.add_instruction(linear)
 
-# the interpreter gives every step as much space as the longest one.
-# fill the space after [0, 3] with zeros so 1 starts the next step.
+# every step gets the same number of places in the program.
+# fill the unused places after [0, 3] so 1 starts the linear step.
 padding = [0.0] * (linear.opcode_budget() - scale.opcode_budget())
 scale_step = [0.0, 3.0] + padding  # select scale and pass a factor of three
 linear_step = [
-    1.0,                 # select the linear instruction
-    0.0, 1.0, 1.0, 0.0,  # read one working register and write one output register
-    0.0,                 # parameter row
-    0.0, 0.0,            # output destination and working source
+    1.0,       # run the linear instruction
+    0.0, 1.0,  # read zero input registers and one working register
+    1.0, 0.0,  # write one output register and zero working registers
+    0.0,       # use row 0 for the weight and bias
+    0.0,       # write the result to output register 0
+    0.0,       # read the scaled values from working register 0
 ]
 
 inputs = torch.tensor([[1.0, 2.0, 3.0]])

@@ -5,17 +5,17 @@
 // which can be found in the LICENSE.txt file.
 //
 
-#ifndef FTCI_LINEARACCOUT_HPP
-#define FTCI_LINEARACCOUT_HPP
+#ifndef FTCI_LINEAR_HPP
+#define FTCI_LINEAR_HPP
 
 #include "../../utils/activation_function.hpp"
 #include "../instruction.hpp"
 
 namespace mz::ftci::instruction {
 
-    struct LINEARACCOUT: public instruction {
+    struct linear: public instruction {
         public:
-            explicit LINEARACCOUT(const std::size_t max_in_reg_1 = 2, const std::size_t max_in_reg_2 = 2, const std::size_t max_out_reg_1 = 2,
+            explicit linear(const std::size_t max_in_reg_1 = 2, const std::size_t max_in_reg_2 = 2, const std::size_t max_out_reg_1 = 2,
                 const std::size_t max_out_reg_2 = 2, const std::string& activation_function = "tanh");
             void update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override;
             void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override;
