@@ -151,7 +151,8 @@ executables in `ftci/bin/`.
 
 ## Licenses
 
-The original FTCI code is licensed under the GNU General Public License v3.0.
+The original FTCI code is licensed under the GNU Affero General Public License
+v3.0 (`AGPL-3.0-only`).
 [LICENSE.txt](LICENSE.txt)
 
 Each submodule contains its own license text.
