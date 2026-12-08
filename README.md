@@ -142,12 +142,12 @@ the compiler's include path.
 
 | Name | Behavior |
 | --- | --- |
-| `dense` | Applies a linear transform followed by a configurable activation (`tanh` by default). The operands select each register and the parameter row. |
+| `dense` | Applies an affine map to each sample, followed by a configurable activation (`tanh` by default). The operands select each register and the parameter row. |
 | `range_dense` | Selects consecutive registers by start and count. |
 | `step_dense` | Selects the parameter row by the number of instructions already executed. |
-| `window_dense` | Applies a linear transform over a trailing window of input samples. |
+| `window_dense` | Applies an affine map to each trailing window of input samples, followed by an activation. |
 | `step_window_dense` | Applies the same windowed transform and selects parameters by execution count. |
-| `split_window_dense` | Uses the same parameter rule as `step_window_dense`, with separate activations for working and output registers. |
+| `split_window_dense` | Selects the parameter row by execution count and applies separate activations to working and output values. |
 | `causal_conv1d` | Applies a causal 1D convolution with configurable dilation. |
 | `window_rnn` | Starts the RNN from a zero hidden state for each history window and uses the last output of that window. |
 

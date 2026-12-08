@@ -6,10 +6,10 @@
 //
 
 // sum each sample and the two before it, using zeros before the signal starts.
-// the third sum is 1 + 2 + 3 = 6.
-// change the last sample from 5 to 50. only the last sum depends on it.
+// changing the last input sample changes only the last sum.
 
 #include <ftci/ftci.hpp>
+
 #include <torch/torch.h>
 
 #include <iostream>
@@ -17,24 +17,31 @@
 #include <vector>
 
 int main() {
+    // store three kernel weights from oldest to newest, then a zero bias.
+    // weights of one give the running sum.
+    const auto parameters = torch::tensor({{1.0f, 1.0f, 1.0f, 0.0f}});
+
     mz::ftci::interpreter::context context(1, 1);
     context.add_instruction(std::make_shared<mz::ftci::instruction::causal_conv1d>(
-        1, 0, 1, 0,  // input reads, working reads, output writes, and working writes
-        3, 1,        // maximum kernel size and dilation
-        "none"
+        1,      // max input registers to read
+        0,      // max working registers to read
+        1,      // max output registers to write
+        0,      // max working registers to write
+        3,      // max number of kernel taps
+        1,      // max spacing between kernel taps
+        "none"  // use the convolution result directly
     ));
 
+    // kernel width and dilation set how many samples to use and their spacing.
     const std::vector<float> opcodes = {
-        0.0f,        // run instruction 0, the convolution
-        1.0f, 0.0f,  // read one input register and zero working registers
-        1.0f, 0.0f,  // write one output register and zero working registers
-        3.0f, 1.0f,  // take three samples, one position apart
-        0.0f,        // use row 0 for the weights and bias
-        0.0f,        // write the sums to output register 0
-        0.0f,        // read the signal from input register 0
+        0.0f,
+        1.0f, 0.0f,  // read the input
+        1.0f, 0.0f,  // write to an output register
+        3.0f, 1.0f,  // take three adjacent samples
+        0.0f,        // use parameter row 0
+        0.0f,        // output register 0
+        0.0f,        // input register 0
     };
-    // use three weights of 1 and a bias of 0 to get a running sum.
-    const auto parameters = torch::tensor({{1.0f, 1.0f, 1.0f, 0.0f}});
 
     for (float last_sample : {5.0f, 50.0f}) {
         const auto inputs = torch::tensor({{1.0f, 2.0f, 3.0f, 4.0f, last_sample}});

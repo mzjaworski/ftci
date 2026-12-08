@@ -5,30 +5,39 @@
 # which can be found in the LICENSE.txt file.
 #
 
-# add the previous sample to twice the current one at each position.
-# the first position uses zero as its previous sample, so it gives 0 + 2 * 1.
+# add the previous sample to twice the current sample at each position.
+# the first window uses zero for the previous sample.
 
 import torch
+
 from py_ftci import instruction, interpreter
+
+inputs = torch.tensor([[1.0, 2.0, 3.0, 4.0]])
+
+# the parameter row holds the previous and current weights, then the bias.
+parameters = torch.tensor([[1.0, 2.0, 0.0]])
 
 context = interpreter.context(gpr_count=0, or_count=1)
 context.add_instruction(instruction.window_dense(
-    max_in_reg_1=1, max_in_reg_2=0,
-    max_out_reg_1=1, max_out_reg_2=0,
-    max_window=2, activation_function="none",
+    max_in_reg_1=1,              # max input registers to read
+    max_in_reg_2=0,              # max working registers to read
+    max_out_reg_1=1,             # max output registers to write
+    max_out_reg_2=0,             # max working registers to write
+    max_window=2,                # max samples per window
+    dropout=0.0,                 # probability of dropping a sample before windowing
+    activation_function="none",  # use the affine result directly
 ))
 
+# the window length counts the current sample and any earlier samples.
 opcodes = [
-    0.0,       # run instruction 0, window_dense
-    1.0, 0.0,  # read one input register and zero working registers
-    1.0, 0.0,  # write one output register and zero working registers
-    2.0,       # read the current sample and the one before it
+    0.0,
+    1.0, 0.0,  # read the input
+    1.0, 0.0,  # write to an output register
+    2.0,       # use the current and previous samples
     0.0,       # use parameter row 0
-    0.0,       # write to output register 0
-    0.0,       # read from input register 0
+    0.0,       # output register 0
+    0.0,       # input register 0
 ]
-inputs = torch.tensor([[1.0, 2.0, 3.0, 4.0]])
-parameters = torch.tensor([[1.0, 2.0, 0.0]])  # previous weight, current weight, bias
 
 state = context.interpret(opcodes, input=inputs, data=parameters)
-print("output", state._or[0].get_data())  # tensor([2., 5., 8., 11.])
+print("output", state._or[0].get_data())

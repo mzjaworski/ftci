@@ -5,32 +5,40 @@
 # which can be found in the LICENSE.txt file.
 #
 
-# start at input register 1 and read two rows. adding them gives [5, 7, 9].
+# add the values in two consecutive input registers, starting at register 1.
 
 import torch
+
 from py_ftci import instruction, interpreter
 
-context = interpreter.context(gpr_count=0, or_count=1)
-context.add_instruction(instruction.range_dense(
-    max_in_reg_1=2, max_in_reg_2=0,
-    max_out_reg_1=1, max_out_reg_2=0,
-    activation_function="none",
-))
-
-opcodes = [
-    0.0,       # run instruction 0, range_dense
-    2.0, 1.0,  # read two input registers starting at register 1
-    0.0, 0.0,  # read zero working registers
-    1.0, 0.0,  # write one output register starting at register 0
-    0.0, 0.0,  # write zero working registers
-    0.0,       # use parameter row 0
-]
 inputs = torch.tensor([
     [10.0, 20.0, 30.0],
     [1.0, 2.0, 3.0],
     [4.0, 5.0, 6.0],
 ])
-parameters = torch.tensor([[1.0, 1.0, 0.0]])  # add the two selected rows
+
+# the row holds a weight of one for each selected input, then a zero bias.
+parameters = torch.tensor([[1.0, 1.0, 0.0]])
+
+context = interpreter.context(gpr_count=0, or_count=1)
+context.add_instruction(instruction.range_dense(
+    max_in_reg_1=2,              # max input registers to read
+    max_in_reg_2=0,              # max working registers to read
+    max_out_reg_1=1,             # max output registers to write
+    max_out_reg_2=0,             # max working registers to write
+    activation_function="none",  # use the affine result directly
+))
+
+# each instruction starts with its number and ends with a parameter row.
+# in between, each pair gives a register count and a starting index.
+# the read line lists input registers first, then working registers.
+# the write line lists output registers first, then working registers.
+opcodes = [
+    0.0,
+    2.0, 1.0,  0.0, 0.0,  # read input registers 1 and 2
+    1.0, 0.0,  0.0, 0.0,  # write to output register 0
+    0.0,                  # use parameter row 0
+]
 
 state = context.interpret(opcodes, input=inputs, data=parameters)
-print("output", state._or[0].get_data())  # tensor([5., 7., 9.])
+print("output", state._or[0].get_data())
