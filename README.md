@@ -1,59 +1,43 @@
 # FTCI
 
 FloaT Code Interpreter (FTCI) is a C++20 library with Python bindings for
-running linear genetic programs on PyTorch tensors. Floating point values
-encode instruction selectors and operands, including register indices.
-Supply input and parameter tensors separately from the program.
+running linear genetic programs on PyTorch tensors. Run different instruction
+sequences with the same inputs and weights, or reuse a sequence with new tensors.
+
+[Features](#features) · [Quick start](#quick-start) ·
+[Python walkthrough](#write-a-program-in-python) · [Examples](#examples) ·
+[C++ reference](#generate-the-c-reference)
 
 ## Features
 
-- **Instruction composition.** Pass results between instructions through
-  registers. The logic programming use case chains three rules to find
-  cousins from parent relationships.
+- **Programmable computation.** Pass results between instructions to build
+  networks or chain rules. The logic programming example combines three rules
+  to find cousins from a table of parents and children.
   [Python](examples/python/use_cases/logic_programming.py) ·
   [C++](examples/cpp/use_cases/logic_programming.cpp)
 
-- **Gradient training.** PyTorch autograd can propagate gradients through
-  every built-in instruction to the input and working tensors it reads.
-  Use a PyTorch optimizer to update parameters connected to the loss.
-  The example trains a three-layer ReLU network to predict absolute values.
+- **Gradient training.** Backpropagate a PyTorch loss through any built-in
+  instruction to the input tensors and intermediate results it reads.
+  The training example uses a PyTorch optimizer to fit a three-layer ReLU
+  network to the absolute value function.
   [Python](examples/python/use_cases/network_training.py) ·
   [C++](examples/cpp/use_cases/network_training.cpp)
 
-- **Custom instructions.** Extend the instruction set with tensor operations
-  you define in C++ or Python. The half adder use case registers a NAND
-  instruction and calls it five times to compute the sum bit and carry bit.
+- **Custom instructions.** Register your own tensor operations in C++ or
+  Python and call them alongside built-in instructions. The combinational
+  logic example reuses one registered NAND operation to build a half adder.
   [Python](examples/python/use_cases/combinational_logic.py) ·
-  [C++](examples/cpp/use_cases/combinational_logic.cpp)
-
-- **Reusable programs.** Test new parameter values on the same program and
-  inputs. The walkthrough changes `2x + 1` to `3x - 1` by passing new parameters.
-  [Reuse a program](#reuse-a-program)
+  [C++](examples/cpp/use_cases/combinational_logic.cpp) ·
+  [Register a custom instruction](#register-a-custom-instruction)
 
 - **Sequence operations.** Choose what past samples contribute to each output.
   Windowed dense layers read a trailing window, dilated causal convolutions
   use spaced samples, and windowed RNNs carry state within each window.
   [Built-in instructions](#built-in-instructions)
 
-- **Execution statistics.** Read the instruction count and the access counts
-  reported for input registers, output registers, and parameters.
-  A two-step demo shows how to read the counters.
-  [Python](examples/python/execution_statistics.py) ·
-  [C++](examples/cpp/execution_statistics.cpp)
+## Quick start
 
-- **Correctness.** Use direct PyTorch calculations as a reference when
-  checking a program's outputs or parameter gradients. The tests show how to
-  make both comparisons and verify that completed register writes survive
-  when a program ends mid-instruction.
-  [Run the tests](#run-the-tests)
-
-- **API reference.** Look up instruction operands, parameter layouts, and
-  interpreter behavior in the C++ reference or directly in Python with
-  `help()`.
-  [C++ reference](#generate-the-c-reference) ·
-  [Python walkthrough](#run-a-program-in-python)
-
-## Build from source on Linux
+### Build from source on Linux
 
 Use CMake 3.29 or newer, Make, and a C++20 toolchain with `std::format`.
 The build needs PyTorch plus Python development headers and libraries.
@@ -77,18 +61,24 @@ building. The build puts `libftci.so` and `py_ftci` in the repository root and
 the C++ examples in `ftci/bin/`. Set `-DBUILD_PYBIND11=OFF` to build the C++
 library and examples with the same PyTorch installation.
 
-Check the Python build.
+### Run the dense example
+
+From the repository root, run either version.
 
 ```sh
+# python
 PYTHONPATH=. python examples/python/instructions/dense.py
+# c++
+./ftci/bin/dense
 ```
 
-The last line is `output tensor([10., 16., 22.])`.
+Both versions pass the first result through a working register and print
+the final output values `[10, 16, 22]`.
 
-## Run a program in Python
+## Write a program in Python
 
-Run these snippets in order in a Python shell at the repository root. Here,
-`dense` computes `2x + 1` for three samples.
+Define a single `dense` step that computes `2x + 1` for three samples.
+Work through the snippets in one Python shell at the repository root.
 
 ```python
 import torch
@@ -170,6 +160,35 @@ In C++, derive from `mz::ftci::instruction::instruction` and register a
 with `include/` on the compiler's include path.
 [Public C++ header](include/ftci/ftci.hpp)
 
+## Examples
+
+Browse the example directories for complete programs and individual
+instruction demos.
+[Python examples](examples/python) · [C++ examples](examples/cpp)
+
+### Program evolution
+
+Rank two-step programs by mean absolute error, keep the best, and try variants
+that change one operation. Pass an optional seed as the first argument to either
+version. The default seed `7` finds `2x + 1` with zero error in generation four.
+[Python](examples/python/use_cases/program_evolution.py) ·
+[C++](examples/cpp/use_cases/program_evolution.cpp)
+
+### Skip connection
+
+Add a layer's input to its output by writing both paths to the same output
+register.
+[Python](examples/python/skip_connection.py) ·
+[C++](examples/cpp/skip_connection.cpp)
+
+### Execution counters
+
+Run two dense steps and read the counters from the returned state. Use them
+to compare runs by instruction count, input register reads, output register
+writes, and reported parameter accesses.
+[Python](examples/python/execution_statistics.py) ·
+[C++](examples/cpp/execution_statistics.cpp)
+
 ## Built in instructions
 
 | Name | Behavior |
@@ -186,25 +205,6 @@ with `include/` on the compiler's include path.
 `window_rnn` uses detached copies of the supplied weights and biases.
 Backpropagation reaches its source tensors and the internal recurrent
 layer's parameters.
-
-## Run the examples
-
-Browse standalone examples, instruction demos, and use cases.
-[Python examples](examples/python) · [C++ examples](examples/cpp)
-
-The program evolution example ranks two-step programs by mean absolute error,
-keeps the best, and samples variants that change one operation. Run either
-version from the repository root with an optional seed, which defaults to `7`.
-[Python](examples/python/use_cases/program_evolution.py) ·
-[C++](examples/cpp/use_cases/program_evolution.cpp)
-
-```sh
-PYTHONPATH=. python examples/python/use_cases/program_evolution.py 7
-./ftci/bin/program_evolution 7
-```
-
-With seed `7`, the best error drops from `3` to `0`, reaching `2x + 1` in
-generation four.
 
 ## Run the tests
 
