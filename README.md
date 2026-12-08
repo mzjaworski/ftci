@@ -1,15 +1,31 @@
 # FTCI
 
 FloaT Code Interpreter (FTCI) is a C++20 library with Python bindings for
-executing linear genetic programs on PyTorch tensors. A sequence of floating
-point values specifies which instructions to run and which registers they
-read and write. Working registers let later instructions reuse earlier results.
+executing linear genetic programs on PyTorch tensors. Programs are encoded as
+sequences of floating point values that select instructions and the registers
+they read and write. Working registers carry intermediate results between
+instructions. Parameters such as weights and biases are supplied separately
+from the program.
 
-Program instructions and tensor parameters are supplied separately. You can
-compare candidate programs on the same inputs or use PyTorch autograd to fit
-the weights and biases of a fixed program. FTCI includes linear transformations,
-causal 1D convolutions, and recurrent operations. You can also register custom
-instructions in C++ or Python.
+## Features
+
+- **Rule composition.** Chain rules through working registers to derive new
+  relations. The logic programming example finds cousins from parent facts.
+  [Python](examples/python/use_cases/logic_programming.py) ·
+  [C++](examples/cpp/use_cases/logic_programming.cpp)
+- **Sequence operations.** Process tensor sequences with dense maps over
+  trailing windows, dilated causal convolutions, and windowed recurrent networks.
+  [Built-in instructions](#built-in-instructions)
+- **Custom instructions.** Register new tensor operations in C++ or Python.
+  The half adder example uses a custom NAND instruction to compute a sum bit
+  and a carry bit for every pair of inputs.
+  [Python](examples/python/use_cases/combinational_logic.py) ·
+  [C++](examples/cpp/use_cases/combinational_logic.cpp)
+- **Gradient training.** Fit a program's weights and biases with PyTorch
+  autograd and an optimizer. The example trains a three-layer ReLU network to
+  predict absolute values and reports the training loss.
+  [Python](examples/python/use_cases/network_training.py) ·
+  [C++](examples/cpp/use_cases/network_training.cpp)
 
 ## Build from source on Linux
 
@@ -49,7 +65,8 @@ repository root. To build without the Python extension, configure with
 
 ### Check the build
 
-With the Python extension built, run the example from the repository root.
+With the Python extension built, run the dense instruction example from the
+repository root.
 
 ```sh
 PYTHONPATH=. python examples/python/instructions/dense.py
@@ -67,14 +84,15 @@ output registers. Here, `dense` applies `2x + 1` to three input values.
 
 ```python
 import torch
+
 from py_ftci import instruction, interpreter
 
 context = interpreter.context(gpr_count=1, or_count=1)
 dense = instruction.dense(
     max_in_reg_1=1,   # max input registers to read
-    max_in_reg_2=0,   # max general purpose registers to read
+    max_in_reg_2=0,   # max working registers to read
     max_out_reg_1=1,  # max output registers to write
-    max_out_reg_2=0,  # max general purpose registers to write
+    max_out_reg_2=0,  # max working registers to write
     activation_function="none",
 )
 context.add_instruction(dense)
@@ -97,15 +115,14 @@ becomes a data store register. The instruction reads three values from
 `interpret()` returns the program state. In the last line, `state._or[0]`
 selects the first output register and `get_data()` reads its tensor.
 
-Each step starts with an instruction selector followed by its operands. The
-order of registration determines the instruction indices. When combining
-instructions, pad shorter operand lists with zeros up to the largest
-`opcode_budget()` in the context. `dense` adds its result to the output
-register, so running `opcodes * 2` gives `[6, 10, 14]`.
+Each step starts with an instruction selector followed by its operands.
+Selectors follow the registration order, starting at zero. When instructions
+use different numbers of operands, pad each shorter list with zeros up to the
+largest `opcode_budget()` before the next selector. `dense` adds its result to
+the output register, so running `opcodes * 2` gives `[6, 10, 14]`.
 
-If the program ends before the selected instruction has all its operands,
-FTCI stops before executing that instruction. `interpret()` returns normally
-with the state left by the completed instructions. For example, running
+If the program ends partway through an instruction's operands, `interpret()`
+returns the state from the completed instructions. Running
 `opcodes + opcodes[:-1]` leaves `[3, 5, 7]` in the first output register because
 only the first instruction runs.
 
@@ -121,6 +138,7 @@ program reuses `inputs` from the first example.
 class scale_input(instruction.instruction):
     def __init__(self):
         super().__init__(opcode_budget=1)
+
     def execute(self, state, operands):
         values = state._ir[0].get_data()
         state._or[0].set_data(values * operands[0])
@@ -136,7 +154,7 @@ In C++, derive from `mz::ftci::instruction::instruction`, pass the operand count
 to the base constructor, and override `execute()`. Register the instruction as
 a `std::shared_ptr` with `mz::ftci::interpreter::context::add_instruction()`.
 Use `#include <ftci/ftci.hpp>` with the repository's `include/` directory on
-the compiler's include path.
+the compiler's include path. [Public C++ header](include/ftci/ftci.hpp)
 
 ## Built in instructions
 
@@ -154,24 +172,18 @@ the compiler's include path.
 These instructions add their results to output registers. Writes to working
 registers replace their contents.
 
-## Examples
+## Run the examples
 
-The `examples/python/` and `examples/cpp/` folders each contain `use_cases/`
-and `instructions/` with matching programs.
+Both languages include one example per built-in instruction and matching
+programs for the use cases above. An in-source build places the C++ executables
+in `ftci/bin/`. [Python instructions](examples/python/instructions) ·
+[C++ instructions](examples/cpp/instructions)
 
-### Simple use cases
-
-- `network_training` trains a three-layer ReLU network to predict absolute values.
-  It starts from seeded random parameters and reports the training loss.
-- `combinational_logic` builds a half adder from five NAND gates and prints the
-  sum and carry for every pair of input bits.
-- `logic_programming` chains three custom rules through working registers to
-  find cousins from a table of parent facts.
-- `program_evolution` ranks programs by mean absolute error each generation.
-  The best program carries forward, and variants change one operation at a time.
-
-`program_evolution` accepts a seed to reproduce the populations and their
-scores. Both versions default to seed `7`.
+The program evolution example ranks candidate programs against a shared target
+and changes one operation in each variant. Both versions accept an optional
+seed and default to `7`. Run them from the repository root.
+[Python](examples/python/use_cases/program_evolution.py) ·
+[C++](examples/cpp/use_cases/program_evolution.cpp)
 
 ```sh
 PYTHONPATH=. python examples/python/use_cases/program_evolution.py 7
@@ -180,19 +192,6 @@ PYTHONPATH=. python examples/python/use_cases/program_evolution.py 7
 
 With seed `7`, the lowest error drops from `3` to `0` over four generations.
 The exact match doubles the input and adds one.
-
-### Instruction examples
-
-The files in `instructions/` are named after the built in instruction they
-demonstrate. For instance, `dense` passes a result through a working
-register, and `window_rnn` counts ones in a sequence with two history lengths.
-
-CMake builds the C++ examples by default. The build above places their
-executables in `ftci/bin/`.
-
-```sh
-./ftci/bin/dense
-```
 
 ## Licenses
 
