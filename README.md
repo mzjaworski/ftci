@@ -47,6 +47,12 @@ Supply input and parameter tensors separately from the program.
   when a program ends mid-instruction.
   [Run the tests](#run-the-tests)
 
+- **API reference.** Look up instruction operands, parameter layouts, and
+  interpreter behavior in the C++ reference or directly in Python with
+  `help()`.
+  [C++ reference](#generate-the-c-reference) ·
+  [Python walkthrough](#run-a-program-in-python)
+
 ## Build from source on Linux
 
 Use CMake 3.29 or newer, Make, and a C++20 toolchain with `std::format`.
