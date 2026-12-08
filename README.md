@@ -231,9 +231,8 @@ python -m unittest discover -s tests -v
 ```
 
 - **Numerical agreement.** Compare dense and causal convolution outputs with
-  PyTorch and check the windowed RNN against hand-calculated counts.
-- **Gradient alignment.** Compare both layers' weight and bias gradients with
-  those of an equivalent PyTorch network.
+  PyTorch, along with weight and bias gradients for a two-layer network.
+  Check the windowed RNN against hand-calculated counts.
 - **Interpreter behavior.** Check that output writes accumulate, working
   register writes replace, and an incomplete instruction preserves the results
   of completed instructions.
