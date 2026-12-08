@@ -17,10 +17,12 @@
 namespace mz::ftci::python {
 
     void init_exception(pybind11::module& m) {
-        auto m_exception = m.def_submodule("exception");
+        auto m_exception = m.def_submodule("exception", "exceptions raised during program execution.");
 
-        py::register_exception<mz::ftci::exception::inconsistent_state>(m_exception, "inconsistent_state");
-        py::register_exception<mz::ftci::exception::program_halted>(m_exception, "program_halted");
+        py::register_exception<mz::ftci::exception::inconsistent_state>(m_exception, "inconsistent_state")
+            .attr("__doc__") = "an instruction left the program counter at a different position.";
+        py::register_exception<mz::ftci::exception::program_halted>(m_exception, "program_halted")
+            .attr("__doc__") = "native halt signal. an incomplete final instruction makes context.interpret() return the current state.";
     }
 
 }

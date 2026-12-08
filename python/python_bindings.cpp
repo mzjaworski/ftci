@@ -15,6 +15,8 @@
 #include "python_interpreter.hpp"
 
 PYBIND11_MODULE(py_ftci, m) {
+    m.doc() = "execute linear genetic programs on torch tensors.";
+
     // register PyTorch objects
     // python_binding::workaround::init_torch_objects(m);
 

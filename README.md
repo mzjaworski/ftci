@@ -118,6 +118,9 @@ Each input or parameter row becomes a register. The example reads samples
 from `inputs[0]` and the weight and bias from `parameters[0]`.
 `state._or[0].get_data()` reads the first output tensor.
 
+Use `help(interpreter.context.interpret)` for the Python overloads and
+`help(instruction.dense)` for the operand and parameter layout.
+
 Each step starts with an instruction index, assigned in registration order
 from zero. When mixing instructions, pad shorter operand lists with zeros
 up to the largest `opcode_budget()` in the context before the next step.
