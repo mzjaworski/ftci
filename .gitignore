@@ -51,7 +51,7 @@ cmake-build-*/
 /detect_cuda_compute_capabilities.cu
 /detect_cuda_version.cc
 /ftci/bin/
-__pycache__/*
+__pycache__/
 
 # Mongo Explorer plugin
 .idea/**/mongoSettings.xml
