@@ -9,23 +9,35 @@ from the program.
 
 ## Features
 
-- **Rule composition.** Chain rules through working registers to derive new
-  relations. The logic programming example finds cousins from parent facts.
-  [Python](examples/python/use_cases/logic_programming.py) ·
-  [C++](examples/cpp/use_cases/logic_programming.cpp)
-- **Sequence operations.** Process tensor sequences with dense maps over
-  trailing windows, dilated causal convolutions, and windowed recurrent networks.
-  [Built-in instructions](#built-in-instructions)
-- **Custom instructions.** Register new tensor operations in C++ or Python.
-  The half adder example uses a custom NAND instruction to compute a sum bit
-  and a carry bit for every pair of inputs.
-  [Python](examples/python/use_cases/combinational_logic.py) ·
-  [C++](examples/cpp/use_cases/combinational_logic.cpp)
-- **Gradient training.** Fit a program's weights and biases with PyTorch
-  autograd and an optimizer. The example trains a three-layer ReLU network to
-  predict absolute values and reports the training loss.
+- **Instruction composition.** Chain instructions through working registers
+  or add results from separate paths in a shared output register.
+
+  - Find cousins from parent facts by chaining rules.
+    [Python](examples/python/use_cases/logic_programming.py) ·
+    [C++](examples/cpp/use_cases/logic_programming.cpp)
+  - Add a ReLU layer's input to its output with a skip connection.
+    [Python](examples/python/skip_connection.py) ·
+    [C++](examples/cpp/skip_connection.cpp)
+
+- **Gradient training.** Backpropagate through a program with PyTorch
+  autograd. The example trains a three-layer ReLU network to predict absolute
+  values.
   [Python](examples/python/use_cases/network_training.py) ·
   [C++](examples/cpp/use_cases/network_training.cpp)
+- **Custom instructions.** Register new tensor operations in C++ or Python.
+  The half adder example implements a NAND gate.
+  [Python](examples/python/use_cases/combinational_logic.py) ·
+  [C++](examples/cpp/use_cases/combinational_logic.cpp)
+- **Sequence operations.** Process sequences with windowed dense layers,
+  dilated causal convolutions, and windowed recurrent networks.
+  [Built-in instructions](#built-in-instructions)
+- **Reusable programs.** Compare parameter sets using a single program and
+  the same inputs.
+  [Python walkthrough](#reuse-a-program)
+- **Execution statistics.** Inspect the instruction count and reported
+  accesses to input registers, output registers, and parameters.
+  [Python](examples/python/execution_statistics.py) ·
+  [C++](examples/cpp/execution_statistics.cpp)
 
 ## Build from source on Linux
 
@@ -126,6 +138,18 @@ returns the state from the completed instructions. Running
 `opcodes + opcodes[:-1]` leaves `[3, 5, 7]` in the first output register because
 only the first instruction runs.
 
+### Reuse a program
+
+The program above selects parameter row 0. Run the same opcodes again with a
+weight of `3` and a bias of `-1` in that row. The same inputs now go through
+`3x - 1`.
+
+```python
+new_parameters = torch.tensor([[3.0, -1.0]])
+state = context.interpret(opcodes, input=inputs, data=new_parameters)
+print(state._or[0].get_data())  # tensor([2., 5., 8.])
+```
+
 ### Register a custom instruction
 
 Define a Python instruction by subclassing `instruction.instruction` and
@@ -174,9 +198,10 @@ registers replace their contents.
 
 ## Run the examples
 
-Both languages include one example per built-in instruction and matching
-programs for the use cases above. An in-source build places the C++ executables
-in `ftci/bin/`. [Python instructions](examples/python/instructions) ·
+The Python and C++ folders contain standalone examples alongside
+`instructions/` and `use_cases/`. An in-source build places the C++ executables
+in `ftci/bin/`.
+[Python instructions](examples/python/instructions) ·
 [C++ instructions](examples/cpp/instructions)
 
 The program evolution example ranks candidate programs against a shared target
