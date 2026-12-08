@@ -1,109 +1,102 @@
 # FTCI
 
 FloaT Code Interpreter (FTCI) is a C++20 library with Python bindings for
-executing linear genetic programs on PyTorch tensors. Programs are encoded as
-sequences of floating point values that select instructions and the registers
-they read and write. Working registers carry intermediate results between
-instructions. Parameters such as weights and biases are supplied separately
-from the program.
+running linear genetic programs on PyTorch tensors. A program is a sequence
+of floating point values that selects operations and tells each one where to
+read inputs and write results. You can try different model structures in the
+same interpreter, then train the weights of a chosen network with PyTorch.
 
 ## Features
 
-- **Instruction composition.** Chain instructions through working registers
-  or add results from separate paths in a shared output register.
+- **Instruction composition.** Build a program in stages by passing results
+  through registers. The logic programming use case chains three rules to
+  find cousins from a table of parent relationships.
+  [Python](examples/python/use_cases/logic_programming.py) ·
+  [C++](examples/cpp/use_cases/logic_programming.cpp)
 
-  - Find cousins from parent facts by chaining rules.
-    [Python](examples/python/use_cases/logic_programming.py) ·
-    [C++](examples/cpp/use_cases/logic_programming.cpp)
-  - Add a ReLU layer's input to its output with a skip connection.
-    [Python](examples/python/skip_connection.py) ·
-    [C++](examples/cpp/skip_connection.cpp)
+  The skip connection demo shows how two paths add their results to the same
+  output register. [Python](examples/python/skip_connection.py) ·
+  [C++](examples/cpp/skip_connection.cpp)
 
-- **Gradient training.** Backpropagate through a program with PyTorch
-  autograd. The example trains a three-layer ReLU network to predict absolute
-  values.
+- **Gradient training.** Train a network built from dense instructions with
+  PyTorch autograd and an optimizer. The training example reports the loss
+  as a three-layer ReLU network learns to predict absolute values.
   [Python](examples/python/use_cases/network_training.py) ·
   [C++](examples/cpp/use_cases/network_training.cpp)
-- **Custom instructions.** Register new tensor operations in C++ or Python.
-  The half adder example implements a NAND gate.
+
+- **Custom instructions.** Extend the instruction set with tensor operations
+  you define in C++ or Python. The half adder use case registers a NAND
+  instruction and calls it five times to compute the sum and carry of two bits.
   [Python](examples/python/use_cases/combinational_logic.py) ·
   [C++](examples/cpp/use_cases/combinational_logic.cpp)
-- **Reusable programs.** Compare parameter sets using a single program and
-  the same inputs.
-  [Python walkthrough](#reuse-a-program)
-- **Sequence operations.** Process sequences with windowed dense layers,
-  dilated causal convolutions, and windowed recurrent networks.
+
+- **Reusable programs.** Compare parameter sets with the same model structure
+  and inputs. The walkthrough switches from `2x + 1` to `3x - 1` by swapping
+  the parameter tensor.
+  [Reuse a program](#reuse-a-program)
+
+- **Sequence operations.** Choose what past samples contribute to each output.
+  Windowed dense layers read a trailing window, dilated causal convolutions
+  use spaced samples, and windowed RNNs carry state within each window.
   [Built-in instructions](#built-in-instructions)
-- **Correctness.** Tests compare instruction outputs and parameter gradients
-  with reference calculations and check how the interpreter handles register
-  writes and missing operands.
+
+- **Correctness.** Use direct PyTorch calculations as a reference when
+  checking a program's outputs or parameter gradients. The tests show how to
+  make both comparisons and verify that completed register writes survive
+  when a program ends mid-instruction.
   [Run the tests](#run-the-tests)
-- **Execution statistics.** Inspect the instruction count and reported
-  accesses to input registers, output registers, and parameters.
+
+- **Execution statistics.** Compare runs by their instruction count and
+  reported accesses to input registers, output registers, and parameters.
+  A two-step demo shows how to read the counters.
   [Python](examples/python/execution_statistics.py) ·
   [C++](examples/cpp/execution_statistics.cpp)
 
 ## Build from source on Linux
 
-The build requires CMake 3.29 or newer, Make, and a C++20 toolchain with
-`std::format` support. Git needs SSH access to GitHub to fetch the submodules.
-
-Install PyTorch in the Python environment you use for the build. That
-environment must provide Python development headers and libraries. If you use
-a CUDA build of PyTorch, CMake also needs a compatible CUDA toolkit.
+Use CMake 3.29 or newer, Make, and a C++20 toolchain with `std::format`
+support. The build uses PyTorch and the Python development headers and
+libraries from your active Python environment. A CUDA build of PyTorch also
+requires a compatible CUDA toolkit.
 [PyTorch installation guide](https://pytorch.org/get-started/locally/)
 
 Tested with Python 3.11.11, PyTorch 2.8.0+cu126, CMake 4.2.1, GCC 15.2.1,
 and CUDA Toolkit 12.9.
 
-### Configure and compile
-
-Clone the repository with its submodules.
+With that Python environment active and GitHub SSH access configured, clone
+and build the repository.
 
 ```sh
 git clone --recurse-submodules git@github.com:mzjaworski/ftci.git
 cd ftci
-```
-
-For an existing checkout, run `git submodule update --init --recursive` from the
-repository root.
-
-Activate the Python environment with PyTorch and build from the repository root.
-
-```sh
 cmake . -DBUILD_PYBIND11=ON
 make -j 6
 ```
 
-The build produces `libftci.so` and the `py_ftci` Python extension in the
-repository root. To build without the Python extension, configure with
-`-DBUILD_PYBIND11=OFF`.
+For an existing checkout, run `git submodule update --init --recursive` before
+building. The build puts `libftci.so` and `py_ftci` in the repository root and
+the C++ examples in `ftci/bin/`. Set `-DBUILD_PYBIND11=OFF` to build the C++
+targets only.
 
-### Check the build
-
-With the Python extension built, run the dense instruction example from the
-repository root.
+Check the Python build from the repository root.
 
 ```sh
 PYTHONPATH=. python examples/python/instructions/dense.py
 ```
 
-The example passes an intermediate result between two instructions and ends
-with `output tensor([10., 16., 22.])`. Add the repository root to `PYTHONPATH`
-when running the scripts from another directory.
+The last line is `output tensor([10., 16., 22.])`.
 
 ## Run a program in Python
 
-Start a Python shell from the repository root and run the snippets in order.
-The context defines the available instructions and the number of working and
-output registers. Here, `dense` applies `2x + 1` to three input values.
+Run these snippets in order in a Python shell at the repository root. Here,
+`dense` computes `2x + 1` for three samples.
 
 ```python
 import torch
 
 from py_ftci import instruction, interpreter
 
-context = interpreter.context(gpr_count=1, or_count=1)
+context = interpreter.context(gpr_count=0, or_count=1)
 dense = instruction.dense(
     max_in_reg_1=1,   # max input registers to read
     max_in_reg_2=0,   # max working registers to read
@@ -125,28 +118,22 @@ state = context.interpret(opcodes, input=inputs, data=parameters)
 print(state._or[0].get_data())  # tensor([3., 5., 7.])
 ```
 
-Each row of `inputs` becomes an input register, and each row of `parameters`
-becomes a data store register. The instruction reads three values from
-`inputs[0]` and uses the weight `2` and bias `1` from `parameters[0]`.
-`interpret()` returns the program state. In the last line, `state._or[0]`
-selects the first output register and `get_data()` reads its tensor.
+Each input or parameter row becomes a register. The example reads samples
+from `inputs[0]` and the weight and bias from `parameters[0]`.
+`state._or[0].get_data()` reads the first output tensor.
 
-Each step starts with an instruction selector followed by its operands.
-Selectors follow the registration order, starting at zero. When instructions
-use different numbers of operands, pad each shorter list with zeros up to the
-largest `opcode_budget()` before the next selector. `dense` adds its result to
-the output register, so running `opcodes * 2` gives `[6, 10, 14]`.
+Each step starts with an instruction index, assigned in registration order
+from zero. When mixing instructions, pad shorter operand lists with zeros
+up to the largest `opcode_budget()` in the context before the next step.
 
-If the program ends partway through an instruction's operands, `interpret()`
-returns the state from the completed instructions. Running
-`opcodes + opcodes[:-1]` leaves `[3, 5, 7]` in the first output register because
-only the first instruction runs.
+Built-in instructions add to output registers and replace values in working
+registers. Running `opcodes * 2` gives `[6, 10, 14]`. If operands are missing,
+`interpret()` stops before that step and returns the state from the completed
+steps. Running `opcodes + opcodes[:-1]` gives `[3, 5, 7]`.
 
 ### Reuse a program
 
-The program above selects parameter row 0. Run the same opcodes again with a
-weight of `3` and a bias of `-1` in that row. The same inputs now go through
-`3x - 1`.
+Pass a new parameter tensor to compute `3x - 1` with the same opcodes.
 
 ```python
 new_parameters = torch.tensor([[3.0, -1.0]])
@@ -156,11 +143,9 @@ print(state._or[0].get_data())  # tensor([2., 5., 8.])
 
 ### Register a custom instruction
 
-Define a Python instruction by subclassing `instruction.instruction` and
-passing its operand count to the base constructor. Implement `execute()` to
-read the current state and operands, then register an instance with
-`add_instruction()`. Here, the single operand is the scale factor, and the
-program reuses `inputs` from the first example.
+Subclass `instruction.instruction`, give the base constructor an operand
+count, and implement `execute()`. Register an instance with
+`add_instruction()`. Here, the operand is the scale factor.
 
 ```python
 class scale_input(instruction.instruction):
@@ -172,45 +157,39 @@ class scale_input(instruction.instruction):
         state._or[0].set_data(values * operands[0])
 
 
-custom_context = interpreter.context(gpr_count=1, or_count=1)
+custom_context = interpreter.context(gpr_count=0, or_count=1)
 custom_context.add_instruction(scale_input())
 state = custom_context.interpret([0.0, 3.0], input=inputs)
 print(state._or[0].get_data())  # tensor([3., 6., 9.])
 ```
 
 In C++, derive from `mz::ftci::instruction::instruction`, pass the operand count
-to the base constructor, and override `execute()`. Register the instruction as
-a `std::shared_ptr` with `mz::ftci::interpreter::context::add_instruction()`.
-Use `#include <ftci/ftci.hpp>` with the repository's `include/` directory on
-the compiler's include path. [Public C++ header](include/ftci/ftci.hpp)
+to the base constructor, and override `execute()`. Pass a `std::shared_ptr`
+to `context::add_instruction()`. Include `<ftci/ftci.hpp>` with the repository's
+`include/` directory on the compiler's include path.
+[Public C++ header](include/ftci/ftci.hpp)
 
 ## Built in instructions
 
 | Name | Behavior |
 | --- | --- |
-| `dense` | Applies an affine map to each sample, followed by a configurable activation (`tanh` by default). The operands select each register and the parameter row. |
-| `range_dense` | Selects consecutive registers by start and count. |
+| `dense` | Applies an affine map and a configurable activation to each sample. |
+| `range_dense` | Uses consecutive registers selected by start and count. |
 | `step_dense` | Selects the parameter row by the number of instructions already executed. |
-| `window_dense` | Applies an affine map to each trailing window of input samples, followed by an activation. |
-| `step_window_dense` | Applies the same windowed transform and selects parameters by execution count. |
-| `split_window_dense` | Selects the parameter row by execution count and applies separate activations to working and output values. |
+| `window_dense` | Applies an affine map and activation to each trailing window. |
+| `step_window_dense` | Uses trailing windows and selects parameters by execution count. |
+| `split_window_dense` | Uses separate activations for working and output values. Selects parameters by execution count. |
 | `causal_conv1d` | Applies a causal 1D convolution with configurable dilation. |
-| `window_rnn` | Starts the RNN from a zero hidden state for each history window and uses the last output of that window. |
-
-These instructions add their results to output registers. Writes to working
-registers replace their contents.
+| `window_rnn` | Starts from zero hidden state and returns the last output for each history window. |
 
 ## Run the examples
 
-The Python and C++ folders contain standalone examples alongside
-`instructions/` and `use_cases/`. An in-source build places the C++ executables
-in `ftci/bin/`.
-[Python instructions](examples/python/instructions) ·
-[C++ instructions](examples/cpp/instructions)
+Browse standalone examples, instruction demos, and use cases.
+[Python examples](examples/python) · [C++ examples](examples/cpp)
 
-The program evolution example ranks candidate programs against a shared target
-and changes one operation in each variant. Both versions accept an optional
-seed and default to `7`. Run them from the repository root.
+The program evolution example ranks candidates against a shared target and
+changes one operation per variant. Run either version from the repository
+root with an optional seed, which defaults to `7`.
 [Python](examples/python/use_cases/program_evolution.py) ·
 [C++](examples/cpp/use_cases/program_evolution.cpp)
 
@@ -220,7 +199,7 @@ PYTHONPATH=. python examples/python/use_cases/program_evolution.py 7
 ```
 
 With seed `7`, the lowest error drops from `3` to `0` over four generations.
-The exact match doubles the input and adds one.
+The winning program computes `2x + 1`.
 
 ## Run the tests
 
@@ -230,12 +209,11 @@ After building the Python extension, run the tests from the repository root.
 python -m unittest discover -s tests -v
 ```
 
-- **Numerical agreement.** Compare dense and causal convolution outputs with
-  PyTorch, along with weight and bias gradients for a two-layer network.
-  Check the windowed RNN against hand-calculated counts.
-- **Interpreter behavior.** Check that output writes accumulate, working
-  register writes replace, and an incomplete instruction preserves the results
-  of completed instructions.
+- **Numerical agreement.** Compare dense and causal convolution outputs and
+  two-layer network gradients with PyTorch. Check windowed RNN outputs
+  against hand-calculated counts.
+- **Interpreter behavior.** Check output accumulation, working register
+  replacement, and the state returned when operands are missing.
 
 ## Licenses
 
