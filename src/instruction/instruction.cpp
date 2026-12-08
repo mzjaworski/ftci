@@ -18,20 +18,15 @@ void mz::ftci::instruction::instruction::update_index_range(std::shared_ptr<mz::
     // on default, we do nothing
 }
 
-void mz::ftci::instruction::instruction::update_codomain(std::shared_ptr<mz::ftci::interpreter::program_state>, const std::span<const float>&) {
-    // TODO add support of interval arithmetic
-}
-
 void mz::ftci::instruction::instruction::update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state>, const std::span<const float>&) {
     // on default, we track nothing
 }
 
-void mz::ftci::instruction::instruction::safe_execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+void mz::ftci::instruction::instruction::apply(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     // store initial program counter
     const std::size_t current_program_counter = ps->pc;
 
     // execute instruction
-    this->update_codomain(ps, opcodes);
     this->update_index_range(ps, opcodes);
     this->execute(ps, opcodes);
     this->update_statistics(ps, opcodes);

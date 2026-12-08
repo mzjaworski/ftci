@@ -59,8 +59,7 @@ std::shared_ptr<mz::ftci::interpreter::program_state> mz::ftci::interpreter::con
             // create constant span of instruction_budget width
             const std::span<const float>& opcode_range = {std::next(opcodes.cbegin(), static_cast<long>(current_program_counter)), instruction_budget};
 
-            // execute instruction, adjust valid boundaries and compute function codomain
-            is[opcode]->safe_execute(program_state, opcode_range);
+            is[opcode]->apply(program_state, opcode_range);
 
             // store program counter after execution
             const size_t final_program_counter = program_state->pc;

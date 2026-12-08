@@ -39,10 +39,10 @@ namespace mz::ftci::instruction {
              * @throws mz::ftci::exception::inconsistent_state if the instruction
              * leaves the program counter at a different position
              *
-             * runs the codomain and index range hooks before execute(). updates
-             * statistics and increments the executed instruction count afterward.
+             * updates register index ranges before execute(), then records
+             * statistics and increments the executed instruction count.
              */
-            virtual void safe_execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes);
+            virtual void apply(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes);
 
             /**
              * @brief returns the number of operands consumed by this instruction.
@@ -74,15 +74,6 @@ namespace mz::ftci::instruction {
              * @param opcodes operands for this call
              */
             virtual void update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes);
-
-            /**
-             * @brief provides a hook for estimating the operation's output bounds.
-             * @param ps program state to update
-             * @param opcodes operands for this call
-             *
-             * the base implementation leaves the state as supplied.
-             */
-            virtual void update_codomain(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes);
 
             /**
              * @brief records instruction specific statistics such as register accesses.

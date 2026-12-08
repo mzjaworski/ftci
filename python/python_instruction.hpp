@@ -23,11 +23,11 @@ namespace mz::ftci::instruction {
         public:
             using instruction::instruction;
 
-            void safe_execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override {
+            void apply(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override {
                 PYBIND11_OVERRIDE(
                     void,
                     mz::ftci::instruction::instruction,
-                    safe_execute,
+                    apply,
                     ps, opcodes
                 );
             }
@@ -65,15 +65,6 @@ namespace mz::ftci::instruction {
                     ps, opcodes
                 );
             }
-
-            void update_codomain(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) override {
-                PYBIND11_OVERRIDE(
-                    void,
-                    mz::ftci::instruction::instruction,
-                    update_codomain,
-                    ps, opcodes
-                );
-            }
     };
 
 }
@@ -88,12 +79,11 @@ namespace mz::ftci::python {
         // base classes
         py::class_<mz::ftci::instruction::instruction, mz::ftci::instruction::py_instruction, std::shared_ptr<mz::ftci::instruction::instruction>>(m_instruction, "instruction")
             .def(py::init<const std::size_t>(), py::arg("opcode_budget") = 3)
-            .def("safe_execute", &mz::ftci::instruction::instruction::safe_execute, py::arg("ps"), py::arg("opcodes"))
+            .def("apply", &mz::ftci::instruction::instruction::apply, py::arg("ps"), py::arg("opcodes"))
             .def("opcode_budget", &mz::ftci::instruction::instruction::opcode_budget)
             .def("memory_budget", &mz::ftci::instruction::instruction::memory_budget)
             .def("execute", &mz::ftci::instruction::instruction::execute, py::arg("ps"), py::arg("opcodes"))
-            .def("update_index_range", &mz::ftci::instruction::instruction::update_index_range, py::arg("ps"), py::arg("opcodes"))
-            .def("update_codomain", &mz::ftci::instruction::instruction::update_codomain, py::arg("ps"), py::arg("opcodes"));
+            .def("update_index_range", &mz::ftci::instruction::instruction::update_index_range, py::arg("ps"), py::arg("opcodes"));
 
         py::class_<mz::ftci::instruction::causal_conv1d, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::causal_conv1d>>(m_instruction, "causal_conv1d")
             .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::string>(), py::arg("max_in_reg_1") = 2, py::arg("max_in_reg_2") = 2, py::arg("max_out_reg_1") = 2, py::arg("max_out_reg_2") = 2, py::arg("max_kernel") = 100, py::arg("max_dilation") = 10, py::arg("activation_function") = "tanh")
