@@ -14,10 +14,6 @@ same interpreter, then train the weights of a chosen network with PyTorch.
   [Python](examples/python/use_cases/logic_programming.py) ·
   [C++](examples/cpp/use_cases/logic_programming.cpp)
 
-  The skip connection demo shows how two paths add their results to the same
-  output register. [Python](examples/python/skip_connection.py) ·
-  [C++](examples/cpp/skip_connection.cpp)
-
 - **Gradient training.** Train a network built from dense instructions with
   PyTorch autograd and an optimizer. The training example reports the loss
   as a three-layer ReLU network learns to predict absolute values.
@@ -40,17 +36,17 @@ same interpreter, then train the weights of a chosen network with PyTorch.
   use spaced samples, and windowed RNNs carry state within each window.
   [Built-in instructions](#built-in-instructions)
 
-- **Correctness.** Use direct PyTorch calculations as a reference when
-  checking a program's outputs or parameter gradients. The tests show how to
-  make both comparisons and verify that completed register writes survive
-  when a program ends mid-instruction.
-  [Run the tests](#run-the-tests)
-
 - **Execution statistics.** Compare runs by their instruction count and
   reported accesses to input registers, output registers, and parameters.
   A two-step demo shows how to read the counters.
   [Python](examples/python/execution_statistics.py) ·
   [C++](examples/cpp/execution_statistics.cpp)
+
+- **Correctness.** Use direct PyTorch calculations as a reference when
+  checking a program's outputs or parameter gradients. The tests show how to
+  make both comparisons and verify that completed register writes survive
+  when a program ends mid-instruction.
+  [Run the tests](#run-the-tests)
 
 ## Build from source on Linux
 
