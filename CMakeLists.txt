@@ -69,7 +69,10 @@ endif()
 
 # build examples
 if (BUILD_EXAMPLES)
-    file(GLOB FTCI_EXAMPLES examples/cpp/*.cpp)
+    file(GLOB FTCI_EXAMPLES CONFIGURE_DEPENDS
+            examples/cpp/instructions/*.cpp
+            examples/cpp/use_cases/*.cpp
+    )
     foreach(SOURCE_PATH ${FTCI_EXAMPLES})
 
         get_filename_component(EXECUTABLE_NAME ${SOURCE_PATH} NAME_WE)

@@ -52,7 +52,7 @@ repository root. To build without the Python extension, configure with
 With the Python extension built, run the example from the repository root.
 
 ```sh
-PYTHONPATH=. python examples/python/chain_linear.py
+PYTHONPATH=. python examples/python/instructions/linear.py
 ```
 
 The example passes an intermediate result between two instructions and ends
@@ -156,22 +156,42 @@ registers replace their contents.
 
 ## Examples
 
-The examples in `examples/python/` and `examples/cpp/` use the same inputs and
-produce the same results.
+The `examples/python/` and `examples/cpp/` folders each contain `use_cases/`
+and `instructions/` with matching programs.
 
-- `chain_linear` connects two linear instructions through a working register.
-- `custom_op` registers a scaling instruction and passes its result to a linear instruction.
-- `signal_gate` multiplies two input signals so one controls which samples pass through.
-- `fit_linear` fits a weight and bias with backpropagation and reports the loss.
-- `rank_programs` compares programs that add different offsets, using mean absolute error.
-- `causal_conv` shows a running sum over three samples using a causal 1D convolution.
-- `rnn_count` counts ones in a sequence and shows how the history window changes the result.
+### Simple use cases
+
+- `network_training` trains a three-layer ReLU network to predict absolute values.
+  It starts from seeded random parameters and reports the training loss.
+- `combinational_logic` builds a half adder from five NAND gates and prints the
+  sum and carry for every pair of input bits.
+- `logic_programming` stores parent facts in a tensor and applies a custom rule
+  to answer who someone's grandchildren are.
+- `program_evolution` ranks programs by mean absolute error each generation.
+  The best program carries forward, and variants change one operation at a time.
+
+`program_evolution` accepts a seed to reproduce the populations and their
+scores. Both versions default to seed `7`.
+
+```sh
+PYTHONPATH=. python examples/python/use_cases/program_evolution.py 7
+./ftci/bin/program_evolution 7
+```
+
+With seed `7`, the lowest error drops from `3` to `0` over four generations.
+The exact match doubles the input and adds one.
+
+### Instruction examples
+
+The files in `instructions/` are named after the built in instruction they
+demonstrate. For instance, `linear` passes a result through a working
+register, and `window_rnn` counts ones in a sequence with two history lengths.
 
 CMake builds the C++ examples by default. The build above places their
 executables in `ftci/bin/`.
 
 ```sh
-./ftci/bin/chain_linear
+./ftci/bin/linear
 ```
 
 ## Licenses
