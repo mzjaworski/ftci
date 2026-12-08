@@ -13,52 +13,84 @@
 
 namespace mz::ftci::storage {
 
+    /**
+     * @brief stores a named tensor and its valid index range.
+     *
+     * the valid range is metadata used by instructions. get_data() returns
+     * the full tensor by default, and set_data() writes the full tensor by default.
+     */
     class memory_register {
         public:
+            /**
+             * @brief stores the supplied tensor handle and records its full index range.
+             * @param memory initial tensor, whose shape determines the initial range
+             * @param name label used when displaying the register
+             */
             memory_register(const torch::Tensor& memory, const std::string& name);
+            /**
+             * @brief copies a register with its own tensor storage.
+             * @param other register to copy, including its name and valid range
+             */
             memory_register(const memory_register& other);
 
             /**
-             * Prints memory content of the register
+             * @brief formats the register name, valid range, and tensor as text.
+             * @return the formatted register contents
              */
             std::string dump() const;
 
             /**
-             * Updates memory of this register, this way we can use this class like torch::Tensor in many contexts
-             * @param data
+             * @brief writes tensor values into the register.
+             * @param data tensor to write
+             * @return this register
              */
             memory_register& operator=(const torch::Tensor& data);
 
             /**
-             * Updates memory of this register, this way we can use this class like torch::Tensor in many contexts
-             * @param data
+             * @brief writes values from another register into this register.
+             * @param data register whose tensor to read
+             * @return this register
              */
             memory_register& operator=(const memory_register& data);
 
             /**
-             * casts register to its underlying memory, this way we can use this class like torch::Tensor in many contexts
+             * @brief reads the full tensor using get_data().
+             * @return a tensor view of the stored data
              */
             operator torch::Tensor() const;
 
             /**
-             * Getter for torch::Tensor (memory) data
+             * @brief reads all or part of the stored tensor.
+             * @param range optional index range to read
+             * @return a tensor slice, using the full storage shape by default
+             * @throws std::invalid_argument if the requested range lies outside the tensor
+             * @throws std::runtime_error if the range dimensionality differs from the tensor rank
              */
             torch::Tensor get_data(const std::optional<mz::ftci::storage::index_range>& range = {}) const;
 
             /**
-             * Setter for torch::Tensor (memory) data
-             * @param data
+             * @brief writes values to all or part of the stored tensor.
+             * @param data tensor values to write
+             * @param range optional index range to replace
+             * @return this register
+             * @throws std::invalid_argument if the requested range lies outside the tensor
+             * @throws std::runtime_error if the range dimensionality differs from the tensor rank
+             *
+             * applies the slice assignment to a clone of the current tensor, then
+             * stores that tensor in the register.
              */
             memory_register& set_data(const torch::Tensor& data, const std::optional<mz::ftci::storage::index_range>& range = {});
 
             /**
-             * Getter for valid data range data (indices)
+             * @brief returns the valid index range associated with the tensor.
+             * @return reference to the recorded inclusive bounds
              */
             const mz::ftci::storage::index_range& get_range() const;
 
             /**
-             * Setter for valid data range data (indices)
-             * @param data
+             * @brief records the valid range as metadata for later instructions.
+             * @param range valid bounds to associate with the register
+             * @return this register
              */
             memory_register& set_range(const mz::ftci::storage::index_range& range);
 

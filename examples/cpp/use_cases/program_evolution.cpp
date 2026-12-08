@@ -65,7 +65,7 @@ int main(int argc, char* argv[]) {
 
     // one working register carries the first operation's result to the second.
     mz::ftci::interpreter::context context(1, 1);
-    context.add_instruction(std::make_shared<mz::ftci::instruction::range_linear>(
+    context.add_instruction(std::make_shared<mz::ftci::instruction::range_dense>(
         1, 1, 1, 1, "none"
     ));
 

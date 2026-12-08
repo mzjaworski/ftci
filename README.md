@@ -52,7 +52,7 @@ repository root. To build without the Python extension, configure with
 With the Python extension built, run the example from the repository root.
 
 ```sh
-PYTHONPATH=. python examples/python/instructions/linear.py
+PYTHONPATH=. python examples/python/instructions/dense.py
 ```
 
 The example passes an intermediate result between two instructions and ends
@@ -63,21 +63,21 @@ when running the scripts from another directory.
 
 Start a Python shell from the repository root and run the snippets in order.
 The context defines the available instructions and the number of working and
-output registers. Here, `linear` applies `2x + 1` to three input values.
+output registers. Here, `dense` applies `2x + 1` to three input values.
 
 ```python
 import torch
 from py_ftci import instruction, interpreter
 
 context = interpreter.context(gpr_count=1, or_count=1)
-linear = instruction.linear(
+dense = instruction.dense(
     max_in_reg_1=1,   # max input registers to read
     max_in_reg_2=0,   # max general purpose registers to read
     max_out_reg_1=1,  # max output registers to write
     max_out_reg_2=0,  # max general purpose registers to write
     activation_function="none",
 )
-context.add_instruction(linear)
+context.add_instruction(dense)
 
 opcodes = [
     0.0,                 # select the first registered instruction
@@ -100,7 +100,7 @@ selects the first output register and `get_data()` reads its tensor.
 Each step starts with an instruction selector followed by its operands. The
 order of registration determines the instruction indices. When combining
 instructions, pad shorter operand lists with zeros up to the largest
-`opcode_budget()` in the context. `linear` adds its result to the output
+`opcode_budget()` in the context. `dense` adds its result to the output
 register, so running `opcodes * 2` gives `[6, 10, 14]`.
 
 If the program ends before the selected instruction has all its operands,
@@ -142,12 +142,12 @@ the compiler's include path.
 
 | Name | Behavior |
 | --- | --- |
-| `linear` | Applies a linear transform followed by a configurable activation (`tanh` by default). The operands select each register and the parameter row. |
-| `range_linear` | Selects consecutive registers by start and count. |
-| `step_linear` | Selects the parameter row by the number of instructions already executed. |
-| `window_linear` | Applies a linear transform over a trailing window of input samples. |
-| `step_window_linear` | Applies the same windowed transform and selects parameters by execution count. |
-| `split_window_linear` | Uses the same parameter rule as `step_window_linear`, with separate activations for working and output registers. |
+| `dense` | Applies a linear transform followed by a configurable activation (`tanh` by default). The operands select each register and the parameter row. |
+| `range_dense` | Selects consecutive registers by start and count. |
+| `step_dense` | Selects the parameter row by the number of instructions already executed. |
+| `window_dense` | Applies a linear transform over a trailing window of input samples. |
+| `step_window_dense` | Applies the same windowed transform and selects parameters by execution count. |
+| `split_window_dense` | Uses the same parameter rule as `step_window_dense`, with separate activations for working and output registers. |
 | `causal_conv1d` | Applies a causal 1D convolution with configurable dilation. |
 | `window_rnn` | Starts the RNN from a zero hidden state for each history window and uses the last output of that window. |
 
@@ -184,14 +184,14 @@ The exact match doubles the input and adds one.
 ### Instruction examples
 
 The files in `instructions/` are named after the built in instruction they
-demonstrate. For instance, `linear` passes a result through a working
+demonstrate. For instance, `dense` passes a result through a working
 register, and `window_rnn` counts ones in a sequence with two history lengths.
 
 CMake builds the C++ examples by default. The build above places their
 executables in `ftci/bin/`.
 
 ```sh
-./ftci/bin/linear
+./ftci/bin/dense
 ```
 
 ## Licenses

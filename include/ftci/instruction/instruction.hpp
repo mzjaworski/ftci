@@ -13,63 +13,82 @@
 
 namespace mz::ftci::instruction {
 
-    // Abstract base class for all instructions
+    /**
+     * @brief defines the interface for built in and custom instructions.
+     *
+     * override execute() to read operands and update the program's registers.
+     * register an instance with the interpreter context to give it a selector.
+     */
     struct instruction {
         // protected:
         public: // this cannot be protected as pybind11 apparently does not like protected constructors with arguments
-            instruction(const size_t opcode_budget = 3); // span size forwarded to instruction
+            /**
+             * @param opcode_budget number of operands passed to execute(),
+             * excluding the instruction selector
+             */
+            instruction(const size_t opcode_budget = 3);
 
         public:
+            /// supports destruction through a base class pointer.
             virtual ~instruction() = default;
 
             /**
-            * Executes instruction ensuring consistent state, adjusted input ranges and codomains
-            * @param ps
-            * @param opcodes
-            */
+             * @brief runs the instruction and records its execution.
+             * @param ps program state to update
+             * @param opcodes operands for this call
+             * @throws mz::ftci::exception::inconsistent_state if the instruction
+             * leaves the program counter at a different position
+             *
+             * runs the codomain and index range hooks before execute(). updates
+             * statistics and increments the executed instruction count afterward.
+             */
             virtual void safe_execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes);
 
             /**
-            * Opcode budget that should be allocated for this instruction
-            */
+             * @brief returns the number of operands consumed by this instruction.
+             * @return operand count excluding the instruction selector
+             */
             virtual size_t opcode_budget() const;
 
             /**
-            * Additional external memory requirements of this instruction
-            */
+             * @brief returns the instruction's data store budget in scalar values.
+             * @return configured scalar budget for a data store row
+             *
+             * the base implementation returns zero.
+             */
             virtual size_t memory_budget() const;
 
         // protected:
         public: // this cannot be protected for now as pybind11 publicist pattern somehow fails on this
             /**
-             * Instruction logic that should be implemented by the users.
-             * @param ps
-             * @param opcodes
+             * @brief implements the instruction's operation.
+             * @param ps state containing the input, working, output, and data store registers
+             * @param opcodes operands without the instruction selector or padding
+             * @throws std::logic_error if execution reaches the base implementation
              */
             virtual void execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes);
 
             /**
-             * Updates valid index range of the registers involved in the requested operation.
-             * This is useful in situations where for example we want to specify that N entries of some K-th dimension
-             * got consumed in order to produce N+1-th entry
-             * @param ps
-             * @param opcodes
+             * @brief updates the valid index ranges associated with the operation.
+             * @param ps state containing the affected registers
+             * @param opcodes operands for this call
              */
             virtual void update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes);
 
             /**
-            * Updates estimated function codomain using interval arithmetic
-            * TODO: IMPLEMENT
-            * @param ps
-            * @param opcodes
-            */
+             * @brief provides a hook for estimating the operation's output bounds.
+             * @param ps program state to update
+             * @param opcodes operands for this call
+             *
+             * the base implementation leaves the state as supplied.
+             */
             virtual void update_codomain(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes);
 
             /**
-            * Updates statistics of the currently ran program (eg. number of executed instructions or number of memory accesses)
-            * @param ps
-            * @param opcodes
-            */
+             * @brief records instruction specific statistics such as register accesses.
+             * @param ps program state whose statistics to update
+             * @param opcodes operands for this call
+             */
             virtual void update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes);
 
         protected:

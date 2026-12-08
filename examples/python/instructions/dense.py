@@ -13,7 +13,7 @@ import torch
 from py_ftci import instruction, interpreter
 
 context = interpreter.context(gpr_count=1, or_count=1)
-context.add_instruction(instruction.linear(
+context.add_instruction(instruction.dense(
     max_in_reg_1=1,   # input registers to read
     max_in_reg_2=1,   # working registers to read
     max_out_reg_1=1,  # output registers to write
@@ -21,11 +21,11 @@ context.add_instruction(instruction.linear(
     activation_function="none",
 ))
 
-# both steps start with 0 because the linear instruction was added first.
+# both steps start with 0 because the dense instruction was added first.
 # the counts say how many registers to use. the last four numbers say which ones.
 # a count of zero tells the instruction to skip that register number.
 store_intermediate = [
-    0.0,       # run the linear instruction
+    0.0,       # run the dense instruction
     1.0, 0.0,  # read one input register and zero working registers
     0.0, 1.0,  # write zero output registers and one working register
     0.0,       # use weight 2 and bias 1 from row 0
@@ -33,7 +33,7 @@ store_intermediate = [
     0.0, 0.0,  # working and input register numbers to read
 ]
 write_output = [
-    0.0,       # run the linear instruction again
+    0.0,       # run the dense instruction again
     0.0, 1.0,  # read zero input registers and one working register
     1.0, 0.0,  # write one output register and zero working registers
     1.0,       # use weight 3 and bias 1 from row 1

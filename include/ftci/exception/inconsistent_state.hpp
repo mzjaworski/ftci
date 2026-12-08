@@ -12,8 +12,14 @@
 
 namespace mz::ftci::exception {
 
+    /// signals that an instruction left the program counter at a different position.
     struct inconsistent_state: public std::runtime_error {
+        /**
+         * @brief creates an exception describing the inconsistent state.
+         * @param what diagnostic message returned by what()
+         */
         explicit inconsistent_state(const std::string& what);
+        /// supports destruction through a standard exception pointer.
         ~inconsistent_state() override = default;
     };
 

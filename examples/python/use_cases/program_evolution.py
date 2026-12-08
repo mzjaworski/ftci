@@ -42,7 +42,7 @@ parameters = torch.tensor([
 
 # one working register carries the first operation's result to the second.
 context = interpreter.context(gpr_count=1, or_count=1)
-context.add_instruction(instruction.range_linear(
+context.add_instruction(instruction.range_dense(
     max_in_reg_1=1,
     max_in_reg_2=1,
     max_out_reg_1=1,

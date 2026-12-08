@@ -18,10 +18,10 @@
 
 int main() {
     mz::ftci::interpreter::context context(0, 1);
-    context.add_instruction(std::make_shared<mz::ftci::instruction::step_linear>(1, 0, 1, "none"));
+    context.add_instruction(std::make_shared<mz::ftci::instruction::step_dense>(1, 0, 1, "none"));
 
     const std::vector<float> step = {
-        0.0f,  // run instruction 0, step_linear
+        0.0f,  // run instruction 0, step_dense
         1.0f,  // read one input register
         0.0f,  // use zero working registers
         1.0f,  // write one output register

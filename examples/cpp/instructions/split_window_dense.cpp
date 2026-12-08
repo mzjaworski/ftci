@@ -18,14 +18,14 @@
 
 int main() {
     mz::ftci::interpreter::context context(1, 1);
-    context.add_instruction(std::make_shared<mz::ftci::instruction::split_window_linear>(
+    context.add_instruction(std::make_shared<mz::ftci::instruction::split_window_dense>(
         1, 0, 1, 1, 2, 0.0,
         "relu",  // working register activation
         "none"   // output register activation
     ));
 
     const std::vector<float> opcodes = {
-        0.0f,        // run instruction 0, split_window_linear
+        0.0f,        // run instruction 0, split_window_dense
         1.0f, 0.0f,  // read one input register and zero working registers
         1.0f, 1.0f,  // write one output register and one working register
         2.0f,        // read the current sample and the one before it

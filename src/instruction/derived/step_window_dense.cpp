@@ -5,13 +5,13 @@
 // which can be found in the LICENSE.txt file.
 //
 
-#include "../../../include/ftci/instruction/derived/window_linear.hpp"
+#include "../../../include/ftci/instruction/derived/step_window_dense.hpp"
 #include "../../../include/ftci/utils/range.hpp"
 
-mz::ftci::instruction::window_linear::window_linear(const std::size_t max_in_reg_1, const std::size_t max_in_reg_2, const std::size_t max_out_reg_1, const std::size_t max_out_reg_2, const std::size_t max_window, const double dropout, const std::string& activation_function):
-    instruction(6 + max_out_reg_2 + max_out_reg_1 + max_in_reg_2 + max_in_reg_1), activation_function(mz::ftci::utils::activation_function::lookup(activation_function)), dropout(dropout), max_window(max_window), max_in_reg_1(max_in_reg_1), max_in_reg_2(max_in_reg_2), max_out_reg_1(max_out_reg_1), max_out_reg_2(max_out_reg_2) {}
+mz::ftci::instruction::step_window_dense::step_window_dense(const std::size_t max_in_reg_1, const std::size_t max_in_reg_2, const std::size_t max_out_reg_1, const std::size_t max_out_reg_2, const std::size_t max_window, const double dropout, const std::string& activation_function):
+    instruction(5 + max_out_reg_2 + max_out_reg_1 + max_in_reg_2 + max_in_reg_1), activation_function(mz::ftci::utils::activation_function::lookup(activation_function)), dropout(dropout), max_window(max_window), max_in_reg_1(max_in_reg_1), max_in_reg_2(max_in_reg_2), max_out_reg_1(max_out_reg_1), max_out_reg_2(max_out_reg_2) {}
 
-void mz::ftci::instruction::window_linear::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+void mz::ftci::instruction::step_window_dense::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
 
     // compute parameters
     const std::size_t in_reg_1 = static_cast<std::size_t>(std::abs(opcodes[0])) % (max_in_reg_1 + 1);
@@ -24,7 +24,7 @@ void mz::ftci::instruction::window_linear::execute(std::shared_ptr<mz::ftci::int
     // early return if there are no input/output nodes
     if ((in_reg_1 + in_reg_2 == 0) || (out_reg_1 + out_reg_2 == 0))  return;
 
-    const torch::Tensor memory = ps->_dst[opcodes[5]];
+    const torch::Tensor memory = ps->_dst[ps->stats.get(mz::ftci::interpreter::statistics::type::instructions_executed)];
 
     // fetch memory from global offsets
     torch::Tensor weight = memory.narrow(0, 0, static_cast<long>(bias_start_offset)).view({static_cast<long>(max_out_reg_1 + max_out_reg_2), static_cast<long>((max_in_reg_1 + max_in_reg_2) * max_window)});
@@ -66,12 +66,12 @@ void mz::ftci::instruction::window_linear::execute(std::shared_ptr<mz::ftci::int
 
     // load data
     for (std::size_t i = 0; i < in_reg_1; ++i) {
-        const auto source = opcodes[6 + max_out_reg_2 + max_out_reg_1 + max_in_reg_2 + i];
+        const auto source = opcodes[5 + max_out_reg_2 + max_out_reg_1 + max_in_reg_2 + i];
         data_tensors.push_back(ps->_ir[source]);
     }
 
     for (std::size_t i = 0; i < in_reg_2; ++i) {
-        const auto source = opcodes[6 + max_out_reg_2 + max_out_reg_1 + i];
+        const auto source = opcodes[5 + max_out_reg_2 + max_out_reg_1 + i];
         data_tensors.push_back(ps->_gpr[source]);
     }
 
@@ -91,19 +91,19 @@ void mz::ftci::instruction::window_linear::execute(std::shared_ptr<mz::ftci::int
 
     // write back
     for (std::size_t i = 0; i < out_reg_1; ++i) {
-        const auto destination = opcodes[6 + max_out_reg_2 + i];
+        const auto destination = opcodes[5 + max_out_reg_2 + i];
         const long source = i;
         ps->_or[destination] = ps->_or[destination] + data[source];
     }
 
     for (std::size_t i = 0; i < out_reg_2; ++i) {
-        const auto destination = opcodes[6 + i];
+        const auto destination = opcodes[5 + i];
         const long source = out_reg_1 + i;
         ps->_gpr[destination].set_data(data[source]);
     }
 }
 
-void mz::ftci::instruction::window_linear::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+void mz::ftci::instruction::step_window_dense::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     // compute parameters
     const std::size_t in_reg_1 = static_cast<std::size_t>(std::abs(opcodes[0])) % (max_in_reg_1 + 1);
     const std::size_t in_reg_2 = static_cast<std::size_t>(std::abs(opcodes[1])) % (max_in_reg_2 + 1);
@@ -118,12 +118,12 @@ void mz::ftci::instruction::window_linear::update_index_range(std::shared_ptr<mz
     ranges.reserve(in_reg_1 + in_reg_2);
 
     for (std::size_t i = 0; i < in_reg_1; ++i) {
-        const auto source = opcodes[6 + max_out_reg_2 + max_out_reg_1 + max_in_reg_2 + i];
+        const auto source = opcodes[5 + max_out_reg_2 + max_out_reg_1 + max_in_reg_2 + i];
         ranges.push_back(ps->_ir[source].get_range());
     }
 
     for (std::size_t i = 0; i < in_reg_2; ++i) {
-        const auto source = opcodes[6 + max_out_reg_2 + max_out_reg_1 + i];
+        const auto source = opcodes[5 + max_out_reg_2 + max_out_reg_1 + i];
         ranges.push_back(ps->_gpr[source].get_range());
     }
 
@@ -137,17 +137,17 @@ void mz::ftci::instruction::window_linear::update_index_range(std::shared_ptr<mz
     intersection = intersection + storage::index_range(lower_bound, upper_bound);
 
     for (std::size_t i = 0; i < out_reg_1; ++i) {
-        const auto destination = opcodes[6 + max_out_reg_2 + i];
+        const auto destination = opcodes[5 + max_out_reg_2 + i];
         ps->_or[destination].set_range(intersection);
     }
 
     for (std::size_t i = 0; i < out_reg_2; ++i) {
-        const auto destination = opcodes[6 + i];
+        const auto destination = opcodes[5 + i];
         ps->_gpr[destination].set_range(intersection);
     }
 }
 
-void mz::ftci::instruction::window_linear::update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+void mz::ftci::instruction::step_window_dense::update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const std::size_t in_reg_1 = static_cast<std::size_t>(std::abs(opcodes[0])) % (max_in_reg_1 + 1);
     const std::size_t in_reg_2 = static_cast<std::size_t>(std::abs(opcodes[1])) % (max_in_reg_2 + 1);
     const std::size_t out_reg_1 = static_cast<std::size_t>(std::abs(opcodes[2])) % (max_out_reg_1 + 1);
@@ -164,6 +164,6 @@ void mz::ftci::instruction::window_linear::update_statistics(std::shared_ptr<mz:
     ps->stats.increment(mz::ftci::interpreter::statistics::type::external_memory_access, static_cast<double>(total_memory));
 }
 
-std::size_t mz::ftci::instruction::window_linear::memory_budget() const {
+std::size_t mz::ftci::instruction::step_window_dense::memory_budget() const {
     return ((max_in_reg_1 + max_in_reg_2) * (max_out_reg_1 + max_out_reg_2) * max_window) + (max_out_reg_1 + max_out_reg_2);
 }

@@ -16,10 +16,10 @@
 
 int main() {
     mz::ftci::interpreter::context context(0, 1);
-    context.add_instruction(std::make_shared<mz::ftci::instruction::range_linear>(2, 0, 1, 0, "none"));
+    context.add_instruction(std::make_shared<mz::ftci::instruction::range_dense>(2, 0, 1, 0, "none"));
 
     const std::vector<float> opcodes = {
-        0.0f,        // run instruction 0, range_linear
+        0.0f,        // run instruction 0, range_dense
         2.0f, 1.0f,  // read two input registers starting at register 1
         0.0f, 0.0f,  // read zero working registers
         1.0f, 0.0f,  // write one output register starting at register 0

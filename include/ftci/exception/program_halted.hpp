@@ -12,8 +12,17 @@
 
 namespace mz::ftci::exception {
 
+    /**
+     * @brief signals an early stop while reading or executing a program.
+     *
+     * the context uses this signal when the selected instruction's operands
+     * extend beyond the program or the program counter advances past the end.
+     * it catches the exception and returns the current state.
+     */
     struct program_halted: public std::runtime_error {
+        /// creates the halt signal with a fixed diagnostic message.
         explicit program_halted();
+        /// supports destruction through a standard exception pointer.
         ~program_halted() override = default;
     };
 

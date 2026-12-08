@@ -13,12 +13,12 @@ import torch
 from py_ftci import instruction, interpreter
 
 context = interpreter.context(gpr_count=0, or_count=1)
-context.add_instruction(instruction.step_linear(
+context.add_instruction(instruction.step_dense(
     max_in_reg=1, max_gpr_reg=0, max_out_reg=1, activation_function="none",
 ))
 
 step = [
-    0.0,  # run instruction 0, step_linear
+    0.0,  # run instruction 0, step_dense
     1.0,  # read one input register
     0.0,  # use zero working registers
     1.0,  # write one output register

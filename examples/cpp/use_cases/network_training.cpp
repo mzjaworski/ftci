@@ -31,7 +31,7 @@ int main() {
 
     // two working registers pass each hidden layer's results to the next layer.
     mz::ftci::interpreter::context context(2, 1);
-    context.add_instruction(std::make_shared<mz::ftci::instruction::range_linear>(
+    context.add_instruction(std::make_shared<mz::ftci::instruction::range_dense>(
         1, 2, 1, 2, "relu"
     ));
 

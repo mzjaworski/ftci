@@ -102,51 +102,51 @@ namespace mz::ftci::python {
             .def("update_statistics", &mz::ftci::instruction::causal_conv1d::update_statistics, py::arg("ps"), py::arg("opcodes"))
             .def("memory_budget", &mz::ftci::instruction::causal_conv1d::memory_budget);
 
-        py::class_<mz::ftci::instruction::linear, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::linear>>(m_instruction, "linear")
+        py::class_<mz::ftci::instruction::dense, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::dense>>(m_instruction, "dense")
             .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::string>(), py::arg("max_in_reg_1") = 2, py::arg("max_in_reg_2") = 2, py::arg("max_out_reg_1") = 2, py::arg("max_out_reg_2") = 2, py::arg("activation_function") = "tanh")
-            .def("execute", &mz::ftci::instruction::linear::execute, py::arg("ps"), py::arg("opcodes"))
-            .def("update_index_range", &mz::ftci::instruction::linear::update_index_range, py::arg("ps"), py::arg("opcodes"))
-            .def("update_statistics", &mz::ftci::instruction::linear::update_statistics, py::arg("ps"), py::arg("opcodes"))
-            .def("memory_budget", &mz::ftci::instruction::linear::memory_budget);
+            .def("execute", &mz::ftci::instruction::dense::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::dense::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::dense::update_statistics, py::arg("ps"), py::arg("opcodes"))
+            .def("memory_budget", &mz::ftci::instruction::dense::memory_budget);
 
 
 
-        py::class_<mz::ftci::instruction::step_window_linear, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::step_window_linear>>(m_instruction, "step_window_linear")
+        py::class_<mz::ftci::instruction::step_window_dense, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::step_window_dense>>(m_instruction, "step_window_dense")
             .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t, const double, const std::string>(), py::arg("max_in_reg_1") = 2, py::arg("max_in_reg_2") = 2, py::arg("max_out_reg_1") = 2, py::arg("max_out_reg_2") = 2, py::arg("max_window") = 2, py::arg("dropout") = 0.0, py::arg("activation_function") = "tanh")
-            .def("execute", &mz::ftci::instruction::step_window_linear::execute, py::arg("ps"), py::arg("opcodes"))
-            .def("update_index_range", &mz::ftci::instruction::step_window_linear::update_index_range, py::arg("ps"), py::arg("opcodes"))
-            .def("update_statistics", &mz::ftci::instruction::step_window_linear::update_statistics, py::arg("ps"), py::arg("opcodes"))
-            .def("memory_budget", &mz::ftci::instruction::step_window_linear::memory_budget);
+            .def("execute", &mz::ftci::instruction::step_window_dense::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::step_window_dense::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::step_window_dense::update_statistics, py::arg("ps"), py::arg("opcodes"))
+            .def("memory_budget", &mz::ftci::instruction::step_window_dense::memory_budget);
 
-        py::class_<mz::ftci::instruction::split_window_linear, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::split_window_linear>>(m_instruction, "split_window_linear")
+        py::class_<mz::ftci::instruction::split_window_dense, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::split_window_dense>>(m_instruction, "split_window_dense")
             .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t, const double, const std::string, const std::string>(), py::arg("max_in_reg_1") = 2, py::arg("max_in_reg_2") = 2, py::arg("max_out_reg_1") = 2, py::arg("max_out_reg_2") = 2, py::arg("max_window") = 2, py::arg("dropout") = 0.0, py::arg("gpr_activation_function") = "tanh", py::arg("or_activation_function") = "tanh")
-            .def("execute", &mz::ftci::instruction::split_window_linear::execute, py::arg("ps"), py::arg("opcodes"))
-            .def("update_index_range", &mz::ftci::instruction::split_window_linear::update_index_range, py::arg("ps"), py::arg("opcodes"))
-            .def("update_statistics", &mz::ftci::instruction::split_window_linear::update_statistics, py::arg("ps"), py::arg("opcodes"))
-            .def("memory_budget", &mz::ftci::instruction::split_window_linear::memory_budget);
+            .def("execute", &mz::ftci::instruction::split_window_dense::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::split_window_dense::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::split_window_dense::update_statistics, py::arg("ps"), py::arg("opcodes"))
+            .def("memory_budget", &mz::ftci::instruction::split_window_dense::memory_budget);
 
-        py::class_<mz::ftci::instruction::window_linear, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::window_linear>>(m_instruction, "window_linear")
+        py::class_<mz::ftci::instruction::window_dense, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::window_dense>>(m_instruction, "window_dense")
             .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t, const double, const std::string>(), py::arg("max_in_reg_1") = 2, py::arg("max_in_reg_2") = 2, py::arg("max_out_reg_1") = 2, py::arg("max_out_reg_2") = 2, py::arg("max_window") = 2, py::arg("dropout") = 0.0, py::arg("activation_function") = "tanh")
-            .def("execute", &mz::ftci::instruction::window_linear::execute, py::arg("ps"), py::arg("opcodes"))
-            .def("update_index_range", &mz::ftci::instruction::window_linear::update_index_range, py::arg("ps"), py::arg("opcodes"))
-            .def("update_statistics", &mz::ftci::instruction::window_linear::update_statistics, py::arg("ps"), py::arg("opcodes"))
-            .def("memory_budget", &mz::ftci::instruction::window_linear::memory_budget);
+            .def("execute", &mz::ftci::instruction::window_dense::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::window_dense::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::window_dense::update_statistics, py::arg("ps"), py::arg("opcodes"))
+            .def("memory_budget", &mz::ftci::instruction::window_dense::memory_budget);
 
 
 
-        py::class_<mz::ftci::instruction::step_linear, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::step_linear>>(m_instruction, "step_linear")
+        py::class_<mz::ftci::instruction::step_dense, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::step_dense>>(m_instruction, "step_dense")
             .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::string>(), py::arg("max_in_reg") = 2, py::arg("max_gpr_reg") = 2, py::arg("max_out_reg") = 2, py::arg("activation_function") = "tanh")
-            .def("execute", &mz::ftci::instruction::step_linear::execute, py::arg("ps"), py::arg("opcodes"))
-            .def("update_index_range", &mz::ftci::instruction::step_linear::update_index_range, py::arg("ps"), py::arg("opcodes"))
-            .def("update_statistics", &mz::ftci::instruction::step_linear::update_statistics, py::arg("ps"), py::arg("opcodes"))
-            .def("memory_budget", &mz::ftci::instruction::step_linear::memory_budget);
+            .def("execute", &mz::ftci::instruction::step_dense::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::step_dense::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::step_dense::update_statistics, py::arg("ps"), py::arg("opcodes"))
+            .def("memory_budget", &mz::ftci::instruction::step_dense::memory_budget);
 
-        py::class_<mz::ftci::instruction::range_linear, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::range_linear>>(m_instruction, "range_linear")
+        py::class_<mz::ftci::instruction::range_dense, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::range_dense>>(m_instruction, "range_dense")
             .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::string>(), py::arg("max_in_reg_1") = 2, py::arg("max_in_reg_2") = 2, py::arg("max_out_reg_1") = 2, py::arg("max_out_reg_2") = 2, py::arg("activation_function") = "tanh")
-            .def("execute", &mz::ftci::instruction::range_linear::execute, py::arg("ps"), py::arg("opcodes"))
-            .def("update_index_range", &mz::ftci::instruction::range_linear::update_index_range, py::arg("ps"), py::arg("opcodes"))
-            .def("update_statistics", &mz::ftci::instruction::range_linear::update_statistics, py::arg("ps"), py::arg("opcodes"))
-            .def("memory_budget", &mz::ftci::instruction::range_linear::memory_budget);
+            .def("execute", &mz::ftci::instruction::range_dense::execute, py::arg("ps"), py::arg("opcodes"))
+            .def("update_index_range", &mz::ftci::instruction::range_dense::update_index_range, py::arg("ps"), py::arg("opcodes"))
+            .def("update_statistics", &mz::ftci::instruction::range_dense::update_statistics, py::arg("ps"), py::arg("opcodes"))
+            .def("memory_budget", &mz::ftci::instruction::range_dense::memory_budget);
 
         py::class_<mz::ftci::instruction::window_rnn, mz::ftci::instruction::instruction, std::shared_ptr<mz::ftci::instruction::window_rnn>>(m_instruction, "window_rnn")
             .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::size_t, const std::string>(), py::arg("max_in_reg_1") = 2, py::arg("max_in_reg_2") = 2, py::arg("max_out_reg_1") = 2, py::arg("max_out_reg_2") = 2, py::arg("max_history") = 100, py::arg("max_layers") = 3, py::arg("max_batch_size") = 5120, py::arg("activation_function") = "tanh")

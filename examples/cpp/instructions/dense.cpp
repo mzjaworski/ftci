@@ -18,7 +18,7 @@
 
 int main() {
     mz::ftci::interpreter::context context(1, 1);
-    context.add_instruction(std::make_shared<mz::ftci::instruction::linear>(
+    context.add_instruction(std::make_shared<mz::ftci::instruction::dense>(
         1,  // input registers to read
         1,  // working registers to read
         1,  // output registers to write
@@ -26,18 +26,18 @@ int main() {
         "none"
     ));
 
-    // both steps start with 0 because the linear instruction was added first.
+    // both steps start with 0 because the dense instruction was added first.
     // the counts say how many registers to use. the last four numbers say which ones.
     // a count of zero tells the instruction to skip that register number.
     const std::vector<float> opcodes = {
-        0.0f,        // run the linear instruction
+        0.0f,        // run the dense instruction
         1.0f, 0.0f,  // read one input register and zero working registers
         0.0f, 1.0f,  // write zero output registers and one working register
         0.0f,        // use weight 2 and bias 1 from row 0
         0.0f, 0.0f,  // working and output register numbers to write
         0.0f, 0.0f,  // working and input register numbers to read
 
-        0.0f,        // run the linear instruction again
+        0.0f,        // run the dense instruction again
         0.0f, 1.0f,  // read zero input registers and one working register
         1.0f, 0.0f,  // write one output register and zero working registers
         1.0f,        // use weight 3 and bias 1 from row 1

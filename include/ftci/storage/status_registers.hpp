@@ -10,8 +10,9 @@
 
 namespace mz::ftci::storage {
 
+    /// holds a boolean condition in the program state for use by custom instructions.
     struct status_registers {
-        bool condition_flag = false;
+        bool condition_flag = false; ///< condition value, initially false
     };
 
 }

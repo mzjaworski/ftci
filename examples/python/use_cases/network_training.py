@@ -24,7 +24,7 @@ parameters = torch.nn.Parameter(torch.randn(3, 6, generator=generator) * 0.5)
 
 # two working registers pass each hidden layer's results to the next layer.
 context = interpreter.context(gpr_count=2, or_count=1)
-context.add_instruction(instruction.range_linear(
+context.add_instruction(instruction.range_dense(
     max_in_reg_1=1,
     max_in_reg_2=2,
     max_out_reg_1=1,

@@ -5,14 +5,14 @@
 // which can be found in the LICENSE.txt file.
 //
 
-#include "../../../include/ftci/instruction/derived/split_window_linear.hpp"
+#include "../../../include/ftci/instruction/derived/split_window_dense.hpp"
 #include "../../../include/ftci/utils/range.hpp"
 
-mz::ftci::instruction::split_window_linear::split_window_linear(const std::size_t max_in_reg_1, const std::size_t max_in_reg_2, const std::size_t max_out_reg_1, const std::size_t max_out_reg_2, const std::size_t max_window, const double dropout, const std::string& gpr_activation_function, const std::string& or_activation_function):
+mz::ftci::instruction::split_window_dense::split_window_dense(const std::size_t max_in_reg_1, const std::size_t max_in_reg_2, const std::size_t max_out_reg_1, const std::size_t max_out_reg_2, const std::size_t max_window, const double dropout, const std::string& gpr_activation_function, const std::string& or_activation_function):
     instruction(5 + max_out_reg_2 + max_out_reg_1 + max_in_reg_2 + max_in_reg_1), gpr_activation_function(mz::ftci::utils::activation_function::lookup(gpr_activation_function)), or_activation_function(mz::ftci::utils::activation_function::lookup(or_activation_function)),
     dropout(dropout), max_window(max_window), max_in_reg_1(max_in_reg_1), max_in_reg_2(max_in_reg_2), max_out_reg_1(max_out_reg_1), max_out_reg_2(max_out_reg_2) {}
 
-void mz::ftci::instruction::split_window_linear::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+void mz::ftci::instruction::split_window_dense::execute(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
 
     // compute parameters
     const std::size_t in_reg_1 = static_cast<std::size_t>(std::abs(opcodes[0])) % (max_in_reg_1 + 1);
@@ -107,7 +107,7 @@ void mz::ftci::instruction::split_window_linear::execute(std::shared_ptr<mz::ftc
     }
 }
 
-void mz::ftci::instruction::split_window_linear::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+void mz::ftci::instruction::split_window_dense::update_index_range(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     // compute parameters
     const std::size_t in_reg_1 = static_cast<std::size_t>(std::abs(opcodes[0])) % (max_in_reg_1 + 1);
     const std::size_t in_reg_2 = static_cast<std::size_t>(std::abs(opcodes[1])) % (max_in_reg_2 + 1);
@@ -151,7 +151,7 @@ void mz::ftci::instruction::split_window_linear::update_index_range(std::shared_
     }
 }
 
-void mz::ftci::instruction::split_window_linear::update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
+void mz::ftci::instruction::split_window_dense::update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes) {
     const std::size_t in_reg_1 = static_cast<std::size_t>(std::abs(opcodes[0])) % (max_in_reg_1 + 1);
     const std::size_t in_reg_2 = static_cast<std::size_t>(std::abs(opcodes[1])) % (max_in_reg_2 + 1);
     const std::size_t out_reg_1 = static_cast<std::size_t>(std::abs(opcodes[2])) % (max_out_reg_1 + 1);
@@ -168,6 +168,6 @@ void mz::ftci::instruction::split_window_linear::update_statistics(std::shared_p
     ps->stats.increment(mz::ftci::interpreter::statistics::type::external_memory_access, static_cast<double>(total_memory));
 }
 
-std::size_t mz::ftci::instruction::split_window_linear::memory_budget() const {
+std::size_t mz::ftci::instruction::split_window_dense::memory_budget() const {
     return ((max_in_reg_1 + max_in_reg_2) * (max_out_reg_1 + max_out_reg_2) * max_window) + (max_out_reg_1 + max_out_reg_2);
 }

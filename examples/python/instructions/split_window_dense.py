@@ -13,14 +13,14 @@ import torch
 from py_ftci import instruction, interpreter
 
 context = interpreter.context(gpr_count=1, or_count=1)
-context.add_instruction(instruction.split_window_linear(
+context.add_instruction(instruction.split_window_dense(
     max_in_reg_1=1, max_in_reg_2=0,
     max_out_reg_1=1, max_out_reg_2=1,
     max_window=2, gpr_activation_function="relu", or_activation_function="none",
 ))
 
 opcodes = [
-    0.0,       # run instruction 0, split_window_linear
+    0.0,       # run instruction 0, split_window_dense
     1.0, 0.0,  # read one input register and zero working registers
     1.0, 1.0,  # write one output register and one working register
     2.0,       # read the current sample and the one before it
