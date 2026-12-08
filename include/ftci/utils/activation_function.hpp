@@ -5,6 +5,11 @@
 // which can be found in the LICENSE.txt file.
 //
 
+/**
+ * @file
+ * @brief activation lookup for tensor instructions.
+ */
+
 #ifndef FTCI_MAPPER_HPP
 #define FTCI_MAPPER_HPP
 
@@ -14,10 +19,24 @@
 #include <string>
 #include <stdexcept>
 
+/**
+ * @brief maps numeric and named selectors to functions that apply tensor activations.
+ */
 namespace mz::ftci::utils::activation_function {
 
+    /// function pointer taking a tensor by const reference and returning a tensor.
     using value_type = torch::Tensor(*)(const torch::Tensor&);
 
+    /**
+     * @brief resolves an activation by its numeric selector.
+     * @param index activation index, with 0 for `none`, 1 for `relu`, 2 for
+     * `tanh`, 3 for `mish`, and 4 for `prelu`
+     * @return function pointer for the selected activation
+     * @throws std::runtime_error if the index is unsupported
+     *
+     * `none` returns the input tensor handle. `prelu` uses a fixed slope of
+     * 0.25 for negative inputs.
+     */
     inline value_type lookup(const std::size_t& index) {
         static const std::unordered_map<std::size_t, value_type> table = {
             {0, [](const torch::Tensor& data) -> torch::Tensor { return data; }},
@@ -32,6 +51,13 @@ namespace mz::ftci::utils::activation_function {
         return it->second;
     }
 
+    /**
+     * @brief resolves an activation by name.
+     * @param name case sensitive name, one of `none`, `relu`, `tanh`,
+     * `mish`, or `prelu`
+     * @return function pointer for the selected activation
+     * @throws std::runtime_error if the name is unsupported
+     */
     inline value_type lookup(const std::string& name) {
         static const std::unordered_map<std::string, std::size_t> table = {
             {"none", 0},

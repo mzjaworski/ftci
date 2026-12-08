@@ -10,7 +10,12 @@
 
 namespace mz::ftci::storage {
 
-    /// holds a boolean condition in the program state for use by custom instructions.
+    /**
+     * @brief holds a condition flag in the program state.
+     *
+     * a custom instruction can write the flag for a later instruction to
+     * read from the same state.
+     */
     struct status_registers {
         bool condition_flag = false; ///< condition value, initially false
     };

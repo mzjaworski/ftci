@@ -5,6 +5,15 @@
 // which can be found in the LICENSE.txt file.
 //
 
+/**
+ * @file
+ * @brief collects the built in instruction declarations.
+ *
+ * includes the dense, windowed, convolutional, and recurrent instructions.
+ * register the instructions a program uses with
+ * @ref mz::ftci::interpreter::context::add_instruction "add_instruction()".
+ */
+
 #ifndef FTCI_INSTRUCTIONS_HPP
 #define FTCI_INSTRUCTIONS_HPP
 
