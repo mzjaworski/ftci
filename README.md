@@ -28,12 +28,16 @@ from the program.
   The half adder example implements a NAND gate.
   [Python](examples/python/use_cases/combinational_logic.py) ·
   [C++](examples/cpp/use_cases/combinational_logic.cpp)
-- **Sequence operations.** Process sequences with windowed dense layers,
-  dilated causal convolutions, and windowed recurrent networks.
-  [Built-in instructions](#built-in-instructions)
 - **Reusable programs.** Compare parameter sets using a single program and
   the same inputs.
   [Python walkthrough](#reuse-a-program)
+- **Sequence operations.** Process sequences with windowed dense layers,
+  dilated causal convolutions, and windowed recurrent networks.
+  [Built-in instructions](#built-in-instructions)
+- **Correctness.** Tests compare instruction outputs and parameter gradients
+  with reference calculations and check how the interpreter handles register
+  writes and missing operands.
+  [Run the tests](#run-the-tests)
 - **Execution statistics.** Inspect the instruction count and reported
   accesses to input registers, output registers, and parameters.
   [Python](examples/python/execution_statistics.py) ·
@@ -217,6 +221,22 @@ PYTHONPATH=. python examples/python/use_cases/program_evolution.py 7
 
 With seed `7`, the lowest error drops from `3` to `0` over four generations.
 The exact match doubles the input and adds one.
+
+## Run the tests
+
+After building the Python extension, run the tests from the repository root.
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+- **Numerical agreement.** Compare dense and causal convolution outputs with
+  PyTorch and check the windowed RNN against hand-calculated counts.
+- **Gradient alignment.** Compare both layers' weight and bias gradients with
+  those of an equivalent PyTorch network.
+- **Interpreter behavior.** Check that output writes accumulate, working
+  register writes replace, and an incomplete instruction preserves the results
+  of completed instructions.
 
 ## Licenses
 
