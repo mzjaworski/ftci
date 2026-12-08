@@ -165,8 +165,8 @@ and `instructions/` with matching programs.
   It starts from seeded random parameters and reports the training loss.
 - `combinational_logic` builds a half adder from five NAND gates and prints the
   sum and carry for every pair of input bits.
-- `logic_programming` stores parent facts in a tensor and applies a custom rule
-  to answer who someone's grandchildren are.
+- `logic_programming` chains three custom rules through working registers to
+  find cousins from a table of parent facts.
 - `program_evolution` ranks programs by mean absolute error each generation.
   The best program carries forward, and variants change one operation at a time.
 
