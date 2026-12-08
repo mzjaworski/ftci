@@ -211,6 +211,17 @@ python -m unittest discover -s tests -v
 - **Interpreter behavior.** Check output accumulation, working register
   replacement, and the state returned when operands are missing.
 
+## Generate the C++ reference
+
+With Doxygen installed, run this from the repository root.
+
+```sh
+doxygen Doxyfile
+```
+
+Open `build/docs/index.html` in a browser. The reference covers
+`include/ftci` and uses MathJax from its CDN to render equations.
+
 ## Licenses
 
 The original FTCI code is licensed under the GNU Affero General Public License

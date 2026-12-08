@@ -72,7 +72,7 @@ namespace mz::ftci::storage {
             std::string dump() const;
 
         protected:
-            std::vector<memory_register> registers;
+            std::vector<memory_register> registers; ///< register storage in index order
 
     };
 

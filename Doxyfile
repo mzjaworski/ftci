@@ -1,0 +1,25 @@
+#
+# Copyright (C) 2026 Mateusz Jaworski
+#
+# Licensed under the GNU Affero General Public License v3.0 (AGPLv3),
+# which can be found in the LICENSE.txt file.
+#
+
+PROJECT_NAME           = FTCI
+PROJECT_BRIEF          = "Linear genetic programming on PyTorch tensors"
+OUTPUT_DIRECTORY       = build
+
+INPUT                  = include/ftci
+FILE_PATTERNS          = *.hpp
+RECURSIVE              = YES
+STRIP_FROM_PATH        = include
+STRIP_FROM_INC_PATH    = include
+
+GENERATE_HTML          = YES
+HTML_OUTPUT            = docs
+GENERATE_LATEX         = NO
+GENERATE_TREEVIEW      = YES
+USE_MATHJAX            = YES
+MATHJAX_VERSION        = MathJax_3
+HAVE_DOT               = NO
+QUIET                  = YES

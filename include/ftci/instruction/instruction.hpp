@@ -83,7 +83,7 @@ namespace mz::ftci::instruction {
             virtual void update_statistics(std::shared_ptr<mz::ftci::interpreter::program_state> ps, const std::span<const float>& opcodes);
 
         protected:
-            size_t _opcode_budget; // maximum allowed opcode count that can be consumed during execution of this instruction
+            size_t _opcode_budget; ///< operand count excluding the instruction selector
 
     };
 

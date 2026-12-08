@@ -6,6 +6,19 @@
 //
 
 /**
+ * @mainpage c++ reference
+ *
+ * include `<ftci/ftci.hpp>` to run a program on tensor inputs. use
+ * @ref mz::ftci::interpreter::context "context" to register instructions and
+ * execute a program. the returned
+ * @ref mz::ftci::interpreter::program_state "program state" holds the outputs,
+ * working registers, and execution counters.
+ *
+ * derive from @ref mz::ftci::instruction::instruction "instruction" to add
+ * an operation of your own.
+ */
+
+/**
  * @file
  * @brief public entry point for the ftci c++ api.
  *
