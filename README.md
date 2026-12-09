@@ -202,10 +202,6 @@ writes, and reported parameter accesses.
 | `causal_conv1d` | Applies a causal 1D convolution with configurable dilation. |
 | `window_rnn` | Runs an RNN from zero hidden state in each trailing window and uses its final output. |
 
-`window_rnn` uses detached copies of the supplied weights and biases.
-Backpropagation reaches its source tensors and the internal recurrent
-layer's parameters.
-
 ## Run the tests
 
 After building the Python extension, run the tests from the repository root.
@@ -215,10 +211,11 @@ python -m unittest discover -s tests -v
 ```
 
 - **Numerical agreement.** Compare dense and causal convolution outputs and
-  two-layer network gradients with PyTorch. Check windowed RNN outputs
-  against hand-calculated counts.
-- **Interpreter behavior.** Check output accumulation, working register
-  replacement, and the state returned when operands are missing.
+  two-layer dense network gradients with direct PyTorch implementations.
+  Check windowed RNN outputs against hand-calculated counts.
+- **Interpreter behavior.** Verify that writes to output registers add
+  together, writes to working registers replace their previous values, and an
+  incomplete final instruction leaves earlier writes intact.
 
 ## Generate the C++ reference
 

@@ -27,6 +27,7 @@ context.add_instruction(instruction.window_rnn(
     max_history=5,               # max samples per window
     max_layers=1,                # max recurrent layers
     max_batch_size=5,            # max windows processed together
+    dropout=0.0,                 # dropout probability between recurrent layers
     activation_function="relu",  # activation for the hidden state update
 ))
 

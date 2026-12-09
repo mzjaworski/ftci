@@ -355,7 +355,8 @@ namespace mz::ftci::python {
             "zero hidden state. the final state of the last layer supplies the\n"
             "output. the hidden size equals the number of selected destinations.\n"
             "max_batch_size limits how many windows run together. choose \"relu\"\n"
-            "or \"tanh\" for activation_function.\n"
+            "or \"tanh\" for activation_function. dropout applies between recurrent\n"
+            "layers during execution. it has no effect on a single layer.\n"
             "\n"
             "operands\n"
             "--------\n"
@@ -366,14 +367,14 @@ namespace mz::ftci::python {
             "-------------\n"
             "pack each layer's input weights, recurrent weights, input biases,\n"
             "and recurrent biases in that order. flatten each weight matrix in row\n"
-            "order. the recurrent network receives detached copies of these values.\n")
+            "order.\n")
             .def(py::init<const std::size_t, const std::size_t, const std::size_t, const std::size_t,
-                     const std::size_t, const std::size_t, const std::size_t, const std::string>(),
+                     const std::size_t, const std::size_t, const std::size_t, const double, const std::string>(),
                 py::arg("max_in_reg_1") = 2, py::arg("max_in_reg_2") = 2,
                 py::arg("max_out_reg_1") = 2, py::arg("max_out_reg_2") = 2,
                 py::arg("max_history") = 100, py::arg("max_layers") = 3,
-                py::arg("max_batch_size") = 5120, py::arg("activation_function") = "tanh",
-                "set register and history limits, the maximum layer count, a positive batch size limit, and the activation.")
+                py::arg("max_batch_size") = 5120, py::arg("dropout") = 0.0, py::arg("activation_function") = "tanh",
+                "set register and history limits, layer and batch limits, dropout probability in [0, 1], and activation.")
             .def("execute", &mz::ftci::instruction::window_rnn::execute, py::arg("ps"), py::arg("opcodes"),
                 "evaluate the recurrence and write the last state per window.")
             .def("update_index_range", &mz::ftci::instruction::window_rnn::update_index_range, py::arg("ps"), py::arg("opcodes"), range_doc)

@@ -32,6 +32,7 @@ int main() {
         5,      // max samples per window
         1,      // max recurrent layers
         5,      // max windows processed together
+        0.0,    // dropout probability between recurrent layers
         "relu"  // activation for the hidden state update
     ));
 

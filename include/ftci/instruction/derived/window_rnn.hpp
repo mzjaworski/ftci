@@ -53,11 +53,14 @@ namespace mz::ftci::instruction {
              * @param max_history maximum samples per window, with a minimum limit of one
              * @param max_layers maximum recurrent layers, with a minimum limit of one
              * @param max_batch_size maximum windows evaluated together, with a minimum limit of one
+             * @param dropout probability in [0, 1] of dropping outputs passed between recurrent layers during execution
              * @param activation_function recurrent activation, either `tanh` or `relu`
+             * @throws std::invalid_argument if the dropout probability is outside [0, 1]
              * @throws std::runtime_error if the activation name is unsupported
              */
             explicit window_rnn(const std::size_t max_in_reg_1 = 2, const std::size_t max_in_reg_2 = 2, const std::size_t max_out_reg_1 = 2,
-                const std::size_t max_out_reg_2 = 2, const std::size_t max_history = 100, const std::size_t max_layers = 3, const std::size_t max_batch_size = 5120, const std::string& activation_function = "tanh");
+                const std::size_t max_out_reg_2 = 2, const std::size_t max_history = 100, const std::size_t max_layers = 3, const std::size_t max_batch_size = 5120,
+                const double dropout = 0.0, const std::string& activation_function = "tanh");
 
             /**
              * @brief evaluates the recurrence and writes the last state per window.
@@ -100,6 +103,7 @@ namespace mz::ftci::instruction {
 
         private:
             torch::nn::RNNOptions::nonlinearity_t activation_function;
+            double dropout;
             std::size_t max_in_reg_1;
             std::size_t max_in_reg_2;
             std::size_t max_out_reg_1;
