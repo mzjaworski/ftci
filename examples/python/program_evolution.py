@@ -5,8 +5,8 @@
 # which can be found in the LICENSE.txt file.
 #
 
-# find a program that doubles each input and adds one.
-# start with four candidates and use the best one to build each new generation.
+# find two operations that turn [1, 2, 3] into [3, 5, 7]. run four
+# candidate programs, keep the closest match, and try small changes to it.
 
 import argparse
 
@@ -28,35 +28,39 @@ seed = parser.parse_args().seed
 if not 0 <= seed <= 4_294_967_295:
     parser.error("seed must be between 0 and 4294967295")
 
+# spawn interpreter with one _gpr and one _or register
+context = interpreter.context(gpr_count=1, or_count=1)
+
+# register range_dense instruction
+context.add_instruction(instruction.range_dense(
+    max_in_reg_1=1,              # max input registers to read (_ir)
+    max_in_reg_2=1,              # max working registers to read (_gpr)
+    max_out_reg_1=1,             # max output registers to write (_or)
+    max_out_reg_2=1,             # max working registers to write (_gpr)
+    activation_function="none",  # no activation function
+))
+
+# define program inputs and parameters
 inputs = torch.tensor([[1.0, 2.0, 3.0]])
 target = torch.tensor([3.0, 5.0, 7.0])
 
-# a program selects two rows from this table. each row holds a weight and bias.
+# each candidate chooses two rows from the same table.
 operation_names = ["double", "add 1", "subtract 1", "negate"]
 parameters = torch.tensor([
+                  # [weight, bias]
     [2.0, 0.0],   # double
     [1.0, 1.0],   # add 1
     [1.0, -1.0],  # subtract 1
     [-1.0, 0.0],  # negate
 ])
 
-# one working register carries the first operation's result to the second.
-context = interpreter.context(gpr_count=1, or_count=1)
-context.add_instruction(instruction.range_dense(
-    max_in_reg_1=1,
-    max_in_reg_2=1,
-    max_out_reg_1=1,
-    max_out_reg_2=1,
-    activation_function="none",
-))
-
 population_size = 4
 generation_count = 4
 operation_count = len(operation_names)
 generator = torch.Generator(device="cpu").manual_seed(seed)
 
-# choose four different programs from all pairs of operations.
-# the seed controls both this draw and the choice of variants later on.
+# sample the first four programs from every possible pair of operations.
+# run with the same seed to make the same choices each time.
 programs = [
     [first, second]
     for first in range(operation_count)
@@ -69,31 +73,34 @@ for generation in range(1, generation_count + 1):
     for candidate in population:
         first, second = candidate
 
-        # each instruction starts with its number and ends with a parameter row.
-        # in between, each pair gives a register count and a starting index.
-        # the read line lists input registers first, then working registers.
-        # the write line lists output registers first, then working registers.
+        # specify program code for this candidate
         opcodes = [
-            # first operation
-            0.0,
-            1.0, 0.0,  0.0, 0.0,  # read the input
-            0.0, 0.0,  1.0, 0.0,  # save the result in the working register
-            float(first),
+            0.0,           # select range_dense
+            1.0, 0.0,      # read 1 register starting at _ir[0]
+            0.0, 0.0,      # read 0 from _gpr, so the start index is unused
+            0.0, 0.0,      # write to 0 in _or, so the start index is unused
+            1.0, 0.0,      # write to 1 register starting at _gpr[0]
+            float(first),  # use _dst[first]
+                           # interpreted as range_dense[_ir[0], _, _, _gpr[0], _dst[first]]
 
-            # second operation
-            0.0,
-            0.0, 0.0,  1.0, 0.0,  # read the working register
-            1.0, 0.0,  0.0, 0.0,  # write the result to the output register
-            float(second),
+            0.0,            # select range_dense
+            0.0, 0.0,       # read 0 from _ir, so the start index is unused
+            1.0, 0.0,       # read 1 register starting at _gpr[0]
+            1.0, 0.0,       # write to 1 register starting at _or[0]
+            0.0, 0.0,       # write to 0 in _gpr, so the start index is unused
+            float(second),  # use _dst[second]
+                            # interpreted as range_dense[_, _gpr[0], _or[0], _, _dst[second]]
         ]
 
-        # score the program by averaging its absolute errors on the three inputs.
+        # run program and fetch machine state after execution
         state = context.interpret(opcodes, input=inputs, data=parameters)
         prediction = state._or[0].get_data()
+
+        # the score is the average distance from the three targets.
+        # zero means the program matches every target.
         error = (prediction - target).abs().mean().item()
         ranked.append((error, candidate))
 
-    # show the closest matches first.
     ranked.sort()
     print(f"generation {generation}")
     for error, (first, second) in ranked:
@@ -103,8 +110,8 @@ for generation in range(1, generation_count + 1):
     if generation == generation_count:
         break
 
-    # carry the best program forward. fill the other slots by sampling
-    # variants that replace one of its two operations.
+    # keep the best program so the next round starts with a known result.
+    # fill the other three spots with programs that change one operation.
     _, parent = ranked[0]
     mutations = []
     for position, current_operation in enumerate(parent):

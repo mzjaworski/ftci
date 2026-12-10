@@ -5,9 +5,9 @@
 // which can be found in the LICENSE.txt file.
 //
 
-// run the same instruction twice over windows of two samples.
-// the first result adds the samples, and the second subtracts the previous
-// from the current. summing both results gives twice the current sample.
+// take two samples at a time. for the window [1, 2], the first step adds
+// them to get 3. the second computes 2 - 1 to get 1. adding the two
+// results gives 4, twice the current sample.
 
 #include <ftci/ftci.hpp>
 
@@ -18,39 +18,45 @@
 #include <vector>
 
 int main() {
-    const auto inputs = torch::tensor({{1.0f, 2.0f, 3.0f, 4.0f}});
-
-    // the instruction count selects the row of weights and bias for each step.
-    // each row holds the previous and current weights, then the bias.
-    const auto parameters = torch::tensor({
-        {1.0f, 1.0f, 0.0f},   // previous plus current
-        {-1.0f, 1.0f, 0.0f},  // current minus previous
-    });
-
+    // spawn interpreter with zero _gpr registers and one _or register
     mz::ftci::interpreter::context context(0, 1);
+
+    // register step_window_dense instruction
     context.add_instruction(std::make_shared<mz::ftci::instruction::step_window_dense>(
-        1,      // max input registers to read
-        0,      // max working registers to read
-        1,      // max output registers to write
-        0,      // max working registers to write
+        1,      // max input registers to read (_ir)
+        0,      // max working registers to read (_gpr)
+        1,      // max output registers to write (_or)
+        0,      // max working registers to write (_gpr)
         2,      // max samples per window
-        0.0,    // probability of dropping a sample before windowing
-        "none"  // use the affine result directly
+        0.0,    // dropout probability
+        "none"  // no activation function
     ));
 
-    // the same operands run twice. each result adds to output register 0.
+    // define program inputs and parameters
+    const auto inputs = torch::tensor({{1.0f, 2.0f, 3.0f, 4.0f}});
+
+    // the number of completed instructions selects the parameter row.
+    const auto parameters = torch::tensor({
+                              // {previous sample weight, current sample weight, bias}
+        {1.0f, 1.0f, 0.0f},   // _dst[0] adds the samples
+        {-1.0f, 1.0f, 0.0f},  // _dst[1] gives current minus previous
+    });
+
+    // specify the step to run twice
     const std::vector<float> step = {
-        0.0f,
-        1.0f, 0.0f,  // read the input
-        1.0f, 0.0f,  // write to an output register
+        0.0f,        // select step_window_dense
+        1.0f, 0.0f,  // read 1 register from _ir and 0 from _gpr
+        1.0f, 0.0f,  // write to 1 register in _or and 0 in _gpr
         2.0f,        // use the current and previous samples
-        0.0f,        // output register 0
-        0.0f,        // input register 0
+        0.0f,        // add to _or[0]
+        0.0f,        // read _ir[0]
+                     // interpreted as step_window_dense[window(2), _or[0], _ir[0]]
     };
 
     std::vector<float> opcodes = step;
     opcodes.insert(opcodes.end(), step.begin(), step.end());
 
+    // run program and fetch machine state after execution
     const auto state = context.interpret(opcodes, inputs, parameters);
     std::cout << "output\n" << state->_or[0].get_data() << '\n';
 }

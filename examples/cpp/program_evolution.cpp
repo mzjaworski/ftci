@@ -5,8 +5,8 @@
 // which can be found in the LICENSE.txt file.
 //
 
-// find a program that doubles each input and adds one.
-// start with four candidates and use the best one to build each new generation.
+// find two operations that turn [1, 2, 3] into [3, 5, 7]. run four
+// candidate programs, keep the closest match, and try small changes to it.
 
 #include <ftci/ftci.hpp>
 
@@ -51,31 +51,39 @@ int main(int argc, char* argv[]) {
         }
     }
 
+    // spawn interpreter with one _gpr and one _or register
+    mz::ftci::interpreter::context context(1, 1);
+
+    // register range_dense instruction
+    context.add_instruction(std::make_shared<mz::ftci::instruction::range_dense>(
+        1,      // max input registers to read (_ir)
+        1,      // max working registers to read (_gpr)
+        1,      // max output registers to write (_or)
+        1,      // max working registers to write (_gpr)
+        "none"  // no activation function
+    ));
+
+    // define program inputs and parameters
     const auto inputs = torch::tensor({{1.0f, 2.0f, 3.0f}});
     const auto target = torch::tensor({3.0f, 5.0f, 7.0f});
 
-    // a program selects two rows from this table. each row holds a weight and bias.
+    // each candidate chooses two rows from the same table.
     const std::array operation_names = {"double", "add 1", "subtract 1", "negate"};
     const auto parameters = torch::tensor({
+                        // {weight, bias}
         {2.0f, 0.0f},   // double
         {1.0f, 1.0f},   // add 1
         {1.0f, -1.0f},  // subtract 1
         {-1.0f, 0.0f},  // negate
     });
 
-    // one working register carries the first operation's result to the second.
-    mz::ftci::interpreter::context context(1, 1);
-    context.add_instruction(std::make_shared<mz::ftci::instruction::range_dense>(
-        1, 1, 1, 1, "none"
-    ));
-
     constexpr int population_size = 4;
     constexpr int generation_count = 4;
     const auto operation_count = static_cast<int>(operation_names.size());
     const auto generator = at::detail::createCPUGenerator(seed);
 
-    // choose four different programs from all pairs of operations.
-    // the seed controls both this draw and the choice of variants later on.
+    // sample the first four programs from every possible pair of operations.
+    // run with the same seed to make the same choices each time.
     std::vector<program> programs;
     for (int first = 0; first < operation_count; ++first) {
         for (int second = 0; second < operation_count; ++second) {
@@ -89,32 +97,35 @@ int main(int argc, char* argv[]) {
         for (const auto& candidate : population) {
             const auto [first, second] = candidate;
 
-            // each instruction starts with its number and ends with a parameter row.
-            // in between, each pair gives a register count and a starting index.
-            // the read line lists input registers first, then working registers.
-            // the write line lists output registers first, then working registers.
+            // specify program code for this candidate
             const std::vector<float> opcodes = {
-                // first operation
-                0.0f,
-                1.0f, 0.0f,  0.0f, 0.0f,  // read the input
-                0.0f, 0.0f,  1.0f, 0.0f,  // save the result in the working register
-                static_cast<float>(first),
+                0.0f,                       // select range_dense
+                1.0f, 0.0f,                 // read 1 register starting at _ir[0]
+                0.0f, 0.0f,                 // read 0 from _gpr, so the start index is unused
+                0.0f, 0.0f,                 // write to 0 in _or, so the start index is unused
+                1.0f, 0.0f,                 // write to 1 register starting at _gpr[0]
+                static_cast<float>(first),  // use _dst[first]
+                                            // interpreted as range_dense[_ir[0], _, _, _gpr[0], _dst[first]]
 
-                // second operation
-                0.0f,
-                0.0f, 0.0f,  1.0f, 0.0f,  // read the working register
-                1.0f, 0.0f,  0.0f, 0.0f,  // write the result to the output register
-                static_cast<float>(second),
+                0.0f,                        // select range_dense
+                0.0f, 0.0f,                  // read 0 from _ir, so the start index is unused
+                1.0f, 0.0f,                  // read 1 register starting at _gpr[0]
+                1.0f, 0.0f,                  // write to 1 register starting at _or[0]
+                0.0f, 0.0f,                  // write to 0 in _gpr, so the start index is unused
+                static_cast<float>(second),  // use _dst[second]
+                                             // interpreted as range_dense[_, _gpr[0], _or[0], _, _dst[second]]
             };
 
-            // score the program by averaging its absolute errors on the three inputs.
+            // run program and fetch machine state after execution
             const auto state = context.interpret(opcodes, inputs, parameters);
             const auto prediction = state->_or[0].get_data();
+
+            // the score is the average distance from the three targets.
+            // zero means the program matches every target.
             const float error = (prediction - target).abs().mean().item<float>();
             ranked.emplace_back(error, candidate);
         }
 
-        // show the closest matches first.
         std::sort(ranked.begin(), ranked.end());
         std::cout << "generation " << generation << '\n';
         for (const auto& [error, candidate] : ranked) {
@@ -127,8 +138,8 @@ int main(int argc, char* argv[]) {
             break;
         }
 
-        // carry the best program forward. fill the other slots by sampling
-        // variants that replace one of its two operations.
+        // keep the best program so the next round starts with a known result.
+        // fill the other three spots with programs that change one operation.
         const auto& parent = ranked.front().second;
         std::vector<program> mutations;
         for (std::size_t position = 0; position < parent.size(); ++position) {

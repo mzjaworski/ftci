@@ -5,8 +5,8 @@
 // which can be found in the LICENSE.txt file.
 //
 
-// run the same instruction twice with different weights and biases.
-// the first step uses parameter row 0 and the second uses row 1.
+// run the same dense step twice to compute 2x + 1 and 3x + 2.
+// for input 1, the steps give 3 and 5, and the output holds their sum, 8.
 
 #include <ftci/ftci.hpp>
 
@@ -17,33 +17,40 @@
 #include <vector>
 
 int main() {
-    const auto inputs = torch::tensor({{1.0f, 2.0f, 3.0f}});
-
-    // each row holds the weight followed by the bias.
-    const auto parameters = torch::tensor({
-        {2.0f, 1.0f},  // first step gives [3, 5, 7]
-        {3.0f, 2.0f},  // second step gives [5, 8, 11]
-    });
-
+    // spawn interpreter with zero _gpr registers and one _or register
     mz::ftci::interpreter::context context(0, 1);
+
+    // register step_dense instruction
     context.add_instruction(std::make_shared<mz::ftci::instruction::step_dense>(
-        1,      // max input registers to read
-        0,      // max working registers to read and write
-        1,      // max output registers to write
-        "none"  // use the affine result directly
+        1,      // max input registers to read (_ir)
+        0,      // max working registers to read and write (_gpr)
+        1,      // max output registers to write (_or)
+        "none"  // no activation function
     ));
 
-    // the same operands run twice. each result adds to output register 0.
+    // define program inputs and parameters
+    const auto inputs = torch::tensor({{1.0f, 2.0f, 3.0f}});
+
+    // the number of completed instructions selects the parameter row.
+    const auto parameters = torch::tensor({
+                       // {weight, bias}
+        {2.0f, 1.0f},  // _dst[0] gives [3, 5, 7]
+        {3.0f, 2.0f},  // _dst[1] gives [5, 8, 11]
+    });
+
+    // specify the step to run twice
     const std::vector<float> step = {
-        0.0f,
-        1.0f, 0.0f, 1.0f,  // one input, no working registers, one output
-        0.0f,              // output register 0
-        0.0f,              // input register 0
+        0.0f,              // select step_dense
+        1.0f, 0.0f, 1.0f,  // use 1 _ir register, 0 _gpr registers, and 1 _or register
+        0.0f,              // add to _or[0]
+        0.0f,              // read _ir[0]
+                           // interpreted as step_dense[_or[0], _ir[0]]
     };
 
     std::vector<float> opcodes = step;
     opcodes.insert(opcodes.end(), step.begin(), step.end());
 
+    // run program and fetch machine state after execution
     const auto state = context.interpret(opcodes, inputs, parameters);
     std::cout << "output\n" << state->_or[0].get_data() << '\n';
 }

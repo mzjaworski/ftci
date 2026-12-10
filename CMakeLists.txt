@@ -72,7 +72,6 @@ if (BUILD_EXAMPLES)
     file(GLOB FTCI_EXAMPLES CONFIGURE_DEPENDS
             examples/cpp/*.cpp
             examples/cpp/instructions/*.cpp
-            examples/cpp/use_cases/*.cpp
     )
     foreach(SOURCE_PATH ${FTCI_EXAMPLES})
 

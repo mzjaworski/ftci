@@ -5,37 +5,45 @@
 # which can be found in the LICENSE.txt file.
 #
 
-# run the same instruction twice with different weights and biases.
-# the first step uses parameter row 0 and the second uses row 1.
+# run the same dense step twice to compute 2x + 1 and 3x + 2.
+# for input 1, the steps give 3 and 5, and the output holds their sum, 8.
 
 import torch
 
 from py_ftci import instruction, interpreter
 
-inputs = torch.tensor([[1.0, 2.0, 3.0]])
-
-# each row holds the weight followed by the bias.
-parameters = torch.tensor([
-    [2.0, 1.0],  # first step gives [3, 5, 7]
-    [3.0, 2.0],  # second step gives [5, 8, 11]
-])
-
+# spawn interpreter with zero _gpr registers and one _or register
 context = interpreter.context(gpr_count=0, or_count=1)
+
+# register step_dense instruction
 context.add_instruction(instruction.step_dense(
-    max_in_reg=1,                # max input registers to read
-    max_gpr_reg=0,               # max working registers to read and write
-    max_out_reg=1,               # max output registers to write
-    activation_function="none",  # use the affine result directly
+    max_in_reg=1,                # max input registers to read (_ir)
+    max_gpr_reg=0,               # max working registers to read and write (_gpr)
+    max_out_reg=1,               # max output registers to write (_or)
+    activation_function="none",  # no activation function
 ))
 
-# the same operands run twice. each result adds to output register 0.
+# define program inputs and parameters
+inputs = torch.tensor([[1.0, 2.0, 3.0]])
+
+# the number of completed instructions selects the parameter row.
+parameters = torch.tensor([
+                 # [weight, bias]
+    [2.0, 1.0],  # _dst[0] gives [3, 5, 7]
+    [3.0, 2.0],  # _dst[1] gives [5, 8, 11]
+])
+
+# specify the step to run twice
 step = [
-    0.0,
-    1.0, 0.0, 1.0,  # one input, no working registers, one output
-    0.0,            # output register 0
-    0.0,            # input register 0
+    0.0,            # select step_dense
+    1.0, 0.0, 1.0,  # use 1 _ir register, 0 _gpr registers, and 1 _or register
+    0.0,            # add to _or[0]
+    0.0,            # read _ir[0]
+                    # interpreted as step_dense[_or[0], _ir[0]]
 ]
 
 opcodes = step * 2
+
+# run program and fetch machine state after execution
 state = context.interpret(opcodes, input=inputs, data=parameters)
 print("output", state._or[0].get_data())

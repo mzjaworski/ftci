@@ -13,21 +13,21 @@ sequences with the same inputs and weights, or reuse a sequence with new tensors
 - **Programmable computation.** Pass results between instructions to build
   networks or chain rules. The logic programming example combines three rules
   to find cousins from a table of parents and children.
-  [Python](examples/python/use_cases/logic_programming.py) ·
-  [C++](examples/cpp/use_cases/logic_programming.cpp)
+  [Python](examples/python/logic_programming.py) ·
+  [C++](examples/cpp/logic_programming.cpp)
 
 - **Gradient training.** Backpropagate a PyTorch loss through any built-in
   instruction to the input tensors and intermediate results it reads.
   The training example uses a PyTorch optimizer to fit a three-layer ReLU
   network to the absolute value function.
-  [Python](examples/python/use_cases/network_training.py) ·
-  [C++](examples/cpp/use_cases/network_training.cpp)
+  [Python](examples/python/network_training.py) ·
+  [C++](examples/cpp/network_training.cpp)
 
 - **Custom instructions.** Register your own tensor operations in C++ or
   Python and call them alongside built-in instructions. The combinational
   logic example reuses one registered NAND operation to build a half adder.
-  [Python](examples/python/use_cases/combinational_logic.py) ·
-  [C++](examples/cpp/use_cases/combinational_logic.cpp) ·
+  [Python](examples/python/combinational_logic.py) ·
+  [C++](examples/cpp/combinational_logic.cpp) ·
   [Register a custom instruction](#register-a-custom-instruction)
 
 - **Sequence operations.** Choose what past samples contribute to each output.
@@ -87,18 +87,22 @@ from py_ftci import instruction, interpreter
 
 context = interpreter.context(gpr_count=0, or_count=1)
 dense = instruction.dense(
-    max_in_reg_1=1,   # max input registers to read
-    max_in_reg_2=0,   # max working registers to read
-    max_out_reg_1=1,  # max output registers to write
-    max_out_reg_2=0,  # max working registers to write
-    activation_function="none",
+    max_in_reg_1=1,              # max input registers to read (_ir)
+    max_in_reg_2=0,              # max working registers to read (_gpr)
+    max_out_reg_1=1,             # max output registers to write (_or)
+    max_out_reg_2=0,             # max working registers to write (_gpr)
+    activation_function="none",  # no activation function
 )
 context.add_instruction(dense)
 
 opcodes = [
-    0.0,                 # select the first registered instruction
-    1.0, 0.0, 1.0, 0.0,  # read one input register and write one output register
-    0.0, 0.0, 0.0,       # parameter row, output destination, and input source
+    0.0,       # select dense
+    1.0, 0.0,  # read one register from _ir and zero from _gpr
+    1.0, 0.0,  # write to one register in _or and zero in _gpr
+    0.0,       # use weight 2 and bias 1 from _dst[0]
+    0.0,       # add the result to _or[0]
+    0.0,       # read the samples from _ir[0]
+               # interpreted as dense[_dst[0], _or[0], _ir[0]]
 ]
 inputs = torch.tensor([[1.0, 2.0, 3.0]])
 parameters = torch.tensor([[2.0, 1.0]])
@@ -107,9 +111,13 @@ state = context.interpret(opcodes, input=inputs, data=parameters)
 print(state._or[0].get_data())  # tensor([3., 5., 7.])
 ```
 
-The first dimension of each tensor selects a register. Here, `inputs[0]`
-holds three samples and `parameters[0]` holds one weight and bias. Read
-the first output tensor with `state._or[0].get_data()`.
+The first `0.0` selects `dense`, the first instruction registered in the
+context. The next two lines set the read and write counts. The mnemonic at
+the end shows the parameter row and registers selected by this step.
+
+The interpreter puts `inputs[0]` in `_ir[0]` and `parameters[0]` in
+`_dst[0]`. Here those rows hold the three samples and the weight and bias.
+Read the result from `state._or[0].get_data()`.
 
 Use `help(interpreter.context.interpret)` for the Python overloads and
 `help(instruction.dense)` for the operand and parameter layout.
@@ -151,7 +159,14 @@ class scale_input(instruction.instruction):
 
 custom_context = interpreter.context(gpr_count=0, or_count=1)
 custom_context.add_instruction(scale_input())
-state = custom_context.interpret([0.0, 3.0], input=inputs)
+
+custom_opcodes = [
+    0.0,  # select scale_input
+    3.0,  # scale _ir[0] and write the result to _or[0]
+          # interpreted as scale_input[factor(3)]
+]
+
+state = custom_context.interpret(custom_opcodes, input=inputs)
 print(state._or[0].get_data())  # tensor([3., 6., 9.])
 ```
 
@@ -171,8 +186,8 @@ instruction demos.
 Rank two-step programs by mean absolute error, keep the best, and try variants
 that change one operation. Pass an optional seed as the first argument to either
 version. The default seed `7` finds `2x + 1` with zero error in generation four.
-[Python](examples/python/use_cases/program_evolution.py) ·
-[C++](examples/cpp/use_cases/program_evolution.cpp)
+[Python](examples/python/program_evolution.py) ·
+[C++](examples/cpp/program_evolution.cpp)
 
 ### Skip connection
 

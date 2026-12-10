@@ -5,44 +5,51 @@
 # which can be found in the LICENSE.txt file.
 #
 
-# run the same instruction twice over windows of two samples.
-# the first result adds the samples, and the second subtracts the previous
-# from the current. summing both results gives twice the current sample.
+# take two samples at a time. for the window [1, 2], the first step adds
+# them to get 3. the second computes 2 - 1 to get 1. adding the two
+# results gives 4, twice the current sample.
 
 import torch
 
 from py_ftci import instruction, interpreter
 
-inputs = torch.tensor([[1.0, 2.0, 3.0, 4.0]])
-
-# the instruction count selects the row of weights and bias for each step.
-# each row holds the previous and current weights, then the bias.
-parameters = torch.tensor([
-    [1.0, 1.0, 0.0],   # previous plus current
-    [-1.0, 1.0, 0.0],  # current minus previous
-])
-
+# spawn interpreter with zero _gpr registers and one _or register
 context = interpreter.context(gpr_count=0, or_count=1)
+
+# register step_window_dense instruction
 context.add_instruction(instruction.step_window_dense(
-    max_in_reg_1=1,              # max input registers to read
-    max_in_reg_2=0,              # max working registers to read
-    max_out_reg_1=1,             # max output registers to write
-    max_out_reg_2=0,             # max working registers to write
+    max_in_reg_1=1,              # max input registers to read (_ir)
+    max_in_reg_2=0,              # max working registers to read (_gpr)
+    max_out_reg_1=1,             # max output registers to write (_or)
+    max_out_reg_2=0,             # max working registers to write (_gpr)
     max_window=2,                # max samples per window
-    dropout=0.0,                 # probability of dropping a sample before windowing
-    activation_function="none",  # use the affine result directly
+    dropout=0.0,                 # dropout probability
+    activation_function="none",  # no activation function
 ))
 
-# the same operands run twice. each result adds to output register 0.
+# define program inputs and parameters
+inputs = torch.tensor([[1.0, 2.0, 3.0, 4.0]])
+
+# the number of completed instructions selects the parameter row.
+parameters = torch.tensor([
+                       # [previous sample weight, current sample weight, bias]
+    [1.0, 1.0, 0.0],   # _dst[0] adds the samples
+    [-1.0, 1.0, 0.0],  # _dst[1] gives current minus previous
+])
+
+# specify the step to run twice
 step = [
-    0.0,
-    1.0, 0.0,  # read the input
-    1.0, 0.0,  # write to an output register
+    0.0,       # select step_window_dense
+    1.0, 0.0,  # read 1 register from _ir and 0 from _gpr
+    1.0, 0.0,  # write to 1 register in _or and 0 in _gpr
     2.0,       # use the current and previous samples
-    0.0,       # output register 0
-    0.0,       # input register 0
+    0.0,       # add to _or[0]
+    0.0,       # read _ir[0]
+               # interpreted as step_window_dense[window(2), _or[0], _ir[0]]
 ]
 
 opcodes = step * 2
+
+# run program and fetch machine state after execution
 state = context.interpret(opcodes, input=inputs, data=parameters)
 print("output", state._or[0].get_data())

@@ -5,8 +5,8 @@
 // which can be found in the LICENSE.txt file.
 //
 
-// add the original input to the output of a relu layer.
-// both paths read the same input and add their results to one output register.
+// add a layer's input to its result. for input -2, the layer gives 0
+// after relu. adding the original input gives -2.
 
 #include <ftci/ftci.hpp>
 
@@ -17,38 +17,54 @@
 #include <vector>
 
 int main() {
+    // spawn interpreter with zero _gpr registers and one _or register
+    mz::ftci::interpreter::context context(0, 1);
+
+    // register one dense instruction per path to give each its own activation
+    context.add_instruction(std::make_shared<mz::ftci::instruction::dense>(
+        1,      // max input registers to read (_ir)
+        0,      // max working registers to read (_gpr)
+        1,      // max output registers to write (_or)
+        0,      // max working registers to write (_gpr)
+        "relu"  // relu activation function
+    ));
+    context.add_instruction(std::make_shared<mz::ftci::instruction::dense>(
+        1,      // max input registers to read (_ir)
+        0,      // max working registers to read (_gpr)
+        1,      // max output registers to write (_or)
+        0,      // max working registers to write (_gpr)
+        "none"  // no activation function
+    ));
+
+    // define program inputs and parameters
     const auto inputs = torch::tensor({{-2.0f, 0.0f, 2.0f}});
 
-    // each row holds a weight followed by a bias.
     const auto parameters = torch::tensor({
-        {2.0f, -1.0f},  // layer computes 2x - 1 before relu
-        {1.0f, 0.0f},   // skip path returns x unchanged
+                        // {weight, bias}
+        {2.0f, -1.0f},  // _dst[0] computes 2x - 1 before relu
+        {1.0f, 0.0f},   // _dst[1] copies x for the skip path
     });
 
-    // register one instruction for the relu layer and one for the skip path.
-    mz::ftci::interpreter::context context(0, 1);
-    context.add_instruction(std::make_shared<mz::ftci::instruction::dense>(
-        1,      // max input registers to read
-        0,      // max working registers to read
-        1,      // max output registers to write
-        0,      // max working registers to write
-        "relu"  // keep only positive layer outputs
-    ));
-    context.add_instruction(std::make_shared<mz::ftci::instruction::dense>(
-        1, 0, 1, 0,
-        "none"  // preserve the original input
-    ));
-
-    // each row starts with the instruction index. the next two numbers count
-    // reads from input and working registers. the following two count writes
-    // to output and working registers.
-    // the last three numbers select the parameter row, output register, and
-    // input register. both steps read input register 0 and add to output register 0.
+    // specify program code
     const std::vector<float> opcodes = {
-        0.0f,  1.0f, 0.0f, 1.0f, 0.0f,  0.0f, 0.0f, 0.0f,  // relu layer uses parameter row 0
-        1.0f,  1.0f, 0.0f, 1.0f, 0.0f,  1.0f, 0.0f, 0.0f,  // skip path uses parameter row 1
+        0.0f,        // select dense with relu
+        1.0f, 0.0f,  // read 1 register from _ir and 0 from _gpr
+        1.0f, 0.0f,  // write to 1 register in _or and 0 in _gpr
+        0.0f,        // use _dst[0]
+        0.0f,        // add to _or[0]
+        0.0f,        // read _ir[0]
+                     // interpreted as dense[_dst[0], _or[0], _ir[0]]
+
+        1.0f,        // select dense for the skip path
+        1.0f, 0.0f,  // read 1 register from _ir and 0 from _gpr
+        1.0f, 0.0f,  // write to 1 register in _or and 0 in _gpr
+        1.0f,        // use _dst[1]
+        0.0f,        // add to _or[0]
+        0.0f,        // read _ir[0]
+                     // interpreted as dense[_dst[1], _or[0], _ir[0]]
     };
 
+    // run program and fetch machine state after execution
     const auto state = context.interpret(opcodes, inputs, parameters);
 
     // the two paths add up to relu(2x - 1) + x for each input sample.

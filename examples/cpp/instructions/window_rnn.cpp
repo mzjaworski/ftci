@@ -5,8 +5,8 @@
 // which can be found in the LICENSE.txt file.
 //
 
-// count the ones in each trailing window of the input sequence.
-// compare windows of one and five samples. each window starts with a count of zero.
+// count the ones in a window ending at each sample. at the last position,
+// a window of one sample sees only 0. a window of five sees both ones.
 
 #include <ftci/ftci.hpp>
 
@@ -17,39 +17,50 @@
 #include <vector>
 
 int main() {
-    const auto inputs = torch::tensor({{0.0f, 1.0f, 0.0f, 1.0f, 0.0f}});
-
-    // store the input weight, recurrent weight, input bias, then recurrent bias.
-    // weights of one and biases of zero keep a running count in the window.
-    const auto parameters = torch::tensor({{1.0f, 1.0f, 0.0f, 0.0f}});
-
+    // spawn interpreter with one _gpr and one _or register
     mz::ftci::interpreter::context context(1, 1);
+
+    // register window_rnn instruction
     context.add_instruction(std::make_shared<mz::ftci::instruction::window_rnn>(
-        1,      // max input registers to read
-        0,      // max working registers to read
-        1,      // max output registers to write
-        0,      // max working registers to write
+        1,      // max input registers to read (_ir)
+        0,      // max working registers to read (_gpr)
+        1,      // max output registers to write (_or)
+        0,      // max working registers to write (_gpr)
         5,      // max samples per window
         1,      // max recurrent layers
         5,      // max windows processed together
         0.0,    // dropout probability between recurrent layers
-        "relu"  // activation for the hidden state update
+        "relu"  // relu activation function
     ));
+
+    // define program inputs and parameters
+    const auto inputs = torch::tensor({{0.0f, 1.0f, 0.0f, 1.0f, 0.0f}});
+
+    const auto parameters = torch::tensor({{
+        1.0f,  // input weight for the current bit
+        1.0f,  // recurrent weight for the previous count
+        0.0f,  // input bias
+        0.0f,  // recurrent bias
+    }});
 
     torch::NoGradGuard no_grad;
     for (float history : {1.0f, 5.0f}) {
-        // each iteration runs the same layer with a different history length.
+        
+        // specify program code for this window length
         const std::vector<float> opcodes = {
-            0.0f,
-            1.0f, 0.0f,     // read the input
-            1.0f, 0.0f,     // write to an output register
-            history, 1.0f,  // set the history length and use one layer
-            0.0f,           // use parameter row 0
-            0.0f,           // output register 0
-            0.0f,           // input register 0
+            0.0f,           // select window_rnn
+            1.0f, 0.0f,     // read 1 register from _ir and 0 from _gpr
+            1.0f, 0.0f,     // write to 1 register in _or and 0 in _gpr
+            history, 1.0f,  // run a single recurrent layer over each window
+            0.0f,           // use _dst[0]
+            0.0f,           // add to _or[0]
+            0.0f,           // read _ir[0]
+                            // interpreted as window_rnn[window(history), layers(1), _dst[0], _or[0], _ir[0]]
         };
 
+        // run program and fetch machine state after execution
         const auto state = context.interpret(opcodes, inputs, parameters);
+        
         std::cout << "history window " << history << '\n';
         std::cout << state->_or[0].get_data() << '\n';
     }
