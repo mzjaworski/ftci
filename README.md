@@ -84,28 +84,37 @@ import torch
 
 from py_ftci import instruction, interpreter
 
+# spawn interpreter with zero _gpr registers and one _or register
 context = interpreter.context(gpr_count=0, or_count=1)
-dense = instruction.dense(
+
+# register dense instruction
+context.add_instruction(instruction.dense(
     max_in_reg_1=1,              # max input registers to read (_ir)
     max_in_reg_2=0,              # max working registers to read (_gpr)
     max_out_reg_1=1,             # max output registers to write (_or)
     max_out_reg_2=0,             # max working registers to write (_gpr)
     activation_function="none",  # no activation function
-)
-context.add_instruction(dense)
+))
 
+# define program inputs and parameters
+inputs = torch.tensor([[1.0, 2.0, 3.0]])
+parameters = torch.tensor([[
+    2.0,  # weight that doubles each sample
+    1.0   # bias added to each result
+]])
+
+# specify program code
 opcodes = [
     0.0,       # select dense
-    1.0, 0.0,  # read one register from _ir and zero from _gpr
-    1.0, 0.0,  # write to one register in _or and zero in _gpr
-    0.0,       # use weight 2 and bias 1 from _dst[0]
-    0.0,       # add the result to _or[0]
-    0.0,       # read the samples from _ir[0]
+    1.0, 0.0,  # read 1 register from _ir and 0 from _gpr
+    1.0, 0.0,  # write to 1 register in _or and 0 in _gpr
+    0.0,       # use _dst[0]
+    0.0,       # add to _or[0]
+    0.0,       # read _ir[0]
                # interpreted as dense[_dst[0], _or[0], _ir[0]]
 ]
-inputs = torch.tensor([[1.0, 2.0, 3.0]])
-parameters = torch.tensor([[2.0, 1.0]])
 
+# run program and fetch machine state after execution
 state = context.interpret(opcodes, input=inputs, data=parameters)
 print(state._or[0].get_data())  # tensor([3., 5., 7.])
 ```
@@ -142,6 +151,7 @@ operands, and implement `execute()`.
 ```python
 class scale_input(instruction.instruction):
     def __init__(self):
+        # read one scale factor from the bytecode
         super().__init__(opcode_budget=1)
 
     def execute(self, state, operands):
@@ -149,15 +159,20 @@ class scale_input(instruction.instruction):
         state._or[0].set_data(values * operands[0])
 
 
+# spawn interpreter with zero _gpr registers and one _or register
 custom_context = interpreter.context(gpr_count=0, or_count=1)
+
+# register scale_input instruction
 custom_context.add_instruction(scale_input())
 
+# specify program code
 custom_opcodes = [
     0.0,  # select scale_input
     3.0,  # scale _ir[0] and write the result to _or[0]
           # interpreted as scale_input[factor(3)]
 ]
 
+# run program and fetch machine state after execution
 state = custom_context.interpret(custom_opcodes, input=inputs)
 print(state._or[0].get_data())  # tensor([3., 6., 9.])
 ```
