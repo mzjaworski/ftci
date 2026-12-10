@@ -39,9 +39,9 @@ sequences with the same inputs and weights, or reuse a sequence with new tensors
 
 ### Build from source on Linux
 
-Use CMake 3.29 or newer, Make, and a C++20 toolchain with `std::format`.
-The build needs PyTorch plus Python development headers and libraries.
-CUDA builds of PyTorch require a compatible CUDA toolkit.
+The build requires CMake 3.29 or newer, Make, a C++20 toolchain with
+`std::format`, PyTorch, and Python development headers and libraries.
+CUDA builds of PyTorch also require a compatible CUDA toolkit.
 [PyTorch installation guide](https://pytorch.org/get-started/locally/)
 
 Tested with Python 3.11.11, PyTorch 2.8.0+cu126, CMake 4.2.1, GCC 15.2.1,
@@ -57,9 +57,9 @@ make -j 6
 ```
 
 For an existing checkout, run `git submodule update --init --recursive` before
-building. The build puts `libftci.so` and `py_ftci` in the repository root and
-the C++ examples in `ftci/bin/`. Set `-DBUILD_PYBIND11=OFF` to build the C++
-library and examples with the same PyTorch installation.
+building. The build writes `libftci.so` and `py_ftci` to the repository root
+and C++ examples to `ftci/bin/`. Set `-DBUILD_PYBIND11=OFF` to build without
+Python bindings.
 
 ### Run the dense example
 
@@ -72,13 +72,12 @@ PYTHONPATH=. python examples/python/instructions/dense.py
 ./ftci/bin/dense
 ```
 
-Both versions pass the first result through a working register and print
-the final output values `[10, 16, 22]`.
+Both versions print `[10, 16, 22]` as the final output.
 
 ## Write a program in Python
 
-Define a single `dense` step that computes `2x + 1` for three samples.
-Work through the snippets in one Python shell at the repository root.
+Work through the snippets in one Python shell at the repository root. Start
+with a `dense` step that computes `2x + 1`.
 
 ```python
 import torch
@@ -111,25 +110,19 @@ state = context.interpret(opcodes, input=inputs, data=parameters)
 print(state._or[0].get_data())  # tensor([3., 5., 7.])
 ```
 
-The first `0.0` selects `dense`, the first instruction registered in the
-context. The next two lines set the read and write counts. The mnemonic at
-the end shows the parameter row and registers selected by this step.
-
-The interpreter puts `inputs[0]` in `_ir[0]` and `parameters[0]` in
-`_dst[0]`. Here those rows hold the three samples and the weight and bias.
-Read the result from `state._or[0].get_data()`.
-
-Use `help(interpreter.context.interpret)` for the Python overloads and
-`help(instruction.dense)` for the operand and parameter layout.
+The interpreter loads the rows of `inputs` into `_ir` and the rows of
+`parameters` into `_dst`.
 
 Each step starts with an instruction index, assigned in registration order
 from zero. When mixing instructions, pad shorter operand lists with zeros
 up to the largest `opcode_budget()` in the context before the next step.
 
 Built-in instructions add to output registers and replace values in working
-registers. Running `opcodes * 2` gives `[6, 10, 14]`. If the list ends before
-a step has all its operands, `interpret()` stops before executing that step.
-For example, `opcodes + opcodes[:-1]` leaves `[3, 5, 7]` in the output.
+registers. Here, `opcodes * 2` gives `[6, 10, 14]`. If the final step is
+missing operands, `interpret()` returns the state left by the completed steps.
+
+Use `help(interpreter.context.interpret)` for the Python overloads and
+`help(instruction.dense)` for the operand and parameter layout.
 
 ### Reuse a program
 
@@ -143,9 +136,8 @@ print(state._or[0].get_data())  # tensor([2., 5., 8.])
 
 ### Register a custom instruction
 
-Subclass `instruction.instruction`, set the operand count, and override
-`execute()`. Register an instance with `add_instruction()`. The single
-operand here is the scale factor.
+Subclass `instruction.instruction`, set `opcode_budget` to the number of
+operands, and implement `execute()`.
 
 ```python
 class scale_input(instruction.instruction):
