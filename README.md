@@ -213,16 +213,16 @@ writes, and reported parameter accesses.
 
 ## Built in instructions
 
-| Name | Behavior |
-| --- | --- |
-| `dense` | Applies an affine map and a configurable activation to each sample. |
-| `range_dense` | Applies a dense transform to register ranges selected by count and start. |
-| `step_dense` | Selects the parameter row by the number of instructions already executed. |
-| `window_dense` | Applies an affine map and activation to each trailing window. |
-| `step_window_dense` | Uses trailing windows and selects parameters by execution count. |
-| `split_window_dense` | Uses a windowed affine map, separate activations for working and output values, and parameters selected by execution count. |
-| `causal_conv1d` | Applies a causal 1D convolution with configurable dilation. |
-| `window_rnn` | Runs an RNN from zero hidden state in each trailing window and uses its final output. |
+| Name | Behavior | Examples |
+| --- | --- | --- |
+| `dense` | Applies an affine map and a configurable activation to each sample. | [Python](examples/python/instructions/dense.py) · [C++](examples/cpp/instructions/dense.cpp) |
+| `range_dense` | Applies a dense transform to register ranges selected by count and start. | [Python](examples/python/instructions/range_dense.py) · [C++](examples/cpp/instructions/range_dense.cpp) |
+| `step_dense` | Selects the parameter row by the number of instructions already executed. | [Python](examples/python/instructions/step_dense.py) · [C++](examples/cpp/instructions/step_dense.cpp) |
+| `window_dense` | Applies an affine map and activation to each trailing window. | [Python](examples/python/instructions/window_dense.py) · [C++](examples/cpp/instructions/window_dense.cpp) |
+| `step_window_dense` | Uses trailing windows and selects parameters by execution count. | [Python](examples/python/instructions/step_window_dense.py) · [C++](examples/cpp/instructions/step_window_dense.cpp) |
+| `split_window_dense` | Uses a windowed affine map, separate activations for working and output values, and parameters selected by execution count. | [Python](examples/python/instructions/split_window_dense.py) · [C++](examples/cpp/instructions/split_window_dense.cpp) |
+| `causal_conv1d` | Applies a causal 1D convolution with configurable dilation. | [Python](examples/python/instructions/causal_conv1d.py) · [C++](examples/cpp/instructions/causal_conv1d.cpp) |
+| `window_rnn` | Runs an RNN from zero hidden state in each trailing window and uses its final output. | [Python](examples/python/instructions/window_rnn.py) · [C++](examples/cpp/instructions/window_rnn.cpp) |
 
 ## Run the tests
 
